@@ -344,88 +344,48 @@ function clamp(v,min,max){return Math.max(min,Math.min(max,v))}
 function stepWorld(dt){
  if(!world||world.ended)return;
  world.time-=dt;world.tick+=dt;world.bumpCooldown=Math.max(0,(world.bumpCooldown||0)-dt);
+ processEnvironmentEvent();
  for(const p of world.players){
   p.cooldown=Math.max(0,p.cooldown-dt);p.pulseCD=Math.max(0,(p.pulseCD||0)-dt);p.teleportCooldown=Math.max(0,(p.teleportCooldown||0)-dt);p.teleportFlash=Math.max(0,(p.teleportFlash||0)-dt);p.skillNoticeTimer=Math.max(0,(p.skillNoticeTimer||0)-dt);
-  p.boost=Math.max(0,p.boost-dt);p.shield=Math.max(0,p.shield-dt);p.magnet=Math.max(0,p.magnet-dt);
-  p.zone=Math.max(0,p.zone-dt);p.sense=Math.max(0,p.sense-dt);p.boostDash=Math.max(0,(p.boostDash||0)-dt);
-  p.activeTimer=Math.max(0,p.activeTimer-dt);p.skillMotion=Math.max(0,(p.skillMotion||0)-dt);
-  p.damageFlash=Math.max(0,(p.damageFlash||0)-dt);p.resourceFlash=Math.max(0,(p.resourceFlash||0)-dt);
-  p.healFlash=Math.max(0,(p.healFlash||0)-dt);
-  let dx=(p.input.right?1:0)-(p.input.left?1:0),dy=(p.input.down?1:0)-(p.input.up?1:0);
+  p.boost=Math.max(0,p.boost-dt);p.shield=Math.max(0,p.shield-dt);p.magnet=Math.max(0,p.magnet-dt);p.zone=Math.max(0,p.zone-dt);p.sense=Math.max(0,p.sense-dt);p.boostDash=Math.max(0,(p.boostDash||0)-dt);
+  p.activeTimer=Math.max(0,p.activeTimer-dt);p.skillMotion=Math.max(0,(p.skillMotion||0)-dt);p.damageFlash=Math.max(0,(p.damageFlash||0)-dt);p.resourceFlash=Math.max(0,(p.resourceFlash||0)-dt);p.healFlash=Math.max(0,(p.healFlash||0)-dt);
+  if(p.hp<=0)continue;
   if(p.isCPU)cpuThink(p,dt);
-  dx=(p.input.right?1:0)-(p.input.left?1:0);dy=(p.input.down?1:0)-(p.input.up?1:0);
+  const dx=(p.input.right?1:0)-(p.input.left?1:0),dy=(p.input.down?1:0)-(p.input.up?1:0);
+  if(world.activeEvent&&p.attr!==world.activeEvent.safeAttr&&Math.hypot(dx,dy)>.01){eliminateForMovingDuringEvent(p);continue;}
   const len=Math.hypot(dx,dy)||1;let speed=190*(p.boost>0?(p.speedFactor||1.45):1);
-  const inHot=world.hazards.some(h=>Math.hypot(p.x-h.x,p.y-h.y)<h.r);
-  if(inHot&&p.shield<=0)speed*=.72;
+  const inHot=world.hazards.some(h=>Math.hypot(p.x-h.x,p.y-h.y)<h.r);if(inHot&&p.shield<=0)speed*=.72;
   p.x=clamp(p.x+dx/len*speed*dt,30,world.width-30);p.y=clamp(p.y+dy/len*speed*dt,30,world.height-30);
   if(!p.hazardContacts)p.hazardContacts={};
-  world.hazards.forEach((h,i)=>{
-   const key=h.id||String(i),touching=Math.hypot(p.x-h.x,p.y-h.y)<h.r+23;
-   if(touching&&!p.hazardContacts[key]&&p.energy>0){
-    p.energy=Math.max(0,p.energy-1);p.resourceFlash=.32;
-    $('combatLog').textContent=p.nick+' 장애구역 접촉! 수집 자원 -1';
-   }
-   p.hazardContacts[key]=touching;
-  });
+  world.hazards.forEach((h,i)=>{const key=h.id||String(i),touching=Math.hypot(p.x-h.x,p.y-h.y)<h.r+23;if(touching&&!p.hazardContacts[key]&&p.energy>0){p.energy=Math.max(0,p.energy-1);p.resourceFlash=.32;$('combatLog').textContent=p.nick+' 장애구역 접촉! 수집 자원 -1';}p.hazardContacts[key]=touching;});
   if(p.magnet>0){for(const o of world.orbs){const d=Math.hypot(p.x-o.x,p.y-o.y);if(d<(p.magnetRadius||120)&&d>1){o.x+=(p.x-o.x)/d*210*dt;o.y+=(p.y-o.y)/d*210*dt;}}}
  }
- const p1=world.players[0],p2=world.players[1],playerDistance=Math.hypot(p1.x-p2.x,p1.y-p2.y);
- if(playerDistance<46){
-  if(!world.playerContact&&world.bumpCooldown<=0){
-   p1.hp=Math.max(0,p1.hp-10);p2.hp=Math.max(0,p2.hp-10);
-   p1.damageFlash=.45;p2.damageFlash=.45;world.bumpCooldown=.65;
-   const nx=(p2.x-p1.x)/(playerDistance||1),ny=(p2.y-p1.y)/(playerDistance||1);
-   p1.x=clamp(p1.x-nx*12,30,world.width-30);p1.y=clamp(p1.y-ny*12,30,world.height-30);
-   p2.x=clamp(p2.x+nx*12,30,world.width-30);p2.y=clamp(p2.y+ny*12,30,world.height-30);
+ const activePlayers=world.players.filter(p=>p.hp>0);
+ for(let i=0;i<activePlayers.length;i++)for(let j=i+1;j<activePlayers.length;j++){
+  const p1=activePlayers[i],p2=activePlayers[j],distance=Math.hypot(p1.x-p2.x,p1.y-p2.y),key=[p1.slot,p2.slot].sort((x,y)=>x-y).join(':');
+  if(distance<46&&!world.contactPairs[key]&&world.bumpCooldown<=0){
+   p1.hp=Math.max(0,p1.hp-10);p2.hp=Math.max(0,p2.hp-10);p1.damageFlash=.45;p2.damageFlash=.45;world.bumpCooldown=.65;
+   const nx=(p2.x-p1.x)/(distance||1),ny=(p2.y-p1.y)/(distance||1);
+   p1.x=clamp(p1.x-nx*12,30,world.width-30);p1.y=clamp(p1.y-ny*12,30,world.height-30);p2.x=clamp(p2.x+nx*12,30,world.width-30);p2.y=clamp(p2.y+ny*12,30,world.height-30);
    $('combatLog').textContent='플레이어 충돌! 양쪽 체력 -10';
   }
-  world.playerContact=true;
- }else if(playerDistance>54){world.playerContact=false;}
- for(const p of world.players){
-  for(let i=world.orbs.length-1;i>=0;i--){
-   const o=world.orbs[i];
-   if(Math.hypot(p.x-o.x,p.y-o.y)<(p.sense>0?40:25)){
-    p.score+=1;p.energy+=1;world.orbs.splice(i,1);
-    $('combatLog').textContent=p.nick+' 에너지 구슬 획득! 점수 +1';
-   }
-  }
+  world.contactPairs[key]=distance<54;
  }
- for(const s of world.stations){
-  const near=world.players.filter(p=>Math.hypot(p.x-s.x,p.y-s.y)<(p.zone>0?92:66));
-  if(near.length===1){
-   const p=near[0];
-   if(s.owner===p.slot){
-    if(s.attr===p.attr){p.hp=Math.min(100,p.hp+10*dt);if(p.hp<100)p.healFlash=.15;}
-   }else{
-    if(s.capture!==p.slot){s.capture=p.slot;s.progress=0;}
-    s.progress+=dt;
-    if(s.progress>=1.3){s.owner=p.slot;s.progress=0;s.hold=0;}
-   }
-  }else if(near.length>1){s.progress=Math.max(0,s.progress-dt*.5);}
-  const defender=world.players.find(p=>p.attr===s.attr);
-  const invader=defender&&world.players.find(p=>p.slot!==defender.slot);
-  if(defender&&invader&&s.owner===invader.slot){
-   const invaderOn= Math.hypot(invader.x-s.x,invader.y-s.y)<66;
-   const defenderOn= Math.hypot(defender.x-s.x,defender.y-s.y)<66;
-   if(invaderOn&&!defenderOn)s.siegeTimer=(s.siegeTimer||0)+dt;
-   if((s.siegeTimer||0)>=5){finishHost(defender.slot===1?'lose':'win');return;}
-  }else if(s.owner===defender?.slot||!s.owner){s.siegeTimer=0;}
+ for(const p of world.players.filter(p=>p.hp>0)){
+  for(let i=world.orbs.length-1;i>=0;i--){const o=world.orbs[i];if(Math.hypot(p.x-o.x,p.y-o.y)<(p.sense>0?40:25)){p.score+=1;p.energy+=1;world.orbs.splice(i,1);$('combatLog').textContent=p.nick+' 에너지 구슬 획득! 점수 +1';}}
  }
- if(processEnvironmentEvent())return;
- world.spawnTimer=(world.spawnTimer||0)+dt;
- if(world.spawnTimer>=3){spawnOrb();world.spawnTimer=0;}
- if(battleMode==='cpu'){const bot=world.players[1];if(bot.cooldown<=0&&Math.random()<.08)activateSkill(bot);}
- if(p1.hp<=0||p2.hp<=0){
-  finishHost(p1.hp<=0&&p2.hp<=0?'draw':p1.hp<=0?'lose':'win');return;
+ for(const st of world.stations){
+  const near=world.players.filter(p=>p.hp>0&&Math.hypot(p.x-st.x,p.y-st.y)<(p.zone>0?92:66));
+  if(near.length===1){const p=near[0];if(st.owner===p.slot){if(st.attr===p.attr){p.hp=Math.min(100,p.hp+10*dt);if(p.hp<100)p.healFlash=.15;}}else{if(st.capture!==p.slot){st.capture=p.slot;st.progress=0;}st.progress+=dt;if(st.progress>=1.3){st.owner=p.slot;st.progress=0;st.hold=0;}}}
+  else if(near.length>1)st.progress=Math.max(0,st.progress-dt*.5);
+  const defender=world.players.find(p=>p.attr===st.attr),invader=world.players.find(p=>p.slot===st.owner&&p.slot!==defender?.slot);
+  if(defender&&invader&&st.owner!==defender.slot){const invaderOn=Math.hypot(invader.x-st.x,invader.y-st.y)<66,defenderOn=defender.hp>0&&Math.hypot(defender.x-st.x,defender.y-st.y)<66;if(invaderOn&&!defenderOn)st.siegeTimer=(st.siegeTimer||0)+dt;if((st.siegeTimer||0)>=5){finishHost('win',invader.slot);return;}}
+  else if(st.owner===defender?.slot||!st.owner)st.siegeTimer=0;
  }
- if(world.players.some(p=>p.score>=16)||world.time<=0){
-  const a=world.players[0].score,b=world.players[1].score;
-  finishHost(a===b?'draw':a>b?'win':'lose');return;
- }
- if(battleMode==='onlineHost'&&conn){
-  world.syncTimer=(world.syncTimer||0)+dt;
-  if(world.syncTimer>=0.067){world.syncTimer=0;try{conn.send({type:'state',world});}catch(e){console.warn('sync failed',e);}}
- }
+ world.spawnTimer=(world.spawnTimer||0)+dt;if(world.spawnTimer>=3){spawnOrb();world.spawnTimer=0;}
+ if(battleMode==='cpu'){const bot=world.players.find(p=>p.isCPU);if(bot&&bot.hp>0&&bot.cooldown<=0&&Math.random()<.08)activateSkill(bot);}
+ if(evaluateMatchEnd())return;
+ if(battleMode==='onlineHost'&&room.participants?.length){world.syncTimer=(world.syncTimer||0)+dt;if(world.syncTimer>=.067){world.syncTimer=0;sendToClients({type:'state',world:world});}}
  renderHud();
 }
 function cpuThink(p,dt){
