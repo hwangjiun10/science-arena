@@ -565,8 +565,12 @@ function atOwnStation(p){
 function processEnvironmentEvent(){
  if(!Array.isArray(world.eventSchedule))world.eventSchedule=makeEventSchedule();
  if(!Number.isFinite(world.eventIndex))world.eventIndex=0;
- if(!world.activeEvent&&world.eventIndex<2&&world.tick>=world.eventSchedule[world.eventIndex].at){
-  const source=world.eventSchedule[world.eventIndex++];
+ if(!world.activeEvent&&!world.warningEvent&&world.eventIndex<2&&world.tick>=world.eventSchedule[world.eventIndex].at-2){
+  world.warningEvent={...world.eventSchedule[world.eventIndex],warningStartsAt:world.eventSchedule[world.eventIndex].at-2};
+  $('combatLog').textContent='환경 경보 예고! 2초 후 '+world.warningEvent.title+' 발생';
+ }
+ if(!world.activeEvent&&world.warningEvent&&world.tick>=world.warningEvent.at){
+  const source=world.warningEvent;world.warningEvent=null;world.eventIndex++;
   world.activeEvent={...source,startsAt:world.tick,endsAt:world.tick+5};
   $('combatLog').textContent=source.title+' · 5초 동안 보호 속성 외 이동 금지!';
  }
@@ -576,12 +580,15 @@ function processEnvironmentEvent(){
 }
 function renderEventOverlay(){
  const overlay=$('eventOverlay');if(!overlay)return;
- const event=world?.activeEvent;if(!event){overlay.classList.add('hidden');return;}
- const me=world.players.find(p=>p.slot===side)||world.players[0],remaining=Math.max(0,event.endsAt-world.tick);
- $('eventTitle').textContent='⚠️ '+event.title;$('eventBody').textContent=event.warning;
- $('eventMeta').textContent=me.attr===event.safeAttr
-  ? ATTR[event.safeAttr].name+' 보호 대상 · 자유롭게 이동 가능 · '+remaining.toFixed(1)+'초'
-  : '움직이면 즉시 탈락! 5초 동안 정지하세요 · '+remaining.toFixed(1)+'초 남음';
+ const event=world?.activeEvent,warning=world?.warningEvent;
+ if(!event&&!warning){overlay.classList.add('hidden');return;}
+ const current=event||warning,me=world.players.find(p=>p.slot===side)||world.players[0];
+ const remaining=event?Math.max(0,event.endsAt-world.tick):Math.max(0,current.at-world.tick);
+ $('eventTitle').textContent=event?'⚠️ '+event.title:'⚠️ 경보 예고 · 2초 후 '+current.title;
+ $('eventBody').textContent=current.warning;
+ $('eventMeta').textContent=event
+  ? (me.attr===current.safeAttr?ATTR[current.safeAttr].name+' 보호 대상 · 자유롭게 이동 가능 · '+remaining.toFixed(1)+'초':'움직이면 즉시 탈락! 5초 동안 정지하세요 · '+remaining.toFixed(1)+'초 남음')
+  : (ATTR[current.safeAttr].name+' 속성은 보호됩니다 · 나머지 속성은 2초 뒤부터 5초간 이동 금지 · '+remaining.toFixed(1)+'초');
  overlay.classList.remove('hidden');
 }
 function adminLoginPrompt(){alert('GitHub Pages 공개 버전에서는 관리자 인증 기능을 사용할 수 없어. 전체 서버 버전에서만 제공돼.');}
