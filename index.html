@@ -278,10 +278,16 @@ function updateBriefingStatus(){
  if(!status||!button)return;
  button.disabled=launchState.localReady;
  button.textContent=launchState.localReady?'확인 완료':'확인하고 대기';
- if(launchState.localReady&&launchState.remoteReady)status.textContent='양쪽 모두 준비 완료! 잠시 후 카운트다운이 시작돼.';
- else if(launchState.localReady)status.textContent=battleMode==='cpu'?'준비 완료! 카운트다운을 시작할게.':'내 준비 완료! 상대가 확인하기를 기다리는 중이야.';
- else if(launchState.remoteReady)status.textContent='상대는 준비 완료했어. 아래 확인 버튼을 누르면 시작돼.';
- else status.textContent=battleMode==='cpu'?'확인을 누르면 카운트다운이 시작돼.':'두 플레이어가 모두 확인해야 대전이 시작돼.';
+ if(battleMode==='onlineHost'){
+  const count=room.participants.length,ready=room.participants.filter(p=>p.ready).length;
+  status.textContent=launchState.localReady
+   ? (ready===count?'참가자 전원 준비 완료! 카운트다운을 시작할게.':'내 준비 완료 · 참가자 준비 '+ready+'/'+count)
+   : '현재 '+(count+1)+'명 접속 · 참가자 전원이 확인해야 대전이 시작돼.';
+ }else if(battleMode==='onlineClient'){
+  status.textContent=launchState.localReady
+   ? (launchState.remoteReady?'방장 준비 완료 · 다른 참가자를 기다리는 중이야.':'내 준비 완료! 방장과 다른 참가자를 기다리는 중이야.')
+   : (launchState.remoteReady?'방장이 준비 완료했어. 확인 버튼을 눌러 줘.':'확인을 누르면 참가자 전원의 준비를 기다려.');
+ }else status.textContent=launchState.localReady?'준비 완료! 카운트다운을 시작할게.':'확인을 누르면 카운트다운이 시작돼.';
 }
 function confirmMatchReady(){
  if(launchState.localReady||launchState.countdownStarted)return;
@@ -289,12 +295,12 @@ function confirmMatchReady(){
  updateBriefingStatus();
  if(battleMode==='cpu'){launchState.remoteReady=true;beginMatchCountdown();return;}
  if(battleMode==='onlineClient'){conn?.send({type:'ready'});return;}
- if(battleMode==='onlineHost'){conn?.send({type:'hostReady'});if(launchState.remoteReady)beginMatchCountdown();}
+ if(battleMode==='onlineHost'){broadcastReadiness();if(allRemoteReady())beginMatchCountdown();}
 }
 function beginMatchCountdown(){
  if(launchState.countdownStarted)return;
  launchState.countdownStarted=true;
- if(battleMode==='onlineHost')conn?.send({type:'countdown'});
+ if(battleMode==='onlineHost')sendToClients({type:'countdown'});
  closeModal();
  let value=3;
  const overlay=$('countdownOverlay'),label=$('countdownText');
@@ -316,9 +322,9 @@ function spawnOrb(){if(!world||world.orbs.length>=18)return;let x=70+Math.random
 function startSimulation(){if(simTimer)clearInterval(simTimer);lastFrame=performance.now();simTimer=setInterval(()=>{const now=performance.now(),dt=Math.min(.05,(now-lastFrame)/1000);lastFrame=now;if(battleMode==='onlineHost'||battleMode==='cpu')stepWorld(dt);},20);if(raf)cancelAnimationFrame(raf);drawLoop();}
 function startRenderOnly(){if(simTimer)clearInterval(simTimer);if(raf)cancelAnimationFrame(raf);drawLoop();}
 function drawLoop(){drawArena();if(!matchEnded)raf=requestAnimationFrame(drawLoop);}
-function setInput(name,val){if(!world||matchEnded)return;if(battleMode==='onlineClient'){if(name==='skill'||name==='dash'||name==='pulse'||name==='teleport'){conn?.send({type:'action',action:name});return;}localInput[name]=val;conn?.send({type:'input',input:{...localInput}});return;}const p=world.players[0];if(name==='skill'){activateSkill(p);return;}if(name==='dash'){dashPlayer(p);return;}if(name==='pulse'){collectPulse(p);return;}if(name==='teleport'){teleportToStation(p);return;}p.input[name]=val;}
-function teleportToStation(p){if(!p||!world||(p.teleportCooldown||0)>0)return;const station=world.stations.find(s=>s.attr===p.attr);if(!station){$('combatLog').textContent='현재 속성의 관측소를 찾지 못했어.';return;}p.x=station.x;p.y=station.y;p.teleportCooldown=12;p.teleportFlash=.7;$('combatLog').textContent=ATTR[p.attr].icon+' '+p.nick+' · '+({chem:'중화 관측소',phys:'유도 관측소',earth:'기후 관측소',bio:'유전 관측소'}[p.attr])+'로 순간 이동!';}
-function dashPlayer(p){if(p.boostDash>0)return;p.boostDash=2.5;p.shield=Math.max(p.shield,.5);const dx=(p.input.right?1:0)-(p.input.left?1:0),dy=(p.input.down?1:0)-(p.input.up?1:0);let l=Math.hypot(dx,dy)||1;p.x=clamp(p.x+dx/l*90,35,world.width-35);p.y=clamp(p.y+dy/l*90,35,world.height-35);}
+function setInput(name,val){if(!world||matchEnded)return;if(battleMode==='onlineClient'){if(name==='skill'||name==='dash'||name==='pulse'||name==='teleport'){conn?.send({type:'action',action:name});return;}localInput[name]=val;conn?.send({type:'input',input:{...localInput}});return;}const p=world.players.find(x=>x.slot===side)||world.players[0];if(name==='skill'){activateSkill(p);return;}if(name==='dash'){dashPlayer(p);return;}if(name==='pulse'){collectPulse(p);return;}if(name==='teleport'){teleportToStation(p);return;}p.input[name]=val;}
+function teleportToStation(p){if(!p||!world||(p.teleportCooldown||0)>0)return;if(world.activeEvent&&p.attr!==world.activeEvent.safeAttr){eliminateForMovingDuringEvent(p);return;}const station=world.stations.find(s=>s.attr===p.attr);if(!station){$('combatLog').textContent='현재 속성의 관측소를 찾지 못했어.';return;}p.x=station.x;p.y=station.y;p.teleportCooldown=12;p.teleportFlash=.7;$('combatLog').textContent=ATTR[p.attr].icon+' '+p.nick+' · '+({chem:'중화 관측소',phys:'유도 관측소',earth:'기후 관측소',bio:'유전 관측소'}[p.attr])+'로 순간 이동!';}
+function dashPlayer(p){if(p.boostDash>0)return;if(world.activeEvent&&p.attr!==world.activeEvent.safeAttr){eliminateForMovingDuringEvent(p);return;}p.boostDash=2.5;p.shield=Math.max(p.shield,.5);const dx=(p.input.right?1:0)-(p.input.left?1:0),dy=(p.input.down?1:0)-(p.input.up?1:0);let l=Math.hypot(dx,dy)||1;p.x=clamp(p.x+dx/l*90,35,world.width-35);p.y=clamp(p.y+dy/l*90,35,world.height-35);}
 function activateSkill(p){if(!p||p.cooldown>0)return;const card=CARD_BY_ID[p.cardId]||CARDS.find(c=>c.attr===p.attr&&c.tier==='basic');const tier=Math.max(TIER[card.tier].n,p.tier||0);const radius=95+tier*25,duration=3+tier*1.2;const others=world.players.filter(q=>q.slot!==p.slot);
  const kind=card.kind;p.activeName=card.name;p.activeTimer=duration;p.skillNoticeTimer=1.6;p.cooldown=cooldown(card);p.skillTier=tier;p.skillMotion=.9;p.skillMotionKind=kind;p.skillMotionColor=ATTR[p.attr].color;
  others.forEach(q=>{q.hp=Math.max(0,q.hp/2);if(q.hp<1)q.hp=0;q.damageFlash=.55;});
@@ -352,7 +358,7 @@ function stepWorld(dt){
   if(p.hp<=0)continue;
   if(p.isCPU)cpuThink(p,dt);
   const dx=(p.input.right?1:0)-(p.input.left?1:0),dy=(p.input.down?1:0)-(p.input.up?1:0);
-  if(world.activeEvent&&p.attr!==world.activeEvent.safeAttr&&Math.hypot(dx,dy)>.01){eliminateForMovingDuringEvent(p);continue;}
+  if(world.activeEvent&&p.attr!==world.activeEvent.safeAttr&&Math.hypot(dx,dy)>.01){eliminateForMovingDuringEvent(p);if(world.ended)return;continue;}
   const len=Math.hypot(dx,dy)||1;let speed=190*(p.boost>0?(p.speedFactor||1.45):1);
   const inHot=world.hazards.some(h=>Math.hypot(p.x-h.x,p.y-h.y)<h.r);if(inHot&&p.shield<=0)speed*=.72;
   p.x=clamp(p.x+dx/len*speed*dt,30,world.width-30);p.y=clamp(p.y+dy/len*speed*dt,30,world.height-30);
@@ -406,6 +412,13 @@ function finishHost(result,winnerSlot){
  }
  showResult(localResult);recordResult(localResult);
 }
+function finishClient(result){
+ if(matchEnded)return;
+ matchEnded=true;if(raf)cancelAnimationFrame(raf);
+ if(result==='win'){S.wallet+=100;S.wins++;S.resources[S.attr]+=20;}
+ else if(result==='lose')S.losses++;
+ save();renderAll();showResult(result);recordResult(result);
+}
 function evaluateMatchEnd(){
  const alive=world.players.filter(p=>p.hp>0);
  if(alive.length<=1){finishHost(alive.length?'win':'draw',alive.length?alive[0].slot:null);return true;}
@@ -421,7 +434,7 @@ function eliminateForMovingDuringEvent(p){
  $('combatLog').textContent=p.nick+' · 환경 경보 중 이동하여 즉시 탈락!';
  evaluateMatchEnd();
 }
-function showResult(result){const a=result==='win'?'승리!':result==='draw'?'무승부':'이번 대전은 종료';const msg=result==='win'?'승리 보상으로 승리 에너지 100과 속성 연구 에너지 20을 받았어.':result==='draw'?'동점이야. 다음 대전에서 승부를 가려 보자.':'아쉽지만 이번에는 점수를 내줬어. 다시 도전해 봐.';modal(`<div class="eyebrow">MATCH RESULT</div><h2 style="font-size:30px">${a}</h2><p>${msg}</p><div class="grid2"><div class="resource"><span class="tiny muted">승리 에너지</span><b>${S.wallet}</b></div><div class="resource"><span class="tiny muted">${ATTR[S.attr].energy}</span><b>${resourceCount(S.attr)}</b></div></div><button class="btn section" id="resultHome" style="width:100%">로비로 돌아가기</button>`);$('resultHome').onclick=()=>{closeModal();world=null;battleMode=null;if(raf)cancelAnimationFrame(raf);show('home');renderAll();};}
+function showResult(result){const a=result==='win'?'승리!':result==='draw'?'무승부':'이번 대전은 종료';const msg=result==='win'?(battleMode==='cpu'?'CPU 승리 보상: 승리 에너지 10과 속성 연구 에너지 2를 받았어.':'승리 보상으로 승리 에너지 100과 속성 연구 에너지 20을 받았어.'):result==='draw'?'동점이야. 다음 대전에서 승부를 가려 보자.':'아쉽지만 이번에는 점수를 내줬어. 다시 도전해 봐.';modal(`<div class="eyebrow">MATCH RESULT</div><h2 style="font-size:30px">${a}</h2><p>${msg}</p><div class="grid2"><div class="resource"><span class="tiny muted">승리 에너지</span><b>${S.wallet}</b></div><div class="resource"><span class="tiny muted">${ATTR[S.attr].energy}</span><b>${resourceCount(S.attr)}</b></div></div><button class="btn section" id="resultHome" style="width:100%">로비로 돌아가기</button>`);$('resultHome').onclick=()=>{closeModal();world=null;battleMode=null;if(raf)cancelAnimationFrame(raf);show('home');renderAll();};}
 function endMatch(reason){if(!world||matchEnded)return;matchEnded=true;if(simTimer)clearInterval(simTimer);if(raf)cancelAnimationFrame(raf);if(reason==='disconnect'){showResult('draw');}else showResult('draw');}
 function renderHud(){
  if(!world)return;
@@ -508,7 +521,7 @@ function bindControls(){
 function releaseMoveInputs(){
  if(!world)return;
  ['up','down','left','right'].forEach(k=>{
-  const current=battleMode==='onlineClient'?localInput[k]:world.players?.[0]?.input?.[k];
+  const current=battleMode==='onlineClient'?localInput[k]:world.players?.find(p=>p.slot===side)?.input?.[k];
   if(current)setInput(k,false);
  });
 }
@@ -530,14 +543,14 @@ function moveJoystick(e){
  knob.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`;
  const threshold=max*.28,dirs={up:dy< -threshold,down:dy>threshold,left:dx< -threshold,right:dx>threshold};
  Object.entries(dirs).forEach(([k,v])=>{
-  const current=battleMode==='onlineClient'?localInput[k]:world?.players?.[0]?.input?.[k];
+  const current=battleMode==='onlineClient'?localInput[k]:world?.players?.find(p=>p.slot===side)?.input?.[k];
   if(Boolean(current)!==v)setInput(k,v);
  });
 }
 function resetJoystick(){
  $('joystickKnob').style.transform='translate(-50%,-50%)';
  ['up','down','left','right'].forEach(k=>{
-  const current=battleMode==='onlineClient'?localInput[k]:world?.players?.[0]?.input?.[k];
+  const current=battleMode==='onlineClient'?localInput[k]:world?.players?.find(p=>p.slot===side)?.input?.[k];
   if(current)setInput(k,false);
  });
 }
