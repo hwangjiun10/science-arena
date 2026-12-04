@@ -238,7 +238,9 @@ function getProfileForBattle(){const c=equippedFor(S.attr);return {nick:S.nick,a
 function createPlayer(profile,slot,x,y,isCPU=false){let attr=ORDER.includes(profile.attr)?profile.attr:'chem';let card=CARD_BY_ID[profile.cardId]||null;if(card&&card.attr!==attr)card=null;return {slot,nick:cleanNick(profile.nick)|| (isCPU?'ARENA BOT':'PLAYER'),attr,tier:Math.max(0,Math.min(2,Number(profile.tier)||0)),cardId:card?card.id:null,x,y,vx:0,vy:0,score:0,hp:100,input:{},boost:0,shield:0,magnet:0,zone:0,sense:0,cooldown:0,teleportCooldown:0,teleportFlash:0,energy:0,isCPU,activeName:'',activeTimer:0,skillNoticeTimer:0,skillMotion:0,skillMotionKind:'',skillMotionColor:ATTR[attr].color,damageFlash:0,resourceFlash:0,healFlash:0,hazardContacts:{}};}
 function makeEventSchedule(){
  const picked=[...ENV_EVENTS].sort(()=>Math.random()-.5).slice(0,2);
- const times=[12+Math.random()*26,48+Math.random()*27].sort((a,b)=>a-b);
+ const times=[];
+ while(times.length<2){const at=12+Math.random()*66;if(times.every(t=>Math.abs(t-at)>=12))times.push(at);}
+ times.sort((a,b)=>a-b);
  return picked.map((event,i)=>({...event,at:times[i]}));
 }
 function startMatch(mode,opponent=null,cardOverride=null,sharedWorld=null,clientSlot=2){
