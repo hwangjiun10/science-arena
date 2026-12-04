@@ -236,26 +236,35 @@ function copyRoom(){if(room.code)navigator.clipboard?.writeText(room.code).then(
 function equippedFor(attr){const id=S.equipped[attr];return CARD_BY_ID[id]||null}
 function getProfileForBattle(){const c=equippedFor(S.attr);return {nick:S.nick,attr:S.attr,tier:S.levels[S.attr]||0,cardId:c?c.id:null};}
 function createPlayer(profile,slot,x,y,isCPU=false){let attr=ORDER.includes(profile.attr)?profile.attr:'chem';let card=CARD_BY_ID[profile.cardId]||null;if(card&&card.attr!==attr)card=null;return {slot,nick:cleanNick(profile.nick)|| (isCPU?'ARENA BOT':'PLAYER'),attr,tier:Math.max(0,Math.min(2,Number(profile.tier)||0)),cardId:card?card.id:null,x,y,vx:0,vy:0,score:0,hp:100,input:{},boost:0,shield:0,magnet:0,zone:0,sense:0,cooldown:0,teleportCooldown:0,teleportFlash:0,energy:0,isCPU,activeName:'',activeTimer:0,skillNoticeTimer:0,skillMotion:0,skillMotionKind:'',skillMotionColor:ATTR[attr].color,damageFlash:0,resourceFlash:0,healFlash:0,hazardContacts:{}};}
-function startMatch(mode,opponent=null,cardOverride=null,sharedWorld=null){
+function makeEventSchedule(){
+ const picked=[...ENV_EVENTS].sort(()=>Math.random()-.5).slice(0,2);
+ return picked.map((event,i)=>({...event,at:i===0?10+Math.random()*28:48+Math.random()*27}));
+}
+function startMatch(mode,opponent=null,cardOverride=null,sharedWorld=null,clientSlot=2){
  if(simTimer)clearInterval(simTimer);
  if(countdownInterval)clearInterval(countdownInterval);
  if(countdownTimeout)clearTimeout(countdownTimeout);
  if(raf)cancelAnimationFrame(raf);
- battleMode=mode;side=mode==='onlineClient'?2:1;matchEnded=false;
- launchState={localReady:false,remoteReady:mode==='cpu',countdownStarted:false};
+ battleMode=mode;side=mode==='onlineClient'?clientSlot:1;matchEnded=false;
+ launchState={localReady:false,remoteReady:false,countdownStarted:false};
  localInput={up:false,down:false,left:false,right:false};
  const meProfile=cardOverride?{...getProfileForBattle(),attr:cardOverride.attr,tier:TIER[cardOverride.tier].n,cardId:cardOverride.id}:getProfileForBattle();
- const foeProfile=opponent||{nick:'ARENA BOT',attr:ORDER[(ORDER.indexOf(meProfile.attr)+1+Math.floor(Math.random()*3))%4],tier:Math.floor(Math.random()*2),cardId:null};
- world=sharedWorld||{width:1800,height:1100,time:90,players:[createPlayer(meProfile,1,180,550),createPlayer(foeProfile,2,1620,550,mode==='cpu')],orbs:[],stations:[{x:430,y:250,attr:'chem',owner:0,progress:0,hold:0,siegeTimer:0},{x:1370,y:300,attr:'phys',owner:0,progress:0,hold:0,siegeTimer:0},{x:900,y:900,attr:'earth',owner:0,progress:0,hold:0,siegeTimer:0},{x:900,y:200,attr:'bio',owner:0,progress:0,hold:0,siegeTimer:0}],hazards:[{id:'acid',x:520,y:700,r:65,phase:0,type:'acid'},{id:'thermal1',x:900,y:520,r:70,phase:0,type:'thermal'},{id:'thermal2',x:1300,y:800,r:75,phase:2,type:'thermal'},{id:'thermal3',x:300,y:350,r:60,phase:1,type:'thermal'},{id:'acid2',x:1500,y:420,r:58,phase:2,type:'acid'}],tick:0,nextEventAt:20,eventIndex:0,activeEvent:null,ended:false,playerContact:false,bumpCooldown:0};
+ const foeProfiles=Array.isArray(opponent)?opponent:(opponent?[opponent]:[]);
+ const spawnPoints=[[180,550],[1620,550],[900,155],[900,945]];
+ const newPlayers=[createPlayer(meProfile,1,...spawnPoints[0])];
+ foeProfiles.forEach((profile,i)=>{const slot=Number(profile.slot)||i+2;newPlayers.push(createPlayer(profile,slot,...(spawnPoints[slot-1]||spawnPoints[i+1]||spawnPoints[1])));});
+ if(mode==='cpu'&&!foeProfiles.length){
+  const attr=ORDER[(ORDER.indexOf(meProfile.attr)+1+Math.floor(Math.random()*3))%4];
+  newPlayers.push(createPlayer({nick:'ARENA BOT',attr:attr,tier:Math.floor(Math.random()*2),cardId:null},2,...spawnPoints[1],true));
+ }
+ world=sharedWorld||{width:1800,height:1100,time:90,players:newPlayers,orbs:[],stations:[{x:430,y:250,attr:'chem',owner:0,progress:0,hold:0,siegeTimer:0},{x:1370,y:300,attr:'phys',owner:0,progress:0,hold:0,siegeTimer:0},{x:900,y:900,attr:'earth',owner:0,progress:0,hold:0,siegeTimer:0},{x:900,y:200,attr:'bio',owner:0,progress:0,hold:0,siegeTimer:0}],hazards:[{id:'acid',x:520,y:700,r:65,phase:0,type:'acid'},{id:'thermal1',x:900,y:520,r:70,phase:0,type:'thermal'},{id:'thermal2',x:1300,y:800,r:75,phase:2,type:'thermal'},{id:'thermal3',x:300,y:350,r:60,phase:1,type:'thermal'},{id:'acid2',x:1500,y:420,r:58,phase:2,type:'acid'}],tick:0,eventSchedule:makeEventSchedule(),eventIndex:0,activeEvent:null,ended:false,playerContact:false,bumpCooldown:0,contactPairs:{}};
  if(!sharedWorld){for(let i=0;i<5;i++)spawnOrb();}
- $('battleTitle').textContent=mode==='cpu'?'CPU PRACTICE':'FRIEND MATCH';
- $('battleMode').textContent=mode==='cpu'?'CPU 연습전 · 90초':'실시간 1:1 온라인 대전 · 90초';
+ $('battleTitle').textContent=mode==='cpu'?'CPU PRACTICE':(mode==='onlineHost'||mode==='onlineClient'?'MULTIPLAYER MATCH':'FRIEND MATCH');
+ $('battleMode').textContent=mode==='cpu'?'CPU 연습전 · 90초':(mode==='onlineHost'||mode==='onlineClient'?'온라인 최대 4명 대전 · 90초':'실시간 1:1 대전 · 90초');
  $('combatLog').textContent='대전 준비 중';
- $('scienceTip').textContent='승리 조건: 16점 선취 또는 90초 종료 시 고득점, HP 0, 또는 상대가 내 전용 관측소를 5초간 점령하면 승리/패배가 결정돼. 상대가 점령 중일 때 관측소로 돌아가면 5초 카운트가 일시 정지돼. 맵은 넓고 카메라가 내 캐릭터를 따라가.';
- show('battleView');
- $('countdownOverlay').classList.add('hidden');
- startRenderOnly();
- showMatchBriefing();
+ $('scienceTip').textContent='16점 선취 또는 90초 종료 시 1등이 승리해. HP가 0이면 탈락해. 환경 경보는 무작위로 두 번 발생하고, 보호 속성이 아닌 캐릭터는 5초 동안 움직이면 즉시 탈락해.';
+ show('battleView');$('countdownOverlay').classList.add('hidden');$('eventOverlay').classList.add('hidden');
+ startRenderOnly();showMatchBriefing();
 }
 function showMatchBriefing(){
  modal('<div class="eyebrow">MATCH BRIEFING · READY CHECK</div><h2 style="font-size:27px;margin-top:9px">대전 규칙과 관측소를 확인해 줘!</h2><p class="briefingLead">조작법과 속성별 관측소 위치를 확인한 뒤 <b>확인하고 대기</b>를 눌러 줘. 온라인 대전은 참가자 전원이 확인해야 3·2·1 카운트다운 후 시작돼.</p><div class="briefingRule"><b>🎮 조작법</b><ul class="briefingList"><li>이동: 조이스틱 또는 화면 방향키 중 선택. 키보드 WASD / 방향키도 계속 사용할 수 있어.</li><li>수집 펄스: 화면 버튼 또는 Space — 주변 에너지 구슬을 수집해 점수와 자원을 얻어.</li><li>속성 스킬: 화면 버튼 또는 Q — 장착 기술을 발동해. 스킬을 맞은 상대의 남은 체력은 절반이 돼.</li><li>대시: 화면 버튼 또는 Shift — 짧은 거리를 빠르게 이동해.</li><li>관측소 이동: <b>관측소 이동</b> 버튼 — 내 속성 전용 관측소로 순간 이동해. 재사용 대기시간은 12초야.</li></ul><div class="row section"><button class="tab" type="button" data-control-choice="dpad">방향키 사용</button><button class="tab" type="button" data-control-choice="joystick">🕹 조이스틱 사용</button></div><p class="tiny muted">전투 화면 아래에서도 언제든 조작 방식을 바꿀 수 있어.</p></div><div class="briefingRule"><b>🧭 속성별 관측소</b><ul class="briefingList"><li>⚗️ 화학 캐릭터 → 중화 관측소</li><li>🧲 물리 캐릭터 → 유도 관측소</li><li>🌍 지구과학 캐릭터 → 기후 관측소</li><li>🌿 생명과학 캐릭터 → 유전 관측소</li><li>관측소는 1.3초 동안 머물러 점령할 수 있어. 내 속성 관측소는 혼자 머물 때 체력이 초당 10 회복돼.</li><li><b>상대가 내 전용 관측소를 점령한 상태로 그 안에 머무르면 5초 카운트가 진행돼. 내가 관측소 안으로 돌아가면 카운트는 멈추고, 5초가 끝나면 상대 승리야.</b></li></ul></div><div class="briefingRule"><b>⚔️ 대전 규칙</b><ul class="briefingList"><li>상대와 부딪히면 양쪽 체력이 각각 10 감소해.</li><li>장애구역에 새로 들어갈 때마다 수집 자원이 1 감소해. 자원이 0이면 더 줄지 않아.</li><li>에너지 구슬을 모으면 점수와 자원이 올라가. 자원 획득·사용 방식은 기존과 같아.</li><li>먼저 16점에 도달하거나 90초 종료 시 점수가 높은 쪽이 승리해. 체력이 0이 되어도 패배해.</li><li>맵은 넓은 탐사 구역이며 화면은 내 캐릭터를 따라 이동해. 상대가 화면 밖에 있으면 가장자리 이모지로 방향을 알려줘.</li></ul></div><div class="briefingRule"><b>⚠️ 무작위 환경 이벤트 · 경기 중 정확히 2회</b><ul class="briefingList"><li>발생 시점과 현상 종류는 경기마다 무작위로 정해져.</li><li>경고와 동시에 5초 동안 필드에 현상 효과가 나타나. 산성비는 회색 빗줄기, 전자기 교란은 푸른 전기 스파크로 표현돼.</li><li>경보 문구에 표시된 보호 속성은 5초 동안 자유롭게 움직일 수 있어.</li><li><b>보호 속성이 아닌 캐릭터는 5초 동안 움직이면 즉시 탈락해.</b> 움직이지 않고 정지하면 살아남을 수 있어.</li><li>폭염과 병원체 확산도 열기와 입자 효과로 시각화돼.</li></ul><p class="tiny muted">실제 과학 현상을 아레나 규칙에 맞게 단순화한 가상 상성이야.</p></div><div id="briefingStatus" class="notice section">확인 버튼을 누르면 상대의 준비를 기다려.</div><button class="btn section" id="briefingConfirm" style="width:100%">확인하고 대기</button>');
