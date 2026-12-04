@@ -125,18 +125,74 @@ function renderRoom(){
  else $('startOnline').classList.add('hidden');
 }
 function setRoomStatus(html){$('roomStatus').innerHTML=html}
-function makePeer(id){return new Promise((resolve,reject)=>{if(!window.Peer){reject(new Error('PeerJS 라이브러리를 불러오지 못했어. 인터넷 연결을 확인해 줘.'));return;}let p;try{p=id?new Peer(id,{host:'0.peerjs.com',port:443,path:'/',secure:true,debug:1}):new Peer({host:'0.peerjs.com',port:443,path:'/',secure:true,debug:1});}catch(e){reject(e);return;}let done=false;p.on('open',()=>{if(!done){done=true;resolve(p)}});p.on('error',e=>{if(!done){done=true;reject(e)}else handlePeerError(e)});p.on('disconnected',()=>setRoomStatus('<span class="statusDot"></span>신호 서버 연결이 끊겼어. 이미 연결된 대전은 계속될 수 있어.'));});}
+function peerErrorMessage(e){
+ const type=String(e&&e.type||'');
+ if(type==='unavailable-id')return '방 코드가 이미 사용 중이야. 새 코드로 다시 시도해 줘.';
+ if(type==='network')return '신호 서버 연결에 실패했어. 인터넷 또는 네트워크의 연결 제한을 확인해 줘.';
+ if(['server-error','socket-error','socket-closed'].includes(type))return 'PeerJS 신호 서버와 통신하지 못했어. 잠시 후 다시 시도해 줘.';
+ if(type==='ssl-unavailable')return '보안 연결을 사용할 수 없어. 브라우저나 네트워크 환경을 확인해 줘.';
+ if(type==='browser-incompatible')return '현재 브라우저에서 실시간 연결 기능을 지원하지 않아.';
+ if(type==='peer-unavailable')return '해당 방을 찾을 수 없어. 방 코드가 맞는지 확인해 줘.';
+ return (e&&e.message)||type||'알 수 없는 연결 오류';
+}
+function handlePeerError(e){
+ setRoomStatus('온라인 연결 오류 · '+escapeHtml(peerErrorMessage(e)));
+}
+function makePeer(id){
+ return new Promise((resolve,reject)=>{
+  if(!window.Peer){reject(new Error('PeerJS 라이브러리를 불러오지 못했어. 인터넷 연결을 확인해 줘.'));return;}
+  let p,settled=false,opened=false,timer;
+  const fail=e=>{
+   if(settled)return;
+   settled=true;clearTimeout(timer);
+   try{p&&p.destroy()}catch{}
+   reject(e);
+  };
+  try{p=id?new Peer(id,{host:'0.peerjs.com',port:443,path:'/',secure:true,debug:1}):new Peer({host:'0.peerjs.com',port:443,path:'/',secure:true,debug:1});}
+  catch(e){reject(e);return;}
+  timer=setTimeout(()=>fail(Object.assign(new Error('신호 서버 응답 시간 초과 (8초). 네트워크 연결을 확인해 줘.'),{type:'network'})),8000);
+  p.on('open',()=>{
+   if(!settled){settled=true;opened=true;clearTimeout(timer);resolve(p);}
+  });
+  p.on('error',e=>{
+   if(!settled)fail(e);
+   else if(opened)handlePeerError(e);
+  });
+  p.on('disconnected',()=>{
+   if(peer===p)setRoomStatus('<span class="statusDot"></span>신호 서버 연결이 끊겼어. 이미 연결된 대전은 계속될 수 있어.');
+  });
+ });
+}
 async function createRoom(){
  if(peer)disconnectRoom();
- const code=String(Math.floor(100000+Math.random()*900000)),id='sa'+code;
  setRoomStatus('<span class="statusDot"></span>방을 만들고 있어…');
- try{
-  peer=await makePeer(id);
-  room={mode:'host',code,isHost:true,connected:false,participants:[],clientSlot:1,ready:false};conn=null;
-  peer.on('connection',c=>bindConnection(c,true));
-  peer.on('error',handlePeerError);renderRoom();$('roomInput').value='';
-  setRoomStatus('방 생성 완료 · 현재 1/4명<div class="tiny muted">방 코드를 최대 세 명에게 공유해 줘.</div>');
- }catch(e){peer=null;room={mode:null,code:null,isHost:false,participants:[],clientSlot:2};setRoomStatus('방 생성 실패: '+escapeHtml(e.message||e.type||'연결 오류'));}
+ let lastError=null;
+ for(let attempt=0;attempt<3;attempt++){
+  const code=String(Math.floor(100000+Math.random()*900000));
+  try{
+   const newPeer=await makePeer('sa'+code);
+   peer=newPeer;
+   room={mode:'host',code,isHost:true,connected:false,participants:[],clientSlot:1,ready:false};conn=null;
+   peer.on('connection',c=>bindConnection(c,true));
+   renderRoom();$('roomInput').value='';
+   setRoomStatus('방 생성 완료 · 현재 1/4명<div class="tiny muted">방 코드를 최대 세 명에게 공유해 줘.</div>');
+   return;
+  }catch(e){
+   lastError=e;
+   if(e&&e.type==='unavailable-id'&&attempt<2){
+    setRoomStatus('방 코드가 겹쳐 새 코드로 다시 시도 중… ('+(attempt+2)+'/3)');
+    continue;
+   }
+   if(e&&['network','server-error','socket-error','socket-closed'].includes(e.type)&&attempt===0){
+    setRoomStatus('신호 서버가 응답하지 않아 한 번 더 연결을 시도하고 있어…');
+    await new Promise(resolve=>setTimeout(resolve,700));
+    continue;
+   }
+   break;
+  }
+ }
+ peer=null;room={mode:null,code:null,isHost:false,participants:[],clientSlot:2,ready:false};renderRoom();
+ setRoomStatus('방 생성 실패 · '+escapeHtml(peerErrorMessage(lastError)));
 }
 async function joinRoom(){
  const code=String($('roomInput').value||'').replace(/\D/g,'').slice(0,6);
@@ -147,7 +203,7 @@ async function joinRoom(){
   peer=await makePeer(null);
   room={mode:'client',code,isHost:false,connected:false,participants:[],clientSlot:2,ready:false};
   conn=peer.connect('sa'+code,{reliable:true,serialization:'json'});
-  bindConnection(conn,false);peer.on('error',handlePeerError);renderRoom();
+  bindConnection(conn,false);renderRoom();
  }catch(e){peer=null;conn=null;room={mode:null,code:null,isHost:false,participants:[],clientSlot:2};setRoomStatus('접속 실패: '+escapeHtml(e.message||e.type||'연결 오류'));}
 }
 function bindConnection(c,isHost){
