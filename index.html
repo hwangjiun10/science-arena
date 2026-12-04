@@ -389,6 +389,8 @@ function teleportToStation(p){if(!p||!world||(p.teleportCooldown||0)>0)return;if
 function attackPlayer(p){if(!p||!world||p.hp<=0)return;if((p.attackCooldown||0)>0){$('combatLog').textContent='공격 재사용까지 '+p.attackCooldown.toFixed(1)+'초 남았어.';return;}const target=world.players.filter(q=>q.slot!==p.slot&&q.hp>0).map(q=>({p:q,d:Math.hypot(q.x-p.x,q.y-p.y)})).filter(x=>x.d<=88).sort((a,b)=>a.d-b.d)[0];if(!target){$('combatLog').textContent='상대가 사거리 밖이야. 더 가까이 다가가 줘!';return;}target.p.hp=Math.max(0,target.p.hp-5);target.p.damageFlash=.55;p.attackCooldown=7;$('combatLog').textContent=p.nick+' 공격 성공! '+target.p.nick+' 체력 -5 · 재사용 대기 7초';}
 function activateSkill(p){if(!p||p.cooldown>0)return;const card=CARD_BY_ID[p.cardId]||CARDS.find(c=>c.attr===p.attr&&c.tier==='basic');const tier=Math.max(TIER[card.tier].n,p.tier||0);const radius=95+tier*25,duration=3+tier*1.2;
  const kind=card.kind;p.activeName=card.name;p.activeTimer=duration;p.skillNoticeTimer=1.6;p.cooldown=cooldown(card);p.skillTier=tier;p.skillMotion=.9;p.skillMotionKind=kind;p.skillMotionColor=ATTR[p.attr].color;
+ // Every successful skill activation halves the current HP of each living opponent.
+ world.players.filter(q=>q.slot!==p.slot&&q.hp>0).forEach(q=>{q.hp=Math.max(0,q.hp*0.5);q.damageFlash=.55;});
  if(kind==='boost'){p.boost=duration;p.speedFactor=1.45+tier*.12;}
  if(kind==='shield'){p.shield=duration;}
  if(kind==='attract'){p.magnet=duration;p.magnetRadius=radius;}
@@ -397,7 +399,7 @@ function activateSkill(p){if(!p||p.cooldown>0)return;const card=CARD_BY_ID[p.car
  if(kind==='sense'){p.sense=duration;}
  if(kind==='cooldown'){p.cooldown=Math.max(2.2,p.cooldown-2.5-tier);p.boost=duration*.6;p.speedFactor=1.35;}
  if(kind==='spawn'){spawnOrbNear(p);p.boost=duration*.5;p.speedFactor=1.2;}
- $('combatLog').textContent=ATTR[p.attr].icon+' '+card.name+' 발동! '+card.desc;
+ $('combatLog').textContent=ATTR[p.attr].icon+' '+card.name+' 발동! 상대의 남은 체력이 50% 감소했어. '+card.desc;
 }
 function collectPulse(p){
  if(!p||p.pulseCD>0)return;
