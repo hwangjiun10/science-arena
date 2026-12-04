@@ -285,6 +285,8 @@ function startOnline(){
  if(room.participants.length>3){alert('최대 4명까지 참가할 수 있어.');return;}
  const attrs=[S.attr].concat(room.participants.map(p=>p.profile.attr));
  if(new Set(attrs).size!==attrs.length){alert('네 명 모두 서로 다른 속성 캐릭터를 선택해야 해.');return;}
+ // A new round must not inherit the previous round's ready flags.
+ room.participants.forEach(p=>{p.ready=false;});
  const profiles=room.participants.slice().sort((a,b)=>a.slot-b.slot).map(p=>({...p.profile,slot:p.slot}));
  startMatch('onlineHost',profiles);
  room.participants.forEach(p=>{if(p.conn&&p.conn.open)p.conn.send({type:'matchStart',world:world,slot:p.slot});});
