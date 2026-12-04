@@ -45,7 +45,7 @@
 <section id="bagView" class="hidden"><div class="row"><button class="btn secondary" id="bagBack">← 로비</button><h1 class="heroTitle" style="font-size:32px">🎒 아이템 보관함</h1></div><div class="panel section"><div class="tabs" id="bagTabs"></div><div class="tiny muted section" id="bagCount"></div><div class="grid3 section" id="bagItems"></div></div></section>
 <section id="gachaView" class="hidden"><div class="row"><button class="btn secondary" id="gachaBack">← 로비</button><h1 class="heroTitle" style="font-size:32px">🎲 기술 카드 연구소</h1></div><div class="panel section"><div class="row"><button class="btn" id="drawOne2">1회 뽑기 · 10⚡</button><button class="btn gold" id="drawTen2">10회 뽑기 · 100⚡ (+10⚡)</button></div><div class="feed section" id="gachaResult"></div><h3 class="section">기술 장비 도감</h3><div class="grid3" id="catalog"></div></div></section>
 <section id="battleView" class="hidden">
- <div class="battleTop"><div><div class="eyebrow">LIVE SCIENCE ARENA</div><b id="battleTitle">1 VS 1 MATCH</b><div class="tiny muted" id="battleMode">대전 중</div></div><div class="statPill">⏱ <b id="timer">90</b>s</div><div class="statPill">🔵 <b id="scoreMe">0</b> 점　|　🔴 <b id="scoreFoe">0</b> 점</div><div class="statPill hpStat" id="hpMeWrap">내 HP <b class="healthNumber" id="hpMe">100</b><span class="hpTrack"><i id="hpMeBar"></i></span></div><div class="statPill hpStat" id="hpFoeWrap">상대 HP <b class="healthNumber" id="hpFoe">100</b><span class="hpTrack"><i id="hpFoeBar"></i></span></div><div class="statPill resourceStat">⚡ 자원 <b id="energyMe">0</b></div><button class="btn secondary small" id="quitBattle">나가기</button></div>
+ <div class="battleTop"><div><div class="eyebrow">LIVE SCIENCE ARENA</div><b id="battleTitle">1 VS 1 MATCH</b><div class="tiny muted" id="battleMode">대전 중</div></div><div class="statPill">⏱ <b id="timer">90</b>s</div><div class="statPill">🔵 <b id="scoreMe">0</b> 점　|　🔴 <b id="scoreFoe">0</b> 점</div><div class="statPill hpStat" id="hpMeWrap">내 HP <b class="healthNumber" id="hpMe">100</b><span class="hpTrack"><i id="hpMeBar"></i></span></div><div class="statPill hpStat" id="hpFoeWrap">상대 HP <b class="healthNumber" id="hpFoe">100</b><span class="hpTrack"><i id="hpFoeBar"></i></span></div><div class="statPill resourceStat">⚡ 자원 <b id="energyMe">0</b></div><button class="btn secondary small" id="quitBattle">나가기</button></div><div id="playerRoster" class="row section"></div>
  <div class="gameFrame"><canvas id="arena" width="900" height="520" aria-label="SCIENCE ARENA 실시간 점수 경쟁 화면"></canvas><div id="countdownOverlay" class="countdownOverlay hidden" aria-live="assertive"><div id="countdownText" class="countdownText">3</div></div><div id="eventOverlay" class="eventOverlay hidden" aria-live="assertive"><div class="eventPanel"><div id="eventTitle" class="eventTitle">⚠️ 경고!</div><div id="eventBody" class="eventBody"></div><div id="eventMeta" class="eventMeta"></div></div></div></div>
  <div class="battleControls"><div class="movePanel"><div class="moveMode"><span>이동 조작</span><button class="tab active" id="modeDpad" type="button">방향키</button><button class="tab" id="modeJoystick" type="button">🕹 조이스틱</button></div><div class="dpad" id="directionPad"><button class="up" data-dir="up">▲</button><button class="left" data-dir="left">◀</button><button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button></div><div class="joystick hidden" id="joystickControl" aria-label="조이스틱 조작"><div class="joystickBase" id="joystickBase"><div class="joystickKnob" id="joystickKnob"></div></div></div></div><div class="row"><button class="actBtn attack" id="attackBtn">수집 펄스<br><small>SPACE</small></button><button class="actBtn" id="skillBtn">속성 능력<br><small>Q</small></button><button class="actBtn" id="dashBtn">대시<br><small>SHIFT</small></button><button class="actBtn teleport" id="stationBtn">관측소 이동<br><small>속성 관측소</small></button></div></div>
  <div class="grid2 section"><div class="arenaLog" id="combatLog">경쟁 준비 중</div><div class="notice" id="scienceTip">속성 상성 설명</div></div>
@@ -83,7 +83,7 @@ for(const attr of ORDER){for(const tier of Object.keys(TIER)){CARD_SEEDS[attr][t
 const CARD_BY_ID = Object.fromEntries(CARDS.map(c=>[c.id,c]));
 const DEFAULTS = () => ({version:2,nick:'',wallet:100,attr:'chem',levels:{chem:0,phys:0,earth:0,bio:0},resources:{chem:0,phys:0,earth:0,bio:0},inventory:[],equipped:{chem:null,phys:null,earth:null,bio:null},wins:0,losses:0,draws:0});
 let S=DEFAULTS(), selectedStarter='chem', currentTab='all', activeView='welcome';
-let peer=null, conn=null, room={mode:null,code:null,isHost:false,connected:false,remoteProfile:null,ready:false};
+let peer=null, conn=null, room={mode:null,code:null,isHost:false,connected:false,participants:[],clientSlot:2,ready:false};
 let world=null, side=1, battleMode=null, simTimer=null, raf=0, lastFrame=0, localInput={up:false,down:false,left:false,right:false}, pointerInput=null, controlMode='dpad', joystickActive=false, matchEnded=false, adminToken=null, adminOverride=null;
 let launchState={localReady:false,remoteReady:false,countdownStarted:false},countdownInterval=null,countdownTimeout=null;
 const canvas=()=> $('arena');
@@ -116,45 +116,122 @@ function cardMarkup(c,owned=false){const equipped=S.equipped[c.attr]===c.id;retu
 function cooldown(c){return Math.max(4.5,9.2-TIER[c.tier].n*1.4)}
 function catalog(){if(!$('catalog'))return;$('catalog').innerHTML=CARDS.map(c=>cardMarkup(c,S.inventory.includes(c.id))).join('')}
 function showGacha(){catalog();show('gachaView')}
-function renderRoom(){if(room.code){$('roomCodeView').textContent=room.code;$('roomCodeView').classList.remove('hidden');$('copyRoom').classList.remove('hidden');$('leaveRoom').classList.remove('hidden')}else{$('roomCodeView').classList.add('hidden');$('copyRoom').classList.add('hidden');$('leaveRoom').classList.add('hidden')}if(room.isHost&&room.remoteProfile){$('startOnline').classList.remove('hidden')}else $('startOnline').classList.add('hidden')}
+function renderRoom(){
+ if(room.code){$('roomCodeView').textContent=room.code;$('roomCodeView').classList.remove('hidden');$('copyRoom').classList.remove('hidden');$('leaveRoom').classList.remove('hidden')}
+ else{$('roomCodeView').classList.add('hidden');$('copyRoom').classList.add('hidden');$('leaveRoom').classList.add('hidden')}
+ const count=(room.participants||[]).length;
+ if(room.isHost&&count>0){$('startOnline').classList.remove('hidden');$('startOnline').textContent='대전 시작 · '+(count+1)+'명'}
+ else $('startOnline').classList.add('hidden');
+}
 function setRoomStatus(html){$('roomStatus').innerHTML=html}
 function makePeer(id){return new Promise((resolve,reject)=>{if(!window.Peer){reject(new Error('PeerJS 라이브러리를 불러오지 못했어. 인터넷 연결을 확인해 줘.'));return;}let p;try{p=id?new Peer(id,{host:'0.peerjs.com',port:443,path:'/',secure:true,debug:1}):new Peer({host:'0.peerjs.com',port:443,path:'/',secure:true,debug:1});}catch(e){reject(e);return;}let done=false;p.on('open',()=>{if(!done){done=true;resolve(p)}});p.on('error',e=>{if(!done){done=true;reject(e)}else handlePeerError(e)});p.on('disconnected',()=>setRoomStatus('<span class="statusDot"></span>신호 서버 연결이 끊겼어. 이미 연결된 대전은 계속될 수 있어.'));});}
-async function createRoom(){if(peer)disconnectRoom();const code=String(Math.floor(100000+Math.random()*900000));const id='sa'+code;setRoomStatus('<span class="statusDot"></span>방을 만들고 있어…');try{peer=await makePeer(id);room={mode:'host',code,isHost:true,connected:false,remoteProfile:null,ready:false};peer.on('connection',c=>{if(conn){c.close();return;}conn=c;bindConnection(c,true);});peer.on('error',handlePeerError);renderRoom();$('roomInput').value='';setRoomStatus(`방을 만들었어. 친구에게 코드를 알려줘.<div class="tiny muted">상대가 접속하면 대전 시작 버튼이 나타나.</div>`);}catch(e){peer=null;room={mode:null,code:null,isHost:false,connected:false,remoteProfile:null};setRoomStatus(`방 생성에 실패했어: ${escapeHtml(e.message||e.type||'연결 오류')}`);}}
-async function joinRoom(){const code=String($('roomInput').value||'').replace(/\D/g,'').slice(0,6);if(code.length!==6){alert('6자리 방 코드를 입력해 줘.');return;}if(peer)disconnectRoom();setRoomStatus('<span class="statusDot"></span>방에 접속하는 중…');try{peer=await makePeer(null);room={mode:'client',code,isHost:false,connected:false,remoteProfile:null,ready:false};conn=peer.connect('sa'+code,{reliable:true,serialization:'json'});bindConnection(conn,false);peer.on('error',handlePeerError);renderRoom();}catch(e){peer=null;room={mode:null,code:null,isHost:false,connected:false,remoteProfile:null};setRoomStatus(`접속 실패: ${escapeHtml(e.message||e.type||'연결 오류')}`);}}
-function bindConnection(c,isHost){c.on('open',()=>{room.connected=true;if(isHost){if(!room.remoteProfile)setRoomStatus('<span class="statusDot on"></span>친구가 연결됐어. 상대 정보 확인 중…');}else{c.send({type:'join',profile:profileData()});setRoomStatus('<span class="statusDot on"></span>방에 연결됐어. 방장이 대전을 시작할 때까지 기다려 줘.');}});c.on('data',msg=>handlePeerData(msg,isHost));c.on('close',()=>{room.connected=false;room.remoteProfile=null;if(battleMode&&battleMode.startsWith('online'))endMatch('disconnect');else{setRoomStatus('상대와 연결이 끊겼어. 방을 다시 만들어 줘.');renderRoom();}});c.on('error',e=>setRoomStatus(`연결 오류: ${escapeHtml(e.message||'오류')}`));}
-function handlePeerData(m,isHost){
- if(!m||typeof m!=='object')return;
- if(m.type==='reject'&&!isHost){setRoomStatus('캐릭터가 중복되어 대전에 참가할 수 없어. 다른 속성 캐릭터를 선택해 줘.');conn?.close();return;}
- if(m.type==='profileUpdate'&&isHost&&room.remoteProfile){const p=m.profile||{};room.remoteProfile={...room.remoteProfile,nick:cleanNick(p.nick)||room.remoteProfile.nick,attr:ORDER.includes(p.attr)?p.attr:room.remoteProfile.attr,tier:Math.max(0,Math.min(2,Number(p.tier)||0)),cardId:CARD_BY_ID[p.cardId]?p.cardId:null};setRoomStatus(room.remoteProfile.attr===S.attr?'같은 속성 캐릭터야. 한 명이 다른 캐릭터를 선택해야 대전을 시작할 수 있어.':'상대 정보 갱신 완료 · '+ATTR[room.remoteProfile.attr].name+' 캐릭터');return;}
- if(m.type==='join'&&isHost){
-  if(room.remoteProfile)return;
-  const p=m.profile||{};
-  if(ORDER.includes(p.attr)&&p.attr===S.attr){conn?.send({type:'reject',reason:'duplicate-character'});setRoomStatus('같은 속성 캐릭터야. 상대가 다른 캐릭터를 선택해야 해.');conn?.close();return;}
-  room.remoteProfile={nick:cleanNick(p.nick)||'친구',attr:ORDER.includes(p.attr)?p.attr:'chem',tier:Math.max(0,Math.min(2,Number(p.tier)||0)),cardId:CARD_BY_ID[p.cardId]?p.cardId:null};
-  setRoomStatus('<span class="statusDot on"></span><b>'+escapeHtml(room.remoteProfile.nick)+'</b> 접속 완료 · '+ATTR[room.remoteProfile.attr].name+' 캐릭터');
-  renderRoom();
- }
- if(m.type==='matchStart'&&!isHost){startMatch('onlineClient',null,null,m.world);}
- if(m.type==='ready'&&isHost&&battleMode==='onlineHost'){
-  launchState.remoteReady=true;updateBriefingStatus();
-  if(launchState.localReady)beginMatchCountdown();
- }
- if(m.type==='hostReady'&&!isHost&&battleMode==='onlineClient'){
-  launchState.remoteReady=true;updateBriefingStatus();
- }
- if(m.type==='countdown'&&!isHost&&battleMode==='onlineClient'){
-  if(launchState.localReady&&launchState.remoteReady)beginMatchCountdown();
- }
- if(m.type==='state'&&!isHost&&battleMode==='onlineClient'){world=m.world;renderHud();}
- if(m.type==='input'&&isHost&&world&&battleMode==='onlineHost'){world.players[1].input={...world.players[1].input,...m.input};}
- if(m.type==='action'&&isHost&&world&&battleMode==='onlineHost'){
-  const p=world.players[1];if(m.action==='skill')activateSkill(p);if(m.action==='dash')dashPlayer(p);if(m.action==='pulse')collectPulse(p);if(m.action==='teleport')teleportToStation(p);
- }
- if(m.type==='matchEnd'&&!isHost&&battleMode==='onlineClient'){finishClient(m.result==='win'?'lose':m.result==='lose'?'win':'draw');}
+async function createRoom(){
+ if(peer)disconnectRoom();
+ const code=String(Math.floor(100000+Math.random()*900000)),id='sa'+code;
+ setRoomStatus('<span class="statusDot"></span>방을 만들고 있어…');
+ try{
+  peer=await makePeer(id);
+  room={mode:'host',code,isHost:true,connected:false,participants:[],clientSlot:1,ready:false};conn=null;
+  peer.on('connection',c=>bindConnection(c,true));
+  peer.on('error',handlePeerError);renderRoom();$('roomInput').value='';
+  setRoomStatus('방 생성 완료 · 현재 1/4명<div class="tiny muted">방 코드를 최대 세 명에게 공유해 줘.</div>');
+ }catch(e){peer=null;room={mode:null,code:null,isHost:false,participants:[],clientSlot:2};setRoomStatus('방 생성 실패: '+escapeHtml(e.message||e.type||'연결 오류'));}
 }
-function disconnectRoom(){try{if(conn)conn.close();if(peer)peer.destroy();}catch{}peer=null;conn=null;room={mode:null,code:null,isHost:false,connected:false,remoteProfile:null,ready:false};renderRoom();setRoomStatus('대기 중');}
-function handlePeerError(e){console.warn('PeerJS',e);let msg=e&&e.type==='unavailable-id'?'방 코드가 이미 사용 중이야. 방 만들기를 다시 눌러 줘.':e&&e.type==='peer-unavailable'?'해당 방을 찾지 못했어. 방 코드가 맞는지 확인해 줘.':(e&&e.message)||'네트워크 연결을 확인해 줘.';setRoomStatus(`연결 오류: ${escapeHtml(msg)}`);}
-function startOnline(){if(!room.isHost||!room.remoteProfile||!conn)return;if(S.attr===room.remoteProfile.attr){alert('같은 속성 캐릭터로는 대전을 시작할 수 없어. 내 캐릭터를 다른 속성으로 바꿔 줘.');return;}startMatch('onlineHost',room.remoteProfile);conn.send({type:'matchStart',world});}
+async function joinRoom(){
+ const code=String($('roomInput').value||'').replace(/\D/g,'').slice(0,6);
+ if(code.length!==6){alert('6자리 방 코드를 입력해 줘.');return;}
+ if(peer)disconnectRoom();
+ setRoomStatus('<span class="statusDot"></span>방에 접속하는 중…');
+ try{
+  peer=await makePeer(null);
+  room={mode:'client',code,isHost:false,connected:false,participants:[],clientSlot:2,ready:false};
+  conn=peer.connect('sa'+code,{reliable:true,serialization:'json'});
+  bindConnection(conn,false);peer.on('error',handlePeerError);renderRoom();
+ }catch(e){peer=null;conn=null;room={mode:null,code:null,isHost:false,participants:[],clientSlot:2};setRoomStatus('접속 실패: '+escapeHtml(e.message||e.type||'연결 오류'));}
+}
+function bindConnection(c,isHost){
+ c.on('open',()=>{
+  if(isHost){setRoomStatus('방 연결 대기 중 · 최대 4명');}
+  else{room.connected=true;conn=c;c.send({type:'join',profile:profileData()});setRoomStatus('방에 접속했어. 방장이 대전을 시작할 때까지 기다려 줘.');}
+ });
+ c.on('data',msg=>handlePeerData(msg,isHost,c));
+ c.on('close',()=>{
+  if(isHost){
+   const slot=c.playerSlot;
+   room.participants=(room.participants||[]).filter(p=>p.conn!==c);
+   if(world&&battleMode==='onlineHost'&&slot){const player=world.players.find(p=>p.slot===slot);if(player)player.hp=0;evaluateMatchEnd();}
+   renderRoom();setRoomStatus('참가자 연결 종료 · '+(room.participants.length+1)+'/4명');
+  }else{
+   room.connected=false;
+   if(battleMode&&battleMode.startsWith('online'))endMatch('disconnect');
+   else{setRoomStatus('방 연결이 끊겼어. 방 코드를 다시 확인해 줘.');renderRoom();}
+  }
+ });
+ c.on('error',e=>setRoomStatus('연결 오류: '+escapeHtml(e.message||'오류')));
+}
+function sendToClients(message){
+ (room.participants||[]).forEach(p=>{if(p.conn&&p.conn.open){try{p.conn.send(message);}catch(e){console.warn('peer send failed',e);}}});
+}
+function handlePeerData(m,isHost,c){
+ if(!m||typeof m!=='object')return;
+ if(m.type==='reject'&&!isHost){setRoomStatus('참가할 수 없어: '+escapeHtml(m.reason||'속성 중복 또는 방 정원 초과'));c&&c.close();return;}
+ if(m.type==='joined'&&!isHost){room.clientSlot=Number(m.slot)||2;room.connected=true;setRoomStatus('참가 완료 · '+room.clientSlot+'번 플레이어 슬롯');return;}
+ if(m.type==='join'&&isHost){
+  if(room.participants.length>=3){c.send({type:'reject',reason:'방 정원 초과 (최대 4명)'});c.close();return;}
+  const p=m.profile||{},attr=ORDER.includes(p.attr)?p.attr:'chem';
+  const used=[S.attr].concat(room.participants.map(x=>x.profile.attr));
+  if(used.includes(attr)){c.send({type:'reject',reason:'같은 속성 캐릭터가 이미 참가 중이야.'});c.close();return;}
+  const slot=[2,3,4].find(n=>!room.participants.some(x=>x.slot===n));
+  if(!slot){c.send({type:'reject',reason:'참가 가능한 자리가 없어.'});c.close();return;}
+  const profile={nick:cleanNick(p.nick)||'친구',attr:attr,tier:Math.max(0,Math.min(2,Number(p.tier)||0)),cardId:CARD_BY_ID[p.cardId]&&CARD_BY_ID[p.cardId].attr===attr?p.cardId:null};
+  c.playerSlot=slot;room.participants.push({slot:slot,profile:profile,conn:c,ready:false});
+  c.send({type:'joined',slot:slot});
+  setRoomStatus('참가자 '+(room.participants.length+1)+'/4명<div class="tiny muted">'+room.participants.map(x=>escapeHtml(x.profile.nick)+' · '+ATTR[x.profile.attr].name).join('<br>')+'</div>');
+  renderRoom();return;
+ }
+ if(m.type==='profileUpdate'&&isHost){
+  const part=room.participants.find(x=>x.conn===c),p=m.profile||{};
+  if(!part||battleMode==='onlineHost')return;
+  const attr=ORDER.includes(p.attr)?p.attr:part.profile.attr;
+  if([S.attr].concat(room.participants.filter(x=>x!==part).map(x=>x.profile.attr)).includes(attr)){c.send({type:'reject',reason:'같은 속성은 중복 선택할 수 없어.'});return;}
+  part.profile={...part.profile,nick:cleanNick(p.nick)||part.profile.nick,attr:attr,tier:Math.max(0,Math.min(2,Number(p.tier)||0)),cardId:CARD_BY_ID[p.cardId]&&CARD_BY_ID[p.cardId].attr===attr?p.cardId:null};
+  setRoomStatus('참가자 정보 갱신 · '+(room.participants.length+1)+'/4명');return;
+ }
+ if(m.type==='ready'&&isHost&&battleMode==='onlineHost'){
+  const part=room.participants.find(x=>x.conn===c);if(part)part.ready=true;
+  broadcastReadiness();if(launchState.localReady&&allRemoteReady())beginMatchCountdown();return;
+ }
+ if(m.type==='readiness'&&!isHost){launchState.remoteReady=!!m.hostReady;updateBriefingStatus();return;}
+ if(m.type==='matchStart'&&!isHost){startMatch('onlineClient',null,null,m.world,m.slot);return;}
+ if(m.type==='countdown'&&!isHost&&battleMode==='onlineClient'){if(launchState.localReady)beginMatchCountdown();return;}
+ if(m.type==='state'&&!isHost&&battleMode==='onlineClient'){world=m.world;renderHud();return;}
+ if(m.type==='input'&&isHost&&world&&battleMode==='onlineHost'){
+  const p=world.players.find(x=>x.slot===c.playerSlot);if(p)p.input={...p.input,...m.input};return;
+ }
+ if(m.type==='action'&&isHost&&world&&battleMode==='onlineHost'){
+  const p=world.players.find(x=>x.slot===c.playerSlot);if(!p||p.hp<=0)return;
+  if(m.action==='skill')activateSkill(p);if(m.action==='dash')dashPlayer(p);if(m.action==='pulse')collectPulse(p);if(m.action==='teleport')teleportToStation(p);return;
+ }
+ if(m.type==='matchEnd'&&!isHost&&battleMode==='onlineClient'){finishClient(m.result||'draw');}
+}
+function disconnectRoom(){
+ try{if(conn)conn.close();if(peer)peer.destroy();}catch{}
+ peer=null;conn=null;room={mode:null,code:null,isHost:false,connected:false,participants:[],clientSlot:2,ready:false};renderRoom();setRoomStatus('대기 중');
+}
+function allRemoteReady(){return (room.participants||[]).length>0&&room.participants.every(p=>p.ready);}
+function broadcastReadiness(){
+ const readySlots=[1].concat((room.participants||[]).filter(p=>p.ready).map(p=>p.slot));
+ sendToClients({type:'readiness',hostReady:!!launchState.localReady,readySlots:readySlots});
+}
+function startOnline(){
+ if(!room.isHost||!room.participants||!room.participants.length){alert('먼저 친구가 한 명 이상 방에 접속해야 해.');return;}
+ if(room.participants.length>3){alert('최대 4명까지 참가할 수 있어.');return;}
+ const attrs=[S.attr].concat(room.participants.map(p=>p.profile.attr));
+ if(new Set(attrs).size!==attrs.length){alert('네 명 모두 서로 다른 속성 캐릭터를 선택해야 해.');return;}
+ const profiles=room.participants.slice().sort((a,b)=>a.slot-b.slot).map(p=>({...p.profile,slot:p.slot}));
+ startMatch('onlineHost',profiles);
+ room.participants.forEach(p=>{if(p.conn&&p.conn.open)p.conn.send({type:'matchStart',world:world,slot:p.slot});});
+}
 function copyRoom(){if(room.code)navigator.clipboard?.writeText(room.code).then(()=>setRoomStatus('방 코드를 복사했어.')).catch(()=>alert('방 코드: '+room.code));}
 function equippedFor(attr){const id=S.equipped[attr];return CARD_BY_ID[id]||null}
 function getProfileForBattle(){const c=equippedFor(S.attr);return {nick:S.nick,attr:S.attr,tier:S.levels[S.attr]||0,cardId:c?c.id:null};}
