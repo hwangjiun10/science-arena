@@ -319,7 +319,7 @@ function startMatch(mode,opponent=null,cardOverride=null,sharedWorld=null,client
   const attr=ORDER[(ORDER.indexOf(meProfile.attr)+1+Math.floor(Math.random()*3))%4];
   newPlayers.push(createPlayer({nick:'ARENA BOT',attr:attr,tier:Math.floor(Math.random()*2),cardId:null},2,...spawnPoints[1],true));
  }
- world=sharedWorld||{width:1800,height:1100,time:90,players:newPlayers,orbs:[],stations:[{x:430,y:250,attr:'chem',owner:0,progress:0,hold:0,siegeTimer:0},{x:1370,y:300,attr:'phys',owner:0,progress:0,hold:0,siegeTimer:0},{x:900,y:900,attr:'earth',owner:0,progress:0,hold:0,siegeTimer:0},{x:900,y:200,attr:'bio',owner:0,progress:0,hold:0,siegeTimer:0}],hazards:[{id:'acid',x:520,y:700,r:65,phase:0,type:'acid'},{id:'thermal1',x:900,y:520,r:70,phase:0,type:'thermal'},{id:'thermal2',x:1300,y:800,r:75,phase:2,type:'thermal'},{id:'thermal3',x:300,y:350,r:60,phase:1,type:'thermal'},{id:'acid2',x:1500,y:420,r:58,phase:2,type:'acid'}],tick:0,eventSchedule:makeEventSchedule(),eventIndex:0,activeEvent:null,ended:false,playerContact:false,bumpCooldown:0,contactPairs:{}};
+ world=sharedWorld||{width:1800,height:1100,time:90,players:newPlayers,orbs:[],stations:[{x:430,y:250,attr:'chem',owner:0,progress:0,hold:0,siegeTimer:0},{x:1370,y:300,attr:'phys',owner:0,progress:0,hold:0,siegeTimer:0},{x:900,y:900,attr:'earth',owner:0,progress:0,hold:0,siegeTimer:0},{x:900,y:200,attr:'bio',owner:0,progress:0,hold:0,siegeTimer:0}],hazards:[{id:'acid',x:520,y:700,r:65,phase:0,type:'acid'},{id:'thermal1',x:900,y:520,r:70,phase:0,type:'thermal'},{id:'thermal2',x:1300,y:800,r:75,phase:2,type:'thermal'},{id:'thermal3',x:300,y:350,r:60,phase:1,type:'thermal'},{id:'acid2',x:1500,y:420,r:58,phase:2,type:'acid'}],tick:0,eventSchedule:makeEventSchedule(),eventIndex:0,activeEvent:null,ended:false,playerContact:false,bumpCooldown:0,contactPairs:{},bumpCooldowns:{}};
  if(!sharedWorld){for(let i=0;i<5;i++)spawnOrb();}
  $('battleTitle').textContent=mode==='cpu'?'CPU PRACTICE':(mode==='onlineHost'||mode==='onlineClient'?'MULTIPLAYER MATCH':'FRIEND MATCH');
  $('battleMode').textContent=mode==='cpu'?'CPU 연습전 · 90초':(mode==='onlineHost'||mode==='onlineClient'?'온라인 최대 4명 대전 · 90초':'실시간 1:1 대전 · 90초');
@@ -429,15 +429,17 @@ function stepWorld(dt){
   if(p.magnet>0){for(const o of world.orbs){const d=Math.hypot(p.x-o.x,p.y-o.y);if(d<(p.magnetRadius||120)&&d>1){o.x+=(p.x-o.x)/d*210*dt;o.y+=(p.y-o.y)/d*210*dt;}}}
  }
  const activePlayers=world.players.filter(p=>p.hp>0);
+ if(!world.bumpCooldowns)world.bumpCooldowns={};
  for(let i=0;i<activePlayers.length;i++)for(let j=i+1;j<activePlayers.length;j++){
   const p1=activePlayers[i],p2=activePlayers[j],distance=Math.hypot(p1.x-p2.x,p1.y-p2.y),key=[p1.slot,p2.slot].sort((x,y)=>x-y).join(':');
-  if(distance<46&&!world.contactPairs[key]&&world.bumpCooldown<=0){
-   p1.hp=Math.max(0,p1.hp-5);p2.hp=Math.max(0,p2.hp-5);p1.damageFlash=.45;p2.damageFlash=.45;world.bumpCooldown=.65;
+  world.bumpCooldowns[key]=Math.max(0,(world.bumpCooldowns[key]||0)-dt);
+  if(distance<52&&world.bumpCooldowns[key]<=0){
+   p1.hp=Math.max(0,p1.hp-5);p2.hp=Math.max(0,p2.hp-5);p1.damageFlash=.45;p2.damageFlash=.45;world.bumpCooldowns[key]=.85;
    const nx=(p2.x-p1.x)/(distance||1),ny=(p2.y-p1.y)/(distance||1);
-   p1.x=clamp(p1.x-nx*12,30,world.width-30);p1.y=clamp(p1.y-ny*12,30,world.height-30);p2.x=clamp(p2.x+nx*12,30,world.width-30);p2.y=clamp(p2.y+ny*12,30,world.height-30);
+   p1.x=clamp(p1.x-nx*14,30,world.width-30);p1.y=clamp(p1.y-ny*14,30,world.height-30);p2.x=clamp(p2.x+nx*14,30,world.width-30);p2.y=clamp(p2.y+ny*14,30,world.height-30);
    $('combatLog').textContent='플레이어 충돌! 양쪽 체력 -5';
   }
-  world.contactPairs[key]=distance<54;
+  if(distance>68)world.bumpCooldowns[key]=0;
  }
  for(const p of world.players.filter(p=>p.hp>0)){
   for(let i=world.orbs.length-1;i>=0;i--){const o=world.orbs[i];if(Math.hypot(p.x-o.x,p.y-o.y)<(p.sense>0?40:25)){p.score+=1;p.energy+=1;world.orbs.splice(i,1);$('combatLog').textContent=p.nick+' 에너지 구슬 획득! 점수 +1';}}
