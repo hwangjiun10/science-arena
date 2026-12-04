@@ -389,13 +389,38 @@ function stepWorld(dt){
  renderHud();
 }
 function cpuThink(p,dt){
- if(world.activeEvent&&p.attr!==world.activeEvent.safeAttr){
-  const ownStation=world.stations.find(st=>st.attr===p.attr);
-  if(ownStation){const ex=ownStation.x-p.x,ey=ownStation.y-p.y;p.input={left:ex< -12,right:ex>12,up:ey< -12,down:ey>12};if(Math.hypot(ex,ey)<24)p.input={left:false,right:false,up:false,down:false};return;}
- }
+ if(world.activeEvent&&p.attr!==world.activeEvent.safeAttr){p.input={left:false,right:false,up:false,down:false};return;}
  const me=world.players[0];const targetOrb=world.orbs.reduce((best,o)=>!best||Math.hypot(o.x-p.x,o.y-p.y)<Math.hypot(best.x-p.x,best.y-p.y)?o:best,null);const station=world.stations.find(s=>s.attr===p.attr&&s.owner!==p.slot)||world.stations.find(s=>s.attr===p.attr)||world.stations.find(s=>s.owner!==p.slot)||world.stations[0];let tx=targetOrb&&Math.random()<.65?targetOrb.x:station.x,ty=targetOrb&&Math.random()<.65?targetOrb.y:station.y;let dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy)||1;p.input={left:dx< -10,right:dx>10,up:dy< -10,down:dy>10};if(p.cooldown<=0&&Math.random()<.004)activateSkill(p);if(p.pulseCD<=0&&world.orbs.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<105)&&Math.random()<.025)collectPulse(p);}
-function finishHost(result){if(matchEnded)return;matchEnded=true;world.ended=true;if(simTimer)clearInterval(simTimer);const won=result==='win';if(won){S.wallet+=100;S.wins++;S.resources[S.attr]+=20;}else if(result==='lose'){S.losses++;}save();renderAll();if(battleMode==='onlineHost'&&conn)conn.send({type:'matchEnd',result});showResult(result);recordResult(result);}
-function finishClient(result){if(matchEnded)return;matchEnded=true;if(raf)cancelAnimationFrame(raf);if(result==='win'){S.wallet+=100;S.wins++;S.resources[S.attr]+=20;}else if(result==='lose')S.losses++;save();renderAll();showResult(result);recordResult(result);}
+function finishHost(result,winnerSlot){
+ if(matchEnded)return;
+ if(winnerSlot===undefined){winnerSlot=result==='win'?1:result==='lose'?(world.players.find(p=>p.slot!==1&&p.hp>0)?.slot||null):null;}
+ const localResult=winnerSlot===1?'win':winnerSlot===null?'draw':'lose';
+ matchEnded=true;world.ended=true;if(simTimer)clearInterval(simTimer);
+ if(localResult==='win'){
+  const scale=battleMode==='cpu'?.1:1;
+  S.wallet+=Math.round(100*scale);S.wins++;S.resources[S.attr]+=Math.round(20*scale);
+ }else if(localResult==='lose')S.losses++;
+ save();renderAll();
+ if(battleMode==='onlineHost'){
+  (room.participants||[]).forEach(part=>{if(part.conn&&part.conn.open){try{part.conn.send({type:'matchEnd',result:winnerSlot===null?'draw':winnerSlot===part.slot?'win':'lose'});}catch(e){}}});
+ }
+ showResult(localResult);recordResult(localResult);
+}
+function evaluateMatchEnd(){
+ const alive=world.players.filter(p=>p.hp>0);
+ if(alive.length<=1){finishHost(alive.length?'win':'draw',alive.length?alive[0].slot:null);return true;}
+ if(world.time<=0||world.players.some(p=>p.score>=16)){
+  const max=Math.max(...alive.map(p=>p.score)),leaders=alive.filter(p=>p.score===max);
+  finishHost(leaders.length===1?'win':'draw',leaders.length===1?leaders[0].slot:null);return true;
+ }
+ return false;
+}
+function eliminateForMovingDuringEvent(p){
+ if(!p||p.hp<=0)return;
+ p.hp=0;p.damageFlash=.8;p.input={up:false,down:false,left:false,right:false};
+ $('combatLog').textContent=p.nick+' · 환경 경보 중 이동하여 즉시 탈락!';
+ evaluateMatchEnd();
+}
 function showResult(result){const a=result==='win'?'승리!':result==='draw'?'무승부':'이번 대전은 종료';const msg=result==='win'?'승리 보상으로 승리 에너지 100과 속성 연구 에너지 20을 받았어.':result==='draw'?'동점이야. 다음 대전에서 승부를 가려 보자.':'아쉽지만 이번에는 점수를 내줬어. 다시 도전해 봐.';modal(`<div class="eyebrow">MATCH RESULT</div><h2 style="font-size:30px">${a}</h2><p>${msg}</p><div class="grid2"><div class="resource"><span class="tiny muted">승리 에너지</span><b>${S.wallet}</b></div><div class="resource"><span class="tiny muted">${ATTR[S.attr].energy}</span><b>${resourceCount(S.attr)}</b></div></div><button class="btn section" id="resultHome" style="width:100%">로비로 돌아가기</button>`);$('resultHome').onclick=()=>{closeModal();world=null;battleMode=null;if(raf)cancelAnimationFrame(raf);show('home');renderAll();};}
 function endMatch(reason){if(!world||matchEnded)return;matchEnded=true;if(simTimer)clearInterval(simTimer);if(raf)cancelAnimationFrame(raf);if(reason==='disconnect'){showResult('draw');}else showResult('draw');}
 function renderHud(){
@@ -504,39 +529,25 @@ function atOwnStation(p){
  return !!st&&Math.hypot(p.x-st.x,p.y-st.y)<=(p.zone>0?92:66);
 }
 function processEnvironmentEvent(){
+ if(!Array.isArray(world.eventSchedule))world.eventSchedule=makeEventSchedule();
  if(!Number.isFinite(world.eventIndex))world.eventIndex=0;
- if(!Number.isFinite(world.nextEventAt))world.nextEventAt=20;
- if(!world.activeEvent&&world.eventIndex<ENV_EVENTS.length&&world.tick>=world.nextEventAt){
-  const source=ENV_EVENTS[world.eventIndex];
-  world.activeEvent={...source,id:world.eventIndex+1,startsAt:world.tick,endsAt:world.tick+8};
-  world.eventIndex++;world.nextEventAt+=20;
-  $('combatLog').textContent=source.title+' · 8초 안에 대피!';
+ if(!world.activeEvent&&world.eventIndex<2&&world.tick>=world.eventSchedule[world.eventIndex].at){
+  const source=world.eventSchedule[world.eventIndex++];
+  world.activeEvent={...source,startsAt:world.tick,endsAt:world.tick+5};
+  $('combatLog').textContent=source.title+' · 5초 동안 보호 속성 외 이동 금지!';
  }
- const event=world.activeEvent;
- if(!event||world.tick<event.endsAt)return false;
- const victims=world.players.filter(p=>p.attr!==event.safeAttr&&!atOwnStation(p));
- world.activeEvent=null;
- if(victims.length){
-  victims.forEach(p=>{p.hp=0;p.damageFlash=.8;});
-  $('combatLog').textContent=victims.map(p=>p.nick+' 대피 실패').join(' · ');
-  const p1=world.players[0],p2=world.players[1];
-  finishHost(p1.hp<=0&&p2.hp<=0?'draw':p1.hp<=0?'lose':'win');
-  return true;
+ if(world.activeEvent&&world.tick>=world.activeEvent.endsAt){
+  world.activeEvent=null;$('combatLog').textContent='환경 이벤트 종료 · 이동 가능';
  }
- $('combatLog').textContent='환경 경보 종료 · 대피 성공!';
- return false;
 }
 function renderEventOverlay(){
- const overlay=$('eventOverlay');
- if(!overlay)return;
- const event=world?.activeEvent;
- if(!event){overlay.classList.add('hidden');return;}
- const me=world.players[side===2?1:0],remaining=Math.max(0,event.endsAt-world.tick);
- $('eventTitle').textContent='⚠️ '+event.title;
- $('eventBody').textContent=event.warning;
+ const overlay=$('eventOverlay');if(!overlay)return;
+ const event=world?.activeEvent;if(!event){overlay.classList.add('hidden');return;}
+ const me=world.players.find(p=>p.slot===side)||world.players[0],remaining=Math.max(0,event.endsAt-world.tick);
+ $('eventTitle').textContent='⚠️ '+event.title;$('eventBody').textContent=event.warning;
  $('eventMeta').textContent=me.attr===event.safeAttr
-  ? ATTR[event.safeAttr].name+' 속성은 이번 현상에서 보호받습니다 · '+remaining.toFixed(1)+'초'
-  : ATTR[me.attr].name+' 플레이어: '+ATTR[me.attr].name+' 관측소로 대피! · '+remaining.toFixed(1)+'초 남음';
+  ? ATTR[event.safeAttr].name+' 보호 대상 · 자유롭게 이동 가능 · '+remaining.toFixed(1)+'초'
+  : '움직이면 즉시 탈락! 5초 동안 정지하세요 · '+remaining.toFixed(1)+'초 남음';
  overlay.classList.remove('hidden');
 }
 function adminLoginPrompt(){alert('GitHub Pages 공개 버전에서는 관리자 인증 기능을 사용할 수 없어. 전체 서버 버전에서만 제공돼.');}
