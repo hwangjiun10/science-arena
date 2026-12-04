@@ -85,7 +85,7 @@ const CARD_BY_ID = Object.fromEntries(CARDS.map(c=>[c.id,c]));
 const DEFAULTS = () => ({version:2,nick:'',wallet:100,attr:'chem',levels:{chem:0,phys:0,earth:0,bio:0},resources:{chem:0,phys:0,earth:0,bio:0},inventory:[],equipped:{chem:null,phys:null,earth:null,bio:null},wins:0,losses:0,draws:0});
 let S=DEFAULTS(), selectedStarter='chem', currentTab='all', activeView='welcome';
 let peer=null, conn=null, room={mode:null,code:null,isHost:false,connected:false,participants:[],clientSlot:2,ready:false};
-let world=null, side=1, battleMode=null, simTimer=null, raf=0, lastFrame=0, localInput={up:false,down:false,left:false,right:false}, pointerInput=null, controlMode='dpad', joystickActive=false, matchEnded=false, adminToken=null, adminOverride=null, normalStateBackup=null;
+let world=null, side=1, battleMode=null, simTimer=null, raf=0, lastFrame=0, localInput={up:false,down:false,left:false,right:false}, pointerInput=null, controlMode='dpad', joystickActive=false, matchEnded=false, matchVictoryReward=0, adminToken=null, adminOverride=null, normalStateBackup=null;
 let launchState={localReady:false,remoteReady:false,countdownStarted:false},countdownInterval=null,countdownTimeout=null;
 const canvas=()=> $('arena');
 function cleanNick(v){return String(v||'').trim().replace(/[<>]/g,'').slice(0,12)}
@@ -305,7 +305,7 @@ function startMatch(mode,opponent=null,cardOverride=null,sharedWorld=null,client
  if(countdownInterval)clearInterval(countdownInterval);
  if(countdownTimeout)clearTimeout(countdownTimeout);
  if(raf)cancelAnimationFrame(raf);
- battleMode=mode;side=mode==='onlineClient'?clientSlot:1;matchEnded=false;
+ battleMode=mode;side=mode==='onlineClient'?clientSlot:1;matchEnded=false;matchVictoryReward=0;
  launchState={localReady:false,remoteReady:false,countdownStarted:false};
  localInput={up:false,down:false,left:false,right:false};
  const meProfile=cardOverride?{...getProfileForBattle(),attr:cardOverride.attr,tier:TIER[cardOverride.tier].n,cardId:cardOverride.id}:getProfileForBattle();
@@ -463,8 +463,8 @@ function finishHost(result,winnerSlot){
  const localResult=winnerSlot===1?'win':winnerSlot===null?'draw':'lose';
  matchEnded=true;world.ended=true;if(simTimer)clearInterval(simTimer);
  if(localResult==='win'){
-  const scale=battleMode==='cpu'?.1:1;
-  S.wallet+=Math.round(100*scale);S.wins++;S.resources[S.attr]+=Math.round(20*scale);
+  matchVictoryReward=battleMode==='onlineHost'?(Math.floor(Math.random()*11)+10):0;
+  S.wallet+=matchVictoryReward;S.wins++;S.resources[S.attr]+=battleMode==='cpu'?2:20;
  }else if(localResult==='lose')S.losses++;
  save();renderAll();
  if(battleMode==='onlineHost'){
@@ -475,7 +475,7 @@ function finishHost(result,winnerSlot){
 function finishClient(result){
  if(matchEnded)return;
  matchEnded=true;if(raf)cancelAnimationFrame(raf);
- if(result==='win'){S.wallet+=100;S.wins++;S.resources[S.attr]+=20;}
+ if(result==='win'){matchVictoryReward=Math.floor(Math.random()*11)+10;S.wallet+=matchVictoryReward;S.wins++;S.resources[S.attr]+=20;}
  else if(result==='lose')S.losses++;
  save();renderAll();showResult(result);recordResult(result);
 }
@@ -494,7 +494,7 @@ function eliminateForMovingDuringEvent(p){
  $('combatLog').textContent=p.nick+' · 환경 경보 중 이동하여 즉시 탈락!';
  evaluateMatchEnd();
 }
-function showResult(result){const a=result==='win'?'승리!':result==='draw'?'무승부':'이번 대전은 종료';const msg=result==='win'?(battleMode==='cpu'?'CPU 승리 보상: 승리 에너지 10과 속성 연구 에너지 2를 받았어.':'승리 보상으로 승리 에너지 100과 속성 연구 에너지 20을 받았어.'):result==='draw'?'동점이야. 다음 대전에서 승부를 가려 보자.':'아쉽지만 이번에는 점수를 내줬어. 다시 도전해 봐.';modal(`<div class="eyebrow">MATCH RESULT</div><h2 style="font-size:30px">${a}</h2><p>${msg}</p><div class="grid2"><div class="resource"><span class="tiny muted">승리 에너지</span><b>${S.wallet}</b></div><div class="resource"><span class="tiny muted">${ATTR[S.attr].energy}</span><b>${resourceCount(S.attr)}</b></div></div><button class="btn section" id="resultHome" style="width:100%">로비로 돌아가기</button>`);$('resultHome').onclick=()=>{closeModal();world=null;battleMode=null;if(raf)cancelAnimationFrame(raf);show('home');renderAll();};}
+function showResult(result){const a=result==='win'?'승리!':result==='draw'?'무승부':'이번 대전은 종료';const msg=result==='win'?(battleMode==='cpu'?'연습장 승리! 승리 에너지는 지급되지 않아. 속성 연구 에너지 2를 받았어.':`친구 대전 승리! 승리 에너지 ${matchVictoryReward}개와 속성 연구 에너지 20을 받았어.`):result==='draw'?'동점이야. 다음 대전에서 승부를 가려 보자.':'아쉽지만 이번에는 점수를 내줬어. 다시 도전해 봐.';modal(`<div class="eyebrow">MATCH RESULT</div><h2 style="font-size:30px">${a}</h2><p>${msg}</p><div class="grid2"><div class="resource"><span class="tiny muted">승리 에너지</span><b>${S.wallet}</b></div><div class="resource"><span class="tiny muted">${ATTR[S.attr].energy}</span><b>${resourceCount(S.attr)}</b></div></div><button class="btn section" id="resultHome" style="width:100%">로비로 돌아가기</button>`);$('resultHome').onclick=()=>{closeModal();world=null;battleMode=null;if(raf)cancelAnimationFrame(raf);show('home');renderAll();};}
 function endMatch(reason){if(!world||matchEnded)return;matchEnded=true;if(simTimer)clearInterval(simTimer);if(raf)cancelAnimationFrame(raf);if(reason==='disconnect'){showResult('draw');}else showResult('draw');}
 function renderHud(){
  if(!world)return;
