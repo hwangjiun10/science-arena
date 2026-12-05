@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<title id="title">SCIENCE ARENA</title>
+<desc id="desc">High-resolution science battle game title screen with atom, DNA, laboratory glassware and Earth in a deep cosmic scene.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#030817"/><stop offset=".52" stop-color="#0b1b42"/><stop offset="1" stop-color="#190d37"/></linearGradient>
+  <radialGradient id="nebula"><stop stop-color="#194d96" stop-opacity=".62"/><stop offset="1" stop-color="#14224f" stop-opacity="0"/></radialGradient>
+  <linearGradient id="titleBlue" x1="0" y1="0" x2=".15" y2="1"><stop stop-color="#ffffff"/><stop offset=".34" stop-color="#a8f2ff"/><stop offset=".68" stop-color="#5aa5ff"/><stop offset="1" stop-color="#d7d4ff"/></linearGradient>
+  <linearGradient id="titlePurple" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0ff"/><stop offset=".42" stop-color="#d2a7ff"/><stop offset="1" stop-color="#8b62f4"/></linearGradient>
+  <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#70fff4"/><stop offset="1" stop-color="#3987ff"/></linearGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#68eeff" stop-opacity=".8"/><stop offset="1" stop-color="#8f6cff" stop-opacity=".35"/></linearGradient>
+  <radialGradient id="earth" cx=".35" cy=".28" r=".8"><stop stop-color="#b7f3ff"/><stop offset=".2" stop-color="#429fe7"/><stop offset=".62" stop-color="#14519b"/><stop offset="1" stop-color="#061a4c"/></radialGradient>
+  <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="soft"><feGaussianBlur stdDeviation="38"/></filter>
+  <filter id="shadow" x="-30%" y="-40%" width="160%" height="190%"><feGaussianBlur in="SourceAlpha" stdDeviation="12" result="blur"/><feOffset dy="10" result="off"/><feComponentTransfer><feFuncA type="linear" slope=".75"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M64 0H0V64" fill="none" stroke="#5f9df4" stroke-opacity=".08" stroke-width="1"/></pattern>
+</defs>
+<rect width="1600" height="900" fill="url(#bg)"/>
+<rect width="1600" height="900" fill="url(#grid)"/>
+<ellipse cx="450" cy="140" rx="620" ry="350" fill="url(#nebula)" filter="url(#soft)"/>
+<ellipse cx="1370" cy="610" rx="440" ry="360" fill="#2a1b69" opacity=".25" filter="url(#soft)"/>
+<g fill="#d9f7ff">
+<circle cx="37" cy="71" r="0.7" opacity="0.28"/>
+<circle cx="230" cy="382" r="1" opacity="0.38"/>
+<circle cx="423" cy="693" r="1.3" opacity="0.48000000000000004"/>
+<circle cx="616" cy="104" r="1.8" opacity="0.5800000000000001"/>
+<circle cx="809" cy="415" r="0.7" opacity="0.68"/>
+<circle cx="1002" cy="726" r="1" opacity="0.78"/>
+<circle cx="1195" cy="137" r="1.3" opacity="0.28"/>
+<circle cx="1388" cy="448" r="1.8" opacity="0.38"/>
+<circle cx="1581" cy="759" r="0.7" opacity="0.48000000000000004"/>
+<circle cx="174" cy="170" r="1" opacity="0.5800000000000001"/>
+<circle cx="367" cy="481" r="1.3" opacity="0.68"/>
+<circle cx="560" cy="792" r="1.8" opacity="0.78"/>
+<circle cx="753" cy="203" r="0.7" opacity="0.28"/>
+<circle cx="946" cy="514" r="1" opacity="0.38"/>
+<circle cx="1139" cy="825" r="1.3" opacity="0.48000000000000004"/>
+<circle cx="1332" cy="236" r="1.8" opacity="0.5800000000000001"/>
+<circle cx="1525" cy="547" r="0.7" opacity="0.68"/>
+<circle cx="118" cy="858" r="1" opacity="0.78"/>
+<circle cx="311" cy="269" r="1.3" opacity="0.28"/>
+<circle cx="504" cy="580" r="1.8" opacity="0.38"/>
+<circle cx="697" cy="891" r="0.7" opacity="0.48000000000000004"/>
+<circle cx="890" cy="302" r="1" opacity="0.5800000000000001"/>
+<circle cx="1083" cy="613" r="1.3" opacity="0.68"/>
+<circle cx="1276" cy="24" r="1.8" opacity="0.78"/>
+<circle cx="1469" cy="335" r="0.7" opacity="0.28"/>
+<circle cx="62" cy="646" r="1" opacity="0.38"/>
+<circle cx="255" cy="57" r="1.3" opacity="0.48000000000000004"/>
+<circle cx="448" cy="368" r="1.8" opacity="0.5800000000000001"/>
+<circle cx="641" cy="679" r="0.7" opacity="0.68"/>
+<circle cx="834" cy="90" r="1" opacity="0.78"/>
+<circle cx="1027" cy="401" r="1.3" opacity="0.28"/>
+<circle cx="1220" cy="712" r="1.8" opacity="0.38"/>
+<circle cx="1413" cy="123" r="0.7" opacity="0.48000000000000004"/>
+<circle cx="6" cy="434" r="1" opacity="0.5800000000000001"/>
+<circle cx="199" cy="745" r="1.3" opacity="0.68"/>
+<circle cx="392" cy="156" r="1.8" opacity="0.78"/>
+<circle cx="585" cy="467" r="0.7" opacity="0.28"/>
+<circle cx="778" cy="778" r="1" opacity="0.38"/>
+<circle cx="971" cy="189" r="1.3" opacity="0.48000000000000004"/>
+<circle cx="1164" cy="500" r="1.8" opacity="0.5800000000000001"/>
+<circle cx="1357" cy="811" r="0.7" opacity="0.68"/>
+<circle cx="1550" cy="222" r="1" opacity="0.78"/>
+<circle cx="143" cy="533" r="1.3" opacity="0.28"/>
+<circle cx="336" cy="844" r="1.8" opacity="0.38"/>
+<circle cx="529" cy="255" r="0.7" opacity="0.48000000000000004"/>
+<circle cx="722" cy="566" r="1" opacity="0.5800000000000001"/>
+<circle cx="915" cy="877" r="1.3" opacity="0.68"/>
+<circle cx="1108" cy="288" r="1.8" opacity="0.78"/>
+<circle cx="1301" cy="599" r="0.7" opacity="0.28"/>
+<circle cx="1494" cy="10" r="1" opacity="0.38"/>
+<circle cx="87" cy="321" r="1.3" opacity="0.48000000000000004"/>
+<circle cx="280" cy="632" r="1.8" opacity="0.5800000000000001"/>
+<circle cx="473" cy="43" r="0.7" opacity="0.68"/>
+<circle cx="666" cy="354" r="1" opacity="0.78"/>
+<circle cx="859" cy="665" r="1.3" opacity="0.28"/>
+<circle cx="1052" cy="76" r="1.8" opacity="0.38"/>
+<circle cx="1245" cy="387" r="0.7" opacity="0.48000000000000004"/>
+<circle cx="1438" cy="698" r="1" opacity="0.5800000000000001"/>
+<circle cx="31" cy="109" r="1.3" opacity="0.68"/>
+<circle cx="224" cy="420" r="1.8" opacity="0.78"/>
+<circle cx="417" cy="731" r="0.7" opacity="0.28"/>
+<circle cx="610" cy="142" r="1" opacity="0.38"/>
+<circle cx="803" cy="453" r="1.3" opacity="0.48000000000000004"/>
+<circle cx="996" cy="764" r="1.8" opacity="0.5800000000000001"/>
+<circle cx="1189" cy="175" r="0.7" opacity="0.68"/>
+<circle cx="1382" cy="486" r="1" opacity="0.78"/>
+<circle cx="1575" cy="797" r="1.3" opacity="0.28"/>
+<circle cx="168" cy="208" r="1.8" opacity="0.38"/>
+<circle cx="361" cy="519" r="0.7" opacity="0.48000000000000004"/>
+<circle cx="554" cy="830" r="1" opacity="0.5800000000000001"/>
+<circle cx="747" cy="241" r="1.3" opacity="0.68"/>
+<circle cx="940" cy="552" r="1.8" opacity="0.78"/>
+<circle cx="1133" cy="863" r="0.7" opacity="0.28"/>
+<circle cx="1326" cy="274" r="1" opacity="0.38"/>
+<circle cx="1519" cy="585" r="1.3" opacity="0.48000000000000004"/>
+<circle cx="112" cy="896" r="1.8" opacity="0.5800000000000001"/>
+<circle cx="305" cy="307" r="0.7" opacity="0.68"/>
+<circle cx="498" cy="618" r="1" opacity="0.78"/>
+<circle cx="691" cy="29" r="1.3" opacity="0.28"/>
+<circle cx="884" cy="340" r="1.8" opacity="0.38"/>
+<circle cx="1077" cy="651" r="0.7" opacity="0.48000000000000004"/>
+<circle cx="1270" cy="62" r="1" opacity="0.5800000000000001"/>
+<circle cx="1463" cy="373" r="1.3" opacity="0.68"/>
+<circle cx="56" cy="684" r="1.8" opacity="0.78"/>
+<circle cx="249" cy="95" r="0.7" opacity="0.28"/>
+<circle cx="442" cy="406" r="1" opacity="0.38"/>
+<circle cx="635" cy="717" r="1.3" opacity="0.48000000000000004"/>
+<circle cx="828" cy="128" r="1.8" opacity="0.5800000000000001"/>
+<circle cx="1021" cy="439" r="0.7" opacity="0.68"/>
+<circle cx="1214" cy="750" r="1" opacity="0.78"/>
+<circle cx="1407" cy="161" r="1.3" opacity="0.28"/>
+<circle cx="0" cy="472" r="1.8" opacity="0.38"/>
+<circle cx="193" cy="783" r="0.7" opacity="0.48000000000000004"/>
+<circle cx="386" cy="194" r="1" opacity="0.5800000000000001"/>
+<circle cx="579" cy="505" r="1.3" opacity="0.68"/>
+<circle cx="772" cy="816" r="1.8" opacity="0.78"/>
+<circle cx="965" cy="227" r="0.7" opacity="0.28"/>
+<circle cx="1158" cy="538" r="1" opacity="0.38"/>
+<circle cx="1351" cy="849" r="1.3" opacity="0.48000000000000004"/>
+<circle cx="1544" cy="260" r="1.8" opacity="0.5800000000000001"/>
+<circle cx="137" cy="571" r="0.7" opacity="0.68"/>
+<circle cx="330" cy="882" r="1" opacity="0.78"/>
+<circle cx="523" cy="293" r="1.3" opacity="0.28"/>
+<circle cx="716" cy="604" r="1.8" opacity="0.38"/>
+<circle cx="909" cy="15" r="0.7" opacity="0.48000000000000004"/>
+<circle cx="1102" cy="326" r="1" opacity="0.5800000000000001"/>
+<circle cx="1295" cy="637" r="1.3" opacity="0.68"/>
+<circle cx="1488" cy="48" r="1.8" opacity="0.78"/>
+<circle cx="81" cy="359" r="0.7" opacity="0.28"/>
+<circle cx="274" cy="670" r="1" opacity="0.38"/>
+<circle cx="467" cy="81" r="1.3" opacity="0.48000000000000004"/>
+<circle cx="660" cy="392" r="1.8" opacity="0.5800000000000001"/>
+<circle cx="853" cy="703" r="0.7" opacity="0.68"/>
+<circle cx="1046" cy="114" r="1" opacity="0.78"/>
+<circle cx="1239" cy="425" r="1.3" opacity="0.28"/>
+<circle cx="1432" cy="736" r="1.8" opacity="0.38"/>
+<circle cx="25" cy="147" r="0.7" opacity="0.48000000000000004"/>
+<circle cx="218" cy="458" r="1" opacity="0.5800000000000001"/>
+<circle cx="411" cy="769" r="1.3" opacity="0.68"/>
+<circle cx="604" cy="180" r="1.8" opacity="0.78"/>
+</g>
+<g stroke="#4b9bff" stroke-opacity=".16" fill="none"><path d="M0 760C260 620 410 700 620 610S1030 430 1600 580" stroke-width="2"/><path d="M0 190C310 80 510 235 770 140S1280 50 1600 160" stroke-width="1.5"/></g>
+<!-- Atom -->
+<g transform="translate(195 245)" fill="none" stroke="url(#cyan)" stroke-width="5" filter="url(#glow)">
+ <ellipse rx="126" ry="48"/><ellipse rx="126" ry="48" transform="rotate(60)"/><ellipse rx="126" ry="48" transform="rotate(-60)"/>
+ <circle r="18" fill="#bafcff" stroke="#64e8ff" stroke-width="3"/>
+ <circle cx="123" cy="0" r="8" fill="#bafcff"/><circle cx="-60" cy="-104" r="7" fill="#bafcff"/>
+</g>
+<!-- Chemistry glassware -->
+<g transform="translate(1360 150)" stroke="#b9eaff" stroke-width="7" stroke-linejoin="round" fill="none" filter="url(#glow)">
+ <path d="M-78 -96h78v22l-14 12v55l-38 66h-90l-38-66v-55l-14-12v-22h78" opacity=".9"/>
+ <path d="M-158 3h111l-28 48h-54z" fill="#43dcff" fill-opacity=".36" stroke="none"/>
+ <path d="M-18 -70h62v18l-12 12v44l-31 50h-54l-31-50v-44l-12-12v-18" opacity=".78"/>
+ <path d="M-77 12h92l-25 39h-43z" fill="#9f73ff" fill-opacity=".5" stroke="none"/>
+ <path d="M-150 -13q40 15 83 0M-61 -38q25 12 56 0" stroke-width="3" opacity=".8"/>
+</g>
+<!-- DNA helix -->
+<g transform="translate(135 695)" fill="none" stroke-linecap="round">
+ <path d="M-90 -180C105 -90 -95 0 100 90S-90 180 100 260" stroke="#62d7ff" stroke-width="10" filter="url(#glow)"/>
+ <path d="M100 -180C-95 -90 105 0 -90 90S100 180 -90 260" stroke="#b48cff" stroke-width="10" filter="url(#glow)"/>
+ <path d="M0 -160L0 -160" stroke="#e7efff" stroke-width="4" opacity=".8"/>
+<path d="M58.49166637815166 -126L-58.49166637815166 -126" stroke="#e7efff" stroke-width="4" opacity=".8"/>
+<path d="M79.80851050553389 -92L-79.80851050553389 -92" stroke="#e7efff" stroke-width="4" opacity=".8"/>
+<path d="M50.40245039967138 -58L-50.40245039967138 -58" stroke="#e7efff" stroke-width="4" opacity=".8"/>
+<path d="M-11.037269381698147 -24L11.037269381698147 -24" stroke="#e7efff" stroke-width="4" opacity=".8"/>
+<path d="M-65.46216888515282 10L65.46216888515282 10" stroke="#e7efff" stroke-width="4" opacity=".8"/>
+<path d="M-78.28209039529108 44L78.28209039529108 44" stroke="#e7efff" stroke-width="4" opacity=".8"/>
+<path d="M-41.349235551794365 78L41.349235551794365 78" stroke="#e7efff" stroke-width="4" opacity=".8"/>
+<path d="M21.86343959816099 112L-21.86343959816099 112" stroke="#e7efff" stroke-width="4" opacity=".8"/>
+<path d="M71.18063986802878 146L-71.18063986802878 146" stroke="#e7efff" stroke-width="4" opacity=".8"/>
+<path d="M75.25844453438185 180L-75.25844453438185 180" stroke="#e7efff" stroke-width="4" opacity=".8"/>
+<path d="M31.505173909639012 214L-31.505173909639012 214" stroke="#e7efff" stroke-width="4" opacity=".8"/>
+<path d="M-32.27144897350157 248L32.27144897350157 248" stroke="#e7efff" stroke-width="4" opacity=".8"/>
+</g>
+<!-- Earth -->
+<g transform="translate(1370 685)">
+ <circle r="180" fill="url(#earth)" stroke="#84eaff" stroke-width="5" filter="url(#glow)"/>
+ <g fill="#63d39d" stroke="#9df4cb" stroke-width="3" opacity=".95">
+  <path d="M-116 -96l36 -34 45 13 23 43 -25 27 -6 37 -35 19 -30 -21 -17 -45z"/>
+  <path d="M14 -125l49 -15 34 25 -7 39 -32 11 -17 46 -32 -5 -22 -48z"/>
+  <path d="M35 8l61 -17 42 33 -12 47 -41 21 -15 48 -36 -5 -25 -56z"/>
+  <path d="M-125 35l44 -5 32 39 -12 43 -38 4 -37 -35z"/>
+ </g>
+ <path d="M-148 -85C-60 -178 75 -179 150 -68" fill="none" stroke="#e4fbff" stroke-opacity=".52" stroke-width="8"/>
+ <ellipse rx="238" ry="72" transform="rotate(-23)" fill="none" stroke="#b4f5ff" stroke-width="7" opacity=".8"/>
+ <ellipse rx="238" ry="72" transform="rotate(-23)" fill="none" stroke="#4eaaff" stroke-width="2" opacity=".9"/>
+</g>
+<!-- Orbital arcs behind the title -->
+<g fill="none" stroke-linecap="round">
+ <path d="M285 330C430 100 1060 95 1335 320" stroke="#4bbaff" stroke-width="5" opacity=".72" filter="url(#glow)"/>
+ <path d="M260 580C500 760 1120 780 1370 535" stroke="#62d9f7" stroke-width="4" opacity=".55"/>
+ <path d="M340 225C675 20 1110 45 1385 220" stroke="#966dff" stroke-width="3" opacity=".55"/>
+</g>
+<!-- Main title -->
+<g text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-style="italic" font-weight="900" filter="url(#shadow)">
+ <text x="800" y="400" font-size="160" letter-spacing="5" fill="url(#titleBlue)" stroke="#081a3a" stroke-width="12" paint-order="stroke fill">SCIENCE</text>
+ <text x="800" y="550" font-size="174" letter-spacing="8" fill="url(#titlePurple)" stroke="#21134d" stroke-width="13" paint-order="stroke fill">ARENA</text>
+</g>
+<path d="M510 585H1090" stroke="url(#cyan)" stroke-width="3" opacity=".7" filter="url(#glow)"/>
+<text x="800" y="635" fill="#bfeeff" text-anchor="middle" font-family="Arial, sans-serif" font-size="23" font-weight="700" letter-spacing="7" opacity=".8">INTEGRATED SCIENCE · REAL-TIME ARENA</text>
+</svg>
