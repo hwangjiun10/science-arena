@@ -1414,6 +1414,9 @@ function bindControls(){
   resetJoystick();
  };
  surface.addEventListener('pointerdown',e=>{
+  // Mobile touch is handled only by native Touch Events below.
+  // Do not let a transient pointercancel interrupt a held joystick touch.
+  if(e.pointerType==='touch')return;
   if(e.pointerType==='mouse'&&e.button!==0)return;
   beginJoystick(e.clientX,e.clientY,'pointer',e.pointerId,e);
   if(joystickActive&&joystickSource==='pointer'){
