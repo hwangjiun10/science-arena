@@ -232,7 +232,6 @@
    <div class="splashLoadingLabel">SCIENCE ARENA INITIALIZING</div>
    <div class="splashProgressTrack"><i id="splashProgress"></i></div>
    <span id="splashPercent" class="splashPercent">0%</span>
-   <div id="splashAudioHint" class="splashAudioHint">화면을 한 번 터치하면 로딩 사운드가 켜져요</div>
   </div>
   <button id="splashStart" class="splashStart hidden" type="button">PRESS TO START</button>
  </div>
@@ -864,8 +863,8 @@ function bindScienceChallengeControls(){
  document.querySelectorAll('[data-challenge-answer]').forEach(button=>{
   button.onclick=()=>answerScienceChallenge(Number(button.dataset.challengeAnswer));
  });
- const next=$('[data-challenge-next]');if(next)next.onclick=advanceScienceChallenge;
- const retry=$('[data-challenge-retry]');if(retry)retry.onclick=restartScienceChallenge;
+ const next=document.querySelector('[data-challenge-next]');if(next)next.onclick=advanceScienceChallenge;
+ const retry=document.querySelector('[data-challenge-retry]');if(retry)retry.onclick=restartScienceChallenge;
 }
 function renderScienceChallenge(){
  const st=ensureScienceChallengeState(),run=st.run;
