@@ -886,7 +886,7 @@ function startMatch(mode,opponent=null,cardOverride=null,sharedWorld=null,client
  if(raf)cancelAnimationFrame(raf);
  battleMode=mode;side=mode==='onlineClient'?clientSlot:1;matchEnded=false;matchVictoryReward=0;spectatorMode=false;spectatorTarget=null;eliminationShown=false;document.body.classList.remove('spectator-view');$('resultScreen').classList.add('hidden');$('resultSpectate').classList.add('hidden');telemetryMatchRecorded=false;localAttackFXAudioActive=false;localTeleportFXAudioActive=false;localAbsorbFXAudioActive=false;
  launchState={localReady:false,remoteReady:false,countdownStarted:false};
- localInput={up:false,down:false,left:false,right:false};joystickActive=false;joystickPointerId=null;joystickPointerType=null;joystickTouchId=null;
+ localInput={up:false,down:false,left:false,right:false};joystickActive=false;joystickPointerId=null;joystickTouchId=null;
  const meProfile=cardOverride?{...getProfileForBattle(),attr:ORDER.includes(cardOverride.attr)?cardOverride.attr:S.attr,tier:TIER[cardOverride.tier].n,cardId:cardOverride.id}:getProfileForBattle();
  const foeProfiles=Array.isArray(opponent)?opponent:(opponent?[opponent]:[]);
  const baseForAttr=attr=>({chem:[430,250],phys:[1370,300],earth:[900,900],bio:[900,200]}[attr]||[900,550]);
