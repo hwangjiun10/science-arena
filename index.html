@@ -349,7 +349,7 @@ function startSceneMusic(scene){
    melody:[523.25,0,0,392,0,0,440,0,0,0,392,0,0,0,329.63,0]
   },
   battle:{
-   step:215,
+   step:145,
    chords:[
     [82.41,123.47,164.81,196,246.94],
     [65.41,98,130.81,164.81,196],
@@ -370,11 +370,17 @@ function startSceneMusic(scene){
    const chord=theme.chords[measure];
    chord.forEach((freq,j)=>playMusicPad(freq,barDuration+1.05,(scene==='battle'?.010:.011)*(j===0?1.12:1),j*.018));
   }
-  if(i%8===0)playTone(theme.bass[measure],.92,'sine',scene==='battle'?.042:.026);
+  if(scene==='battle'){
+   if(i%4===0)playTone(theme.bass[measure],.34,'triangle',.052);
+  }else if(i%8===0)playTone(theme.bass[measure],.92,'sine',.026);
   const note=theme.melody[beat];
-  if(note)playTone(note,scene==='battle'?.82:.72,'sine',scene==='battle'?.023:.019);
-  // 인게임에서만 낮고 드문 북소리를 더해 전투의 긴장감을 유지한다.
-  if(scene==='battle'&&i%16===0)playPercussion('kick',.025,.065);
+  if(note)playTone(note,scene==='battle'?.38:.72,scene==='battle'?'triangle':'sine',scene==='battle'?.035:.019);
+  // 전투 테마에는 킥·스네어·하이햇을 더해 박자감을 살린다.
+  if(scene==='battle'){
+   if(i%8===0)playPercussion('kick',0,.082);
+   if(i%16===4||i%16===12)playPercussion('snare',0,.045);
+   if(i%2===0)playPercussion('hat',0,.012);
+  }
   musicStep++;
  };
  tick();musicTimer=setInterval(tick,theme.step);
@@ -401,6 +407,14 @@ function playGameSfx(kind){
   playTone(155,.17,'sawtooth',.17);
   playTone(520,.105,'square',.105,.018);
   playTone(285,.2,'sine',.13,.055);
+ }else if(kind==='hit'){
+  playPercussion('kick',0,.13);
+  playPercussion('snare',.015,.08);
+  playTone(185,.23,'sawtooth',.16,.005);
+  playTone(920,.09,'square',.09,.018);
+ }else if(kind==='skill'){
+  playTone(330,.17,'triangle',.10);
+  playTone(494,.21,'triangle',.11,.07);
  }else if(kind==='teleport'){
   playTone(392,.14,'sine',.11);
   playTone(587,.15,'sine',.11,.075);
@@ -715,8 +729,8 @@ function upgrade(attr){const lvl=Number(S.levels[attr]||0),cost=lvl===0?100:250;
 function chooseRandomTier(){const r=Math.random();return r<TIER.basic.weight?'basic':r<TIER.basic.weight+TIER.advanced.weight?'advanced':'expert'}
 function draw(count){if(S.wallet<count*10){alert('승리 에너지가 부족해. 대전에서 이기고 다시 도전해 봐.');return;}S.wallet-=count*10;let results=[];for(let i=0;i<count;i++){let card=null;const rareRoll=Math.random();if(rareRoll<0.0005)card=CARD_BY_ID.killer_singularity;else if(rareRoll<0.001)card=CARD_BY_ID.killer_zero_crash;else{const tier=chooseRandomTier(),attr=ORDER[Math.floor(Math.random()*ORDER.length)],choices=CARDS.filter(c=>c.attr===attr&&c.tier===tier);card=choices[Math.floor(Math.random()*choices.length)];}if(S.inventory.includes(card.id)){if(card.tier==='killer'){S.wallet+=100;results.push(`🌌 ${card.name} 중복 → 승리 에너지 100 보상`);}else{const gain=card.tier==='basic'?4:card.tier==='advanced'?8:14;S.resources[card.attr]+=gain;results.push(`${ATTR[card.attr].icon} ${card.name} 중복 → ${gain} ${ATTR[card.attr].energy}`);}}else{S.inventory.push(card.id);const equipAttr=card.attr==='all'?S.attr:card.attr;if(!S.equipped[equipAttr])S.equipped[equipAttr]=card.id;results.push(`${card.attr==='all'?'🌌':ATTR[card.attr].icon} ${card.name} 획득 (${TIER[card.tier].name})`);}}if(count===10)S.wallet+=10;S.draws+=count;save();renderAll();let out=results.map((r,i)=>`${i+1}. ${r}`).join('<br>');$('drawLog').innerHTML=out;$('gachaResult').innerHTML=out;catalog();renderBag();}
 function openBag(){currentTab='all';renderBag();show('bagView')}
-function renderBag(){const tabs=[['all','전체'],...ORDER.map(a=>[a,a+''])];$('bagTabs').innerHTML=tabs.map(([id,n])=>`<button class="tab ${currentTab===id?'active':''}" data-btab="${id}">${id==='all'?'전체':ATTR[id].name}</button>`).join('');document.querySelectorAll('[data-btab]').forEach(b=>b.onclick=()=>{currentTab=b.dataset.btab;renderBag()});let cards=S.inventory.map(id=>CARD_BY_ID[id]).filter(Boolean).filter(c=>currentTab==='all'||c.attr==='all'||c.attr===currentTab);$('bagCount').textContent=`보유 ${cards.length}개 · 전 속성 공용 카드는 각 속성 탭에서도 장착할 수 있어.`;$('bagItems').innerHTML=cards.length?cards.map(card=>cardMarkup(card,true)).join(''):'<div class="notice">아직 보유한 기술 카드가 없어. 로비에서 뽑기를 이용해 봐.</div>';document.querySelectorAll('#bagItems [data-equip]').forEach(b=>b.onclick=()=>{const c=CARD_BY_ID[b.dataset.equip];if(!c)return;const targetAttr=c.attr==='all'?S.attr:c.attr;if(c.attr!=='all')S.attr=c.attr;S.equipped[targetAttr]=c.id;if(!adminToken)save();if(room.mode==='client'&&conn?.open)conn.send({type:'profileUpdate',profile:profileData()});renderAll();renderBag()});}
-function cardMarkup(c,owned=false){const equipped=c.attr==='all'?Object.values(S.equipped).includes(c.id):S.equipped[c.attr]===c.id,attrLabel=c.attr==='all'?'🌌 전 속성 공용':`${ATTR[c.attr].icon} ${ATTR[c.attr].name}`,specialClass=c.id==='killer_singularity'?'killer-blackhole':c.id==='killer_zero_crash'?'killer-rainbow':'',classes=`weaponCard ${owned?'owned':''} ${equipped?'equipped':''} tier-${c.tier} attr-${c.attr} ${specialClass}`;return `<article class="${classes}" style="--attr-color:${ATTR[c.attr]?.color||c.color||'#c084fc'}"><div class="row between"><span class="tag">${attrLabel}</span><span class="tierBadge">${TIER[c.tier].name}</span></div><div class="wname">${c.name}</div><div class="wdesc">${c.desc}</div><div class="row between"><span class="tiny muted">재사용 ${cooldown(c).toFixed(1)}초</span>${owned?`<button class="btn small" data-equip="${c.id}" ${equipped?'disabled':''}>${equipped?'장착 중':'장착'}</button>`:''}</div></article>`}
+function renderBag(){const tabs=[['all','전체'],...ORDER.map(a=>[a,a+''])];$('bagTabs').innerHTML=tabs.map(([id,n])=>`<button class="tab ${currentTab===id?'active':''}" data-btab="${id}">${id==='all'?'전체':ATTR[id].name}</button>`).join('');document.querySelectorAll('[data-btab]').forEach(b=>b.onclick=()=>{currentTab=b.dataset.btab;renderBag()});let cards=S.inventory.map(id=>CARD_BY_ID[id]).filter(Boolean).filter(c=>currentTab==='all'||c.attr==='all'||c.attr===currentTab);$('bagCount').textContent=`보유 ${cards.length}개 · 전 속성 공용 카드는 각 속성 탭에서도 장착할 수 있어.`;$('bagItems').innerHTML=cards.length?cards.map(card=>cardMarkup(card,true,currentTab==='all'?S.attr:currentTab)).join(''):'<div class="notice">아직 보유한 기술 카드가 없어. 로비에서 뽑기를 이용해 봐.</div>';document.querySelectorAll('#bagItems [data-equip]').forEach(b=>b.onclick=()=>{const c=CARD_BY_ID[b.dataset.equip];if(!c)return;const targetAttr=c.attr==='all'?(currentTab==='all'?S.attr:currentTab):c.attr;S.attr=targetAttr;S.equipped[targetAttr]=c.id;if(!adminToken)save();if(room.mode==='client'&&conn?.open)conn.send({type:'profileUpdate',profile:profileData()});renderAll();renderBag()});}
+function cardMarkup(c,owned=false,contextAttr=S.attr){const equipped=c.attr==='all'?S.equipped[contextAttr]===c.id:S.equipped[c.attr]===c.id,attrLabel=c.attr==='all'?'🌌 전 속성 공용':`${ATTR[c.attr].icon} ${ATTR[c.attr].name}`,specialClass=c.id==='killer_singularity'?'killer-blackhole':c.id==='killer_zero_crash'?'killer-rainbow':'',classes=`weaponCard ${owned?'owned':''} ${equipped?'equipped':''} tier-${c.tier} attr-${c.attr} ${specialClass}`;return `<article class="${classes}" style="--attr-color:${ATTR[c.attr]?.color||c.color||'#c084fc'}"><div class="row between"><span class="tag">${attrLabel}</span><span class="tierBadge">${TIER[c.tier].name}</span></div><div class="wname">${c.name}</div><div class="wdesc">${c.desc}</div><div class="row between"><span class="tiny muted">재사용 ${cooldown(c).toFixed(1)}초</span>${owned?`<button class="btn small" data-equip="${c.id}" ${equipped?'disabled':''}>${equipped?'장착 중':'장착'}</button>`:''}</div></article>`}
 function cooldown(c){return c.tier==='killer'?36:Math.max(4.5,9.2-TIER[c.tier].n*1.4)}
 function catalog(){if(!$('catalog'))return;$('catalog').innerHTML=CARDS.map(c=>cardMarkup(c,S.inventory.includes(c.id))).join('')}
 function showGacha(){catalog();show('gachaView')}
@@ -901,7 +915,7 @@ function startOnline(){
 function copyRoom(){if(room.code)navigator.clipboard?.writeText(room.code).then(()=>setRoomStatus('방 코드를 복사했어.')).catch(()=>alert('방 코드: '+room.code));}
 function equippedFor(attr){const id=S.equipped[attr];return CARD_BY_ID[id]||null}
 function getProfileForBattle(){const c=equippedFor(S.attr);return {nick:S.nick,attr:S.attr,tier:S.levels[S.attr]||0,cardId:c?c.id:null};}
-function createPlayer(profile,slot,x,y,isCPU=false){let attr=ORDER.includes(profile.attr)?profile.attr:'chem';let card=CARD_BY_ID[profile.cardId]||null;if(card&&card.attr!==attr)card=null;return {slot,nick:cleanNick(profile.nick)|| (isCPU?'ARENA BOT':'PLAYER'),attr,tier:Math.max(0,Math.min(2,Number(profile.tier)||0)),cardId:card?card.id:null,x,y,vx:0,vy:0,score:0,hp:100,input:{},attackFX:null,boost:0,shield:0,magnet:0,zone:0,sense:0,cooldown:0,teleportCooldown:0,teleportFlash:0,energy:0,isCPU,activeName:'',activeTimer:0,skillNoticeTimer:0,skillMotion:0,skillMotionKind:'',skillMotionColor:ATTR[attr].color,damageFlash:0,resourceFlash:0,healFlash:0,hazardContacts:{}};}
+function createPlayer(profile,slot,x,y,isCPU=false){let attr=ORDER.includes(profile.attr)?profile.attr:'chem';let card=CARD_BY_ID[profile.cardId]||null;if(card&&card.attr!==attr&&card.attr!=='all')card=null;return {slot,nick:cleanNick(profile.nick)|| (isCPU?'ARENA BOT':'PLAYER'),attr,tier:Math.max(0,Math.min(2,Number(profile.tier)||0)),cardId:card?card.id:null,x,y,vx:0,vy:0,score:0,hp:100,input:{},attackFX:null,boost:0,shield:0,magnet:0,zone:0,sense:0,cooldown:0,teleportCooldown:0,teleportFlash:0,energy:0,isCPU,activeName:'',activeTimer:0,skillNoticeTimer:0,skillMotion:0,skillMotionKind:'',skillMotionColor:ATTR[attr].color,damageFlash:0,resourceFlash:0,healFlash:0,hazardContacts:{}};}
 function makeEventSchedule(){
  const picked=[...ENV_EVENTS].sort(()=>Math.random()-.5).slice(0,2);
  const times=[];
@@ -917,7 +931,8 @@ function startMatch(mode,opponent=null,cardOverride=null,sharedWorld=null,client
  battleMode=mode;side=mode==='onlineClient'?clientSlot:1;matchEnded=false;matchVictoryReward=0;telemetryMatchRecorded=false;
  launchState={localReady:false,remoteReady:false,countdownStarted:false};
  localInput={up:false,down:false,left:false,right:false};
- const meProfile=cardOverride?{...getProfileForBattle(),attr:cardOverride.attr,tier:TIER[cardOverride.tier].n,cardId:cardOverride.id}:getProfileForBattle();
+ const overrideAttr=cardOverride?(cardOverride.attr==='all'?S.attr:cardOverride.attr):S.attr;
+ const meProfile=cardOverride?{...getProfileForBattle(),attr:overrideAttr,tier:TIER[cardOverride.tier].n,cardId:cardOverride.id}:getProfileForBattle();
  const foeProfiles=Array.isArray(opponent)?opponent:(opponent?[opponent]:[]);
  const baseForAttr=attr=>({chem:[430,250],phys:[1370,300],earth:[900,900],bio:[900,200]}[attr]||[900,550]);
  const newPlayers=[createPlayer(meProfile,1,...baseForAttr(meProfile.attr))];
@@ -1051,22 +1066,52 @@ function attackPlayer(p){
  const dx=target.p.x-p.x,dy=target.p.y-p.y;
  p.attackFX={time:.82,duration:.82,attr:p.attr,angle:Math.atan2(dy,dx),distance:target.d};
  target.p.hp=Math.max(0,target.p.hp-5);target.p.damageFlash=.82;p.attackCooldown=7;
+  playGameSfx('attack');playGameSfx('hit');
  $('combatLog').textContent=p.nick+' 공격 성공! '+target.p.nick+' 체력 -5 · '+ATTR[p.attr].name+' 임팩트! 재사용 대기 7초';
 }
 
-function activateSkill(p){if(!p||p.cooldown>0)return;const card=CARD_BY_ID[p.cardId]||CARDS.find(c=>c.attr===p.attr&&c.tier==='basic');const tier=Math.max(TIER[card.tier].n,p.tier||0);const radius=95+tier*25,duration=3+tier*1.2;
- const kind=card.kind;p.activeName=card.name;p.activeTimer=duration;p.skillNoticeTimer=1.6;p.cooldown=cooldown(card);p.skillTier=tier;p.skillMotion=.9;p.skillMotionKind=kind;p.skillMotionColor=ATTR[p.attr].color;
- // Every successful skill activation halves the current HP of each living opponent.
- world.players.filter(q=>q.slot!==p.slot&&q.hp>0).forEach(q=>{q.hp=Math.max(0,q.hp*0.5);q.damageFlash=.55;});
- if(kind==='boost'){p.boost=duration;p.speedFactor=1.45+tier*.12;}
- if(kind==='shield'){p.shield=duration;}
- if(kind==='attract'){p.magnet=duration;p.magnetRadius=radius;}
- if(kind==='clear'){const before=world.hazards.length;world.hazards=world.hazards.filter(h=>!(h.type==='acid'&&Math.hypot(h.x-p.x,h.y-p.y)<=radius));if(world.hazards.length<before)p.score+=1;}
- if(kind==='zone'){p.zone=duration;p.zoneRadius=radius;}
- if(kind==='sense'){p.sense=duration;}
- if(kind==='cooldown'){p.cooldown=Math.max(2.2,p.cooldown-2.5-tier);p.boost=duration*.6;p.speedFactor=1.35;}
- if(kind==='spawn'){spawnOrbNear(p);p.boost=duration*.5;p.speedFactor=1.2;}
- $('combatLog').textContent=ATTR[p.attr].icon+' '+card.name+' 발동! 상대의 남은 체력이 50% 감소했어. '+card.desc;
+function activateSkill(p){
+ if(!p||p.cooldown>0)return;
+ const card=CARD_BY_ID[p.cardId]||CARDS.find(c=>c.attr===p.attr&&c.tier==='basic');
+ if(!card)return;
+ const tier=Math.max(TIER[card.tier].n,p.tier||0),radius=95+tier*25,duration=3+tier*1.2;
+ const kind=card.kind,opponents=world.players.filter(q=>q.slot!==p.slot&&q.hp>0);
+ p.activeName=card.name;p.activeTimer=duration;p.skillNoticeTimer=1.6;p.cooldown=cooldown(card);p.skillTier=tier;p.skillMotion=.9;p.skillMotionKind=kind;p.skillMotionColor=ATTR[p.attr].color;
+ if(kind==='killer_blackhole'){
+  const target=opponents.slice().sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
+  if(target){
+   const dx=target.x-p.x,dy=target.y-p.y,distance=Math.hypot(dx,dy)||1;
+   target.x=clamp(p.x+dx/distance*58,30,world.width-30);
+   target.y=clamp(p.y+dy/distance*58,30,world.height-30);
+   target.hp=Math.max(0,target.hp-35);target.damageFlash=.9;
+   const stolen=Math.floor(Math.max(0,Number(target.energy)||0)*.5);
+   target.energy=Math.max(0,(Number(target.energy)||0)-stolen);p.energy+=stolen;
+  }
+  p.hp=Math.min(100,p.hp+15);p.healFlash=.55;playGameSfx('killerBlack');
+ }else if(kind==='killer_rainbow'){
+  opponents.forEach(q=>{q.hp=Math.max(0,q.hp-35);q.damageFlash=.85;});
+  p.hp=Math.min(100,p.hp+35);p.healFlash=.65;p.shield=4.5;p.boost=4.5;p.speedFactor=1.42;
+  playGameSfx('killerRainbow');
+ }else{
+  // 일반 속성 기술은 기존 규칙대로 상대의 현재 HP를 절반으로 줄인다.
+  opponents.forEach(q=>{q.hp=Math.max(0,q.hp*0.5);q.damageFlash=.55;});
+  if(opponents.length)playGameSfx('hit');
+  playGameSfx('skill');
+  if(kind==='boost'){p.boost=duration;p.speedFactor=1.45+tier*.12;}
+  if(kind==='shield'){p.shield=duration;}
+  if(kind==='attract'){p.magnet=duration;p.magnetRadius=radius;}
+  if(kind==='clear'){const before=world.hazards.length;world.hazards=world.hazards.filter(h=>!(h.type==='acid'&&Math.hypot(h.x-p.x,h.y-p.y)<=radius));if(world.hazards.length<before)p.score+=1;}
+  if(kind==='zone'){p.zone=duration;p.zoneRadius=radius;}
+  if(kind==='sense'){p.sense=duration;}
+  if(kind==='cooldown'){p.cooldown=Math.max(2.2,p.cooldown-2.5-tier);p.boost=duration*.6;p.speedFactor=1.35;}
+  if(kind==='spawn'){spawnOrbNear(p);p.boost=duration*.5;p.speedFactor=1.2;}
+ }
+ const resultText=kind==='killer_blackhole'
+  ? '가장 가까운 상대에게 35 피해 · 에너지 절반 흡수 · HP 15 회복'
+  : kind==='killer_rainbow'
+   ? '모든 상대에게 35 피해 · HP 35 회복 · 보호막과 가속 4.5초'
+   : '상대의 남은 체력이 50% 감소했어.';
+ $('combatLog').textContent=ATTR[p.attr].icon+' '+card.name+' 발동! '+resultText+' '+card.desc;
 }
 function collectPulse(p){
  if(!p||p.pulseCD>0)return;
@@ -1170,7 +1215,7 @@ function evaluateMatchEnd(){
 }
 function eliminateForMovingDuringEvent(p){
  if(!p||p.hp<=0)return;
- p.hp=0;p.damageFlash=.8;p.input={up:false,down:false,left:false,right:false};
+ p.hp=0;p.damageFlash=.8;p.input={up:false,down:false,left:false,right:false};playGameSfx('hit');
  $('combatLog').textContent=p.nick+' · 환경 경보 중 이동하여 즉시 탈락!';
  evaluateMatchEnd();
 }
