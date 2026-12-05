@@ -628,7 +628,7 @@ function loadPlayerProfile(nick){
  S.nick=nick;
  save();
 }
-function show(id){if(id==='adminView'&&adminToken!=='local-admin')id='welcome';document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');activeView=id;document.body.classList.toggle('battle-active',id==='battleView');setSceneMusic(id==='battleView'?'battle':'lobby');}
+function show(id){if(id==='adminView'&&adminToken!=='local-admin')id='welcome';document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');activeView=id;document.body.classList.toggle('battle-active',id==='battleView');if(id==='battleView')adaptLandscapeControls();setSceneMusic(id==='battleView'?'battle':'lobby');}
 function modal(html){$('modalBody').innerHTML=html;$('modal').classList.remove('hidden')}
 function closeModal(){$('modal').classList.add('hidden');$('modalClose').style.display=''}
 function resourceCount(attr){return Number(S.resources[attr]||0)}
@@ -1398,8 +1398,11 @@ function releaseMoveInputs(){
   if(current)setInput(k,false);
  });
 }
+function isCompactTouchLandscape(){return !!(window.matchMedia&&window.matchMedia('(orientation: landscape) and (max-height: 600px) and (pointer: coarse)').matches);}
 function setControlMode(mode){
  if(mode!=='dpad'&&mode!=='joystick')return;
+ // Compact landscape CSS always shows the joystick, so the input mode must match it.
+ if(activeView==='battleView'&&isCompactTouchLandscape())mode='joystick';
  if(controlMode!==mode){releaseMoveInputs();joystickActive=false;joystickPointerId=null;joystickTouchId=null;}
  controlMode=mode;
  $('directionPad').classList.toggle('hidden',mode!=='dpad');
@@ -1465,7 +1468,7 @@ function adminLoginPrompt(){alert('GitHub Pages 공개 버전에서는 관리자
 function renderAdmin(){$('adminWeapon').innerHTML=CARDS.map(c=>`<option value="${c.id}">${c.attr==='all'?'🌌 전 속성 공용':ATTR[c.attr].name} · ${TIER[c.tier].name} · ${c.name}</option>`).join('');const preview=$('adminPreview');preview.innerHTML=CARDS.map(c=>cardMarkup(c,true)).join('');preview.querySelectorAll('[data-equip]').forEach(b=>b.onclick=()=>{const c=CARD_BY_ID[b.dataset.equip];if(!c||!adminToken)return;if(c.attr==='all'){for(const a of ORDER)S.equipped[a]=c.id;}else{S.attr=c.attr;S.equipped[c.attr]=c.id;}renderAll();renderAdmin();});loadRecords();}
 async function loadRecords(){const count=(()=>{try{return JSON.parse(localStorage.getItem('scienceArena.v2.localRecords')||'[]').length}catch{return 0}})();$('recordState').textContent=`이 기기에 저장된 최근 경기 기록 ${count}건 · 서버 통합 기록은 전체 서버 버전에서 제공돼.`;try{$('recordRows').innerHTML=JSON.parse(localStorage.getItem('scienceArena.v2.localRecords')||'[]').slice().reverse().map(x=>`<tr><td>${escapeHtml(new Date(x.createdAt).toLocaleString('ko-KR'))}</td><td>${escapeHtml(x.nick||'')}</td><td>${escapeHtml(x.mode||'')}</td><td>${escapeHtml(ATTR[x.attr]?.name||x.attr||'')}</td><td>${escapeHtml(x.result||'')}</td></tr>`).join('');}catch{$('recordRows').innerHTML='';}}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function adaptLandscapeControls(){if(activeView==='battleView'&&window.matchMedia&&window.matchMedia('(orientation: landscape) and (max-height: 600px) and (pointer: coarse)').matches)setControlMode('joystick');}
+function adaptLandscapeControls(){if(activeView==='battleView'&&isCompactTouchLandscape())setControlMode('joystick');}
 function init(){
  window.addEventListener('resize',adaptLandscapeControls,{passive:true});window.addEventListener('orientationchange',adaptLandscapeControls,{passive:true});try{$('telemetryConsent').checked=localStorage.getItem(TELEMETRY_CONSENT_KEY)==='yes';}catch(e){}
  window.addEventListener('pagehide',endTelemetrySession);
