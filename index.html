@@ -11,14 +11,46 @@
 .movePanel{display:flex;flex-direction:column;gap:8px;align-items:center}.moveMode{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;color:var(--muted);font-size:11px;font-weight:800}.moveMode .tab{padding:6px 9px;font-size:11px}.joystick{width:140px;height:140px;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none}.joystickBase{width:132px;height:132px;position:relative;border-radius:50%;border:2px solid #6a86ad;background:radial-gradient(circle at 35% 28%,#385276,#14243e 72%);box-shadow:inset 0 0 18px #020817aa,0 7px 18px #0006;touch-action:none}.joystickKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #b8efff;background:linear-gradient(145deg,#8be8f1,#477cba);box-shadow:0 3px 12px #0008;pointer-events:none}.eventOverlay{position:absolute;inset:9px 9px auto;z-index:7;display:flex;justify-content:center;align-items:flex-start;padding:0 8px;background:transparent;backdrop-filter:none;pointer-events:none}.eventPanel{width:min(760px,100%);padding:clamp(9px,2vw,16px);text-align:center;border:2px solid #ff718c;border-radius:18px;background:linear-gradient(145deg,rgba(48,13,29,.82),rgba(13,19,37,.78));box-shadow:0 0 28px #ff587055,inset 0 0 24px #ff58701c}.eventTitle{font-size:clamp(28px,6vw,54px);font-weight:1000;letter-spacing:-.04em;color:#ff8da5;text-shadow:0 0 24px #ff647c99}.eventBody{margin-top:12px;font-size:clamp(15px,2.7vw,23px);line-height:1.45;font-weight:950;color:#fff}.eventMeta{margin-top:14px;padding:9px 12px;border-radius:10px;background:#301b31;color:#ffe6b0;font-size:clamp(12px,2vw,16px);font-weight:850;line-height:1.45}
 .actBtn.teleport{background:linear-gradient(115deg,#86efac,#7dd3fc);color:#062033;border:0;box-shadow:0 5px 18px #40c99b33}.actBtn.teleport:disabled{opacity:.48;filter:saturate(.6)}
 @media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:14px 10px 45px}.top{padding:0 9px;height:auto;min-height:60px}.topright .chip:nth-child(2){display:none}.panel{padding:14px}.battleControls{justify-content:center}.actBtn{padding:12px 13px;min-width:65px}.heroTitle{font-size:42px}}
-</style>
+
+.splashScreen{position:relative;width:100vw;height:100svh;min-height:520px;margin:-24px calc(50% - 50vw) -64px;padding:0;overflow:hidden;background:#070d21;display:grid;place-items:center;border:0;border-radius:0}
+.splashArt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.splashVignette{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,8,24,.08),rgba(3,8,24,.05) 55%,rgba(3,8,24,.38))}
+.splashActionCover{position:absolute;left:50%;top:69.5%;transform:translate(-50%,-50%);width:min(38vw,540px);height:clamp(74px,13vh,116px);display:grid;place-items:center;padding:12px 22px;border-radius:999px;background:rgba(7,14,39,.97);box-shadow:0 0 28px rgba(69,190,255,.13);border:1px solid rgba(111,184,255,.18)}
+.splashLoading{width:min(100%,390px);text-align:center}
+.splashLoadingLabel{font-size:clamp(11px,1.4vw,15px);font-weight:900;letter-spacing:.16em;color:#e6f4ff;margin-bottom:11px}
+.splashProgressTrack{height:9px;border:1px solid #91dfff;border-radius:20px;background:#101d3c;overflow:hidden;box-shadow:0 0 14px #54c8ff35}
+.splashProgressTrack i{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#54e8df,#6ba7ff,#b17aff);transition:width .05s linear}
+.splashPercent{display:block;margin-top:7px;font-size:12px;font-weight:900;color:#c9dcff;font-variant-numeric:tabular-nums}
+.splashStart{width:min(100%,390px);min-height:58px;border:2px solid #9be8ff;border-radius:999px;background:linear-gradient(110deg,#14274b,#1b2454);color:#fff;font-size:clamp(16px,2.2vw,23px);font-weight:1000;letter-spacing:.05em;box-shadow:0 0 24px #58d5ff55,inset 0 0 18px #82aaff20}
+.splashStart:active{transform:scale(.98)}
+.tutorialPanel{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:12px 0;padding:15px 17px;border:1px solid #72ddeb;background:linear-gradient(120deg,#132847,#192044);border-radius:15px;box-shadow:0 8px 24px #0004}
+.tutorialText{flex:1;min-width:220px}
+.tutorialStep{font-size:10px;font-weight:1000;letter-spacing:.13em;color:var(--cyan);margin-bottom:5px}
+.tutorialTitle{font-size:18px;font-weight:1000;margin:0 0 5px}
+.tutorialBody{font-size:13px;line-height:1.55;color:#d6e5ff;margin:0}
+.tutorialActions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.tutorialActions button{white-space:nowrap}
+@media(max-width:760px){.splashScreen{margin:-14px calc(50% - 50vw) -45px;height:100svh;min-height:500px}.splashActionCover{width:76vw;height:104px;top:70%}.tutorialPanel{align-items:flex-start;padding:12px}.tutorialActions{width:100%}.tutorialActions button{flex:1}}
+
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 
 </head>
 <body>
 <header class="top"><div class="brand">⚡ SCIENCE <b>ARENA</b></div><div class="topright"><span class="chip">⚡ 승리 에너지 <b id="walletTop">100</b></span><span class="chip">🧬 <b id="classTop">미등록</b></span><button class="btn secondary small" id="topBag">🎒 아이템</button></div></header>
 <main class="wrap">
-<section id="welcome" class="panel">
+<section id="splashScreen" class="splashScreen" aria-label="SCIENCE ARENA 시작 화면">
+ <img class="splashArt" src="assets/science-arena-intro.webp" alt="Science Arena 시작 화면">
+ <div class="splashVignette"></div>
+ <div class="splashActionCover">
+  <div id="splashLoading" class="splashLoading">
+   <div class="splashLoadingLabel">SCIENCE ARENA INITIALIZING</div>
+   <div class="splashProgressTrack"><i id="splashProgress"></i></div>
+   <span id="splashPercent" class="splashPercent">0%</span>
+  </div>
+  <button id="splashStart" class="splashStart hidden" type="button">PRESS TO START</button>
+ </div>
+</section>
+<section id="welcome" class="panel hidden">
  <div class="eyebrow">INTEGRATED SCIENCE · 1 VS 1 REAL-TIME ARENA</div><h1 class="heroTitle">과학을 선택하고<br><span>아레나를 지배하라.</span></h1>
  <p class="sub">통합과학 1·2의 개념으로 능력을 구성하고, 친구와 실시간 1:1 대전을 펼쳐 봐.</p><div class="notice section"><b>GitHub Pages 공개 버전</b><br>플레이어 성장 정보는 현재 브라우저에 저장돼. 온라인 대전은 PeerJS 연결 상태와 네트워크 환경에 따라 달라질 수 있어. 서버 관리자 인증과 전체 플레이 기록은 이 공개 버전에 포함되지 않아.</div>
  <div class="grid2 section">
@@ -46,7 +78,12 @@
 <section id="bagView" class="hidden"><div class="row"><button class="btn secondary" id="bagBack">← 로비</button><h1 class="heroTitle" style="font-size:32px">🎒 아이템 보관함</h1></div><div class="panel section"><div class="tabs" id="bagTabs"></div><div class="tiny muted section" id="bagCount"></div><div class="grid3 section" id="bagItems"></div></div></section>
 <section id="gachaView" class="hidden"><div class="row"><button class="btn secondary" id="gachaBack">← 로비</button><h1 class="heroTitle" style="font-size:32px">🎲 기술 카드 연구소</h1></div><div class="panel section"><div class="row"><button class="btn" id="drawOne2">1회 뽑기 · 10⚡</button><button class="btn gold" id="drawTen2">10회 뽑기 · 100⚡ (+10⚡)</button></div><div class="feed section" id="gachaResult"></div><h3 class="section">기술 장비 도감</h3><div class="grid3" id="catalog"></div></div></section>
 <section id="battleView" class="hidden">
- <div class="battleTop"><div><div class="eyebrow">LIVE SCIENCE ARENA</div><b id="battleTitle">1 VS 1 MATCH</b><div class="tiny muted" id="battleMode">대전 중</div></div><div class="statPill">⏱ <b id="timer">90</b>s</div><div class="statPill">🔵 <b id="scoreMe">0</b> 점　|　🔴 <b id="scoreFoe">0</b> 점</div><div class="statPill hpStat" id="hpMeWrap">내 HP <b class="healthNumber" id="hpMe">100</b><span class="hpTrack"><i id="hpMeBar"></i></span></div><div class="statPill hpStat" id="hpFoeWrap">상대 HP <b class="healthNumber" id="hpFoe">100</b><span class="hpTrack"><i id="hpFoeBar"></i></span></div><div class="statPill resourceStat">⚡ 자원 <b id="energyMe">0</b></div><button class="btn secondary small" id="quitBattle">나가기</button></div><div id="playerRoster" class="row section"></div>
+ <div class="battleTop"><div><div class="eyebrow">LIVE SCIENCE ARENA</div><b id="battleTitle">1 VS 1 MATCH</b><div class="tiny muted" id="battleMode">대전 중</div></div><div class="statPill">⏱ <b id="timer">90</b>s</div><div class="statPill">🔵 <b id="scoreMe">0</b> 점　|　🔴 <b id="scoreFoe">0</b> 점</div><div class="statPill hpStat" id="hpMeWrap">내 HP <b class="healthNumber" id="hpMe">100</b><span class="hpTrack"><i id="hpMeBar"></i></span></div><div class="statPill hpStat" id="hpFoeWrap">상대 HP <b class="healthNumber" id="hpFoe">100</b><span class="hpTrack"><i id="hpFoeBar"></i></span></div><div class="statPill resourceStat">⚡ 자원 <b id="energyMe">0</b></div><button class="btn secondary small" id="quitBattle">나가기</button></div>
+ <div id="tutorialPanel" class="tutorialPanel hidden" aria-live="polite">
+  <div class="tutorialText"><div id="tutorialStep" class="tutorialStep">NEW PLAYER GUIDE · 1/7</div><h3 id="tutorialTitle" class="tutorialTitle">아레나에 온 걸 환영해!</h3><p id="tutorialBody" class="tutorialBody"></p></div>
+  <div class="tutorialActions"><button class="tab" id="tutorialPrev" type="button">이전</button><button class="btn" id="tutorialNext" type="button">다음 설명</button><button class="tab" id="tutorialSkip" type="button">건너뛰기</button></div>
+ </div>
+ <div id="playerRoster" class="row section"></div>
  <div class="gameFrame"><canvas id="arena" width="900" height="520" aria-label="SCIENCE ARENA 실시간 점수 경쟁 화면"></canvas><div id="countdownOverlay" class="countdownOverlay hidden" aria-live="assertive"><div id="countdownText" class="countdownText">3</div></div><div id="eventOverlay" class="eventOverlay hidden" aria-live="assertive"><div class="eventPanel"><div id="eventTitle" class="eventTitle">⚠️ 경고!</div><div id="eventBody" class="eventBody"></div><div id="eventMeta" class="eventMeta"></div></div></div></div>
  <div class="battleControls"><div class="movePanel"><div class="moveMode"><span>이동 조작</span><button class="tab active" id="modeDpad" type="button">방향키</button><button class="tab" id="modeJoystick" type="button">🕹 조이스틱</button></div><div class="dpad" id="directionPad"><button class="up" data-dir="up">▲</button><button class="left" data-dir="left">◀</button><button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button></div><div class="joystick hidden" id="joystickControl" aria-label="조이스틱 조작"><div class="joystickBase" id="joystickBase"><div class="joystickKnob" id="joystickKnob"></div></div></div></div><div class="row"><button class="actBtn" id="pulseBtn">수집 펄스<br><small>SPACE</small></button><button class="actBtn" id="skillBtn">속성 능력<br><small>Q</small></button><button class="actBtn attack" id="attackActionBtn">공격<br><small>재사용 7초</small></button><button class="actBtn teleport" id="stationBtn">관측소 이동<br><small>속성 관측소</small></button></div></div>
  <div class="grid2 section"><div class="arenaLog" id="combatLog">경쟁 준비 중</div><div class="notice" id="scienceTip">속성 상성 설명</div></div>
@@ -82,9 +119,10 @@ const CARD_SEEDS = {
 const CARDS=[];
 for(const attr of ORDER){for(const tier of Object.keys(TIER)){CARD_SEEDS[attr][tier].forEach((s,i)=>CARDS.push({id:`${attr}_${tier}_${i}`,attr,tier,name:s[0],desc:s[1],kind:s[2],damage:0}));}}
 const CARD_BY_ID = Object.fromEntries(CARDS.map(c=>[c.id,c]));
-const DEFAULTS = () => ({version:2,nick:'',wallet:100,attr:'chem',levels:{chem:0,phys:0,earth:0,bio:0},resources:{chem:0,phys:0,earth:0,bio:0},inventory:[],equipped:{chem:null,phys:null,earth:null,bio:null},wins:0,losses:0,draws:0});
-let S=DEFAULTS(), selectedStarter='chem', currentTab='all', activeView='welcome';
+const DEFAULTS = () => ({version:2,nick:'',wallet:100,attr:'chem',levels:{chem:0,phys:0,earth:0,bio:0},resources:{chem:0,phys:0,earth:0,bio:0},inventory:[],equipped:{chem:null,phys:null,earth:null,bio:null},wins:0,losses:0,draws:0,tutorialCompleted:false});
+let S=DEFAULTS(), selectedStarter='chem', currentTab='all', activeView='splashScreen';
 let peer=null, conn=null, room={mode:null,code:null,isHost:false,connected:false,participants:[],clientSlot:2,ready:false};
+let splashTimer=null,tutorialSession=false,tutorialStepIndex=0;
 let world=null, side=1, battleMode=null, simTimer=null, raf=0, lastFrame=0, localInput={up:false,down:false,left:false,right:false}, pointerInput=null, controlMode='dpad', joystickActive=false, matchEnded=false, matchVictoryReward=0, adminToken=null, adminOverride=null, normalStateBackup=null;
 let launchState={localReady:false,remoteReady:false,countdownStarted:false},countdownInterval=null,countdownTimeout=null;
 const canvas=()=> $('arena');
@@ -192,7 +230,10 @@ function begin(){
   normalStateBackup=null;adminToken=null;
  }
  loadPlayerProfile(nick);
- S.nick=nick;S.attr=selectedStarter;save();$('playerPassword').value='';enterHome();
+ const needsTutorial=!S.tutorialCompleted;
+ S.nick=nick;S.attr=selectedStarter;save();$('playerPassword').value='';
+ if(needsTutorial){tutorialSession=true;tutorialStepIndex=0;startMatch('cpu');}
+ else enterHome();
 }
 function upgrade(attr){const lvl=Number(S.levels[attr]||0),cost=lvl===0?100:250;if(lvl>=2||resourceCount(attr)<cost)return;S.resources[attr]-=cost;S.levels[attr]=lvl+1;save();renderAll();$('roomStatus').textContent=`${ATTR[attr].name} 캐릭터가 ${charTier(attr)} 단계로 성장했어.`;}
 function chooseRandomTier(){const r=Math.random();return r<TIER.basic.weight?'basic':r<TIER.basic.weight+TIER.advanced.weight?'advanced':'expert'}
@@ -411,11 +452,60 @@ function startMatch(mode,opponent=null,cardOverride=null,sharedWorld=null,client
  $('battleMode').textContent=mode==='cpu'?'CPU 연습전 · 90초':(mode==='onlineHost'||mode==='onlineClient'?'온라인 최대 4명 대전 · 90초':'실시간 1:1 대전 · 90초');
  $('combatLog').textContent='대전 준비 중';
  $('scienceTip').textContent='16점 선취 또는 90초 종료 시 1등이 승리해. HP가 0이면 탈락해. 환경 경보는 무작위로 두 번 발생하고, 보호 속성이 아닌 캐릭터는 5초 동안 움직이면 즉시 탈락해.';
- show('battleView');$('countdownOverlay').classList.add('hidden');$('eventOverlay').classList.add('hidden');
+ show('battleView');$('countdownOverlay').classList.add('hidden');$('eventOverlay').classList.add('hidden');$('tutorialPanel').classList.add('hidden');
  startRenderOnly();showMatchBriefing();
 }
+const TUTORIAL_STEPS=[
+ {title:'내 캐릭터와 이동',body:'화면에 표시된 내 캐릭터를 움직여 탐사해 봐. 태블릿은 방향키 또는 조이스틱, 키보드는 WASD나 방향키를 사용해. 화면은 내 캐릭터를 따라가.'},
+ {title:'에너지 구슬',body:'필드의 작은 하늘색 구슬이 에너지 구슬이야. 가까이 걸어가도 획득할 수 있고, 수집 펄스 버튼 또는 Space를 누르면 주변 115 이상 범위의 구슬을 모아. 하나를 얻을 때마다 점수와 자원이 각각 1 올라가.'},
+ {title:'속성별 관측소',body:'속성 아이콘이 있는 큰 원형 구조물이 관측소야. 혼자 1.3초 머무르면 점령할 수 있어. 내 속성과 같은 관측소를 내가 점령한 뒤 혼자 머무르면 체력이 초당 10 회복돼.'},
+ {title:'장애구역',body:'초록빛 구역은 산성 장애구역, 주황빛 구역은 열 장애구역이야. 새로 들어갈 때 자원이 1 줄고, 구역 안에서는 보호막이 없으면 이동 속도가 28% 느려져. 장애구역을 피해 이동해.'},
+ {title:'상대 봇과 전투',body:'상대 캐릭터는 연습용 CPU 봇이야. 공격 버튼 또는 F를 눌렀을 때 사거리 안의 상대에게 체력 5 피해를 줘. 재사용 대기는 7초야. 캐릭터끼리 부딪히는 것만으로는 피해가 없어.'},
+ {title:'속성 스킬과 관측소 이동',body:'속성 능력 버튼 또는 Q로 장착 기술을 발동해. 스킬은 고유 효과와 함께 상대의 남은 체력을 50% 줄여. 관측소 이동 버튼은 내 속성 관측소로 즉시 이동하며 재사용 대기는 12초야.'},
+ {title:'환경 경보와 승리 조건',body:'경기는 무작위 환경 이벤트가 두 번 발생해. 2초 전 경보가 나오고, 발생 후 5초 동안 보호 속성만 자유롭게 움직일 수 있어. 나머지 속성은 정지해야 해. 16점을 먼저 얻거나 90초 후 점수가 높은 쪽이 이기며, 체력이 0이면 탈락해.'}
+];
+function startSplashLoading(){
+ const top=document.querySelector('.top');if(top)top.classList.add('hidden');
+ const loading=$('splashLoading'),start=$('splashStart'),bar=$('splashProgress'),percent=$('splashPercent');
+ if(splashTimer)clearInterval(splashTimer);
+ let elapsed=0;const total=5000;
+ if(loading)loading.classList.remove('hidden');
+ if(start)start.classList.add('hidden');
+ if(bar)bar.style.width='0%';if(percent)percent.textContent='0%';
+ splashTimer=setInterval(()=>{
+  elapsed=Math.min(total,elapsed+50);
+  const value=Math.round(elapsed/total*100);
+  if(bar)bar.style.width=value+'%';if(percent)percent.textContent=value+'%';
+  if(elapsed>=total){
+   clearInterval(splashTimer);splashTimer=null;
+   if(loading)loading.classList.add('hidden');
+   if(start)start.classList.remove('hidden');
+  }
+ },50);
+}
+function renderTutorialStep(){
+ if(!tutorialSession)return;
+ const step=TUTORIAL_STEPS[tutorialStepIndex];if(!step)return;
+ $('tutorialStep').textContent='NEW PLAYER GUIDE · '+(tutorialStepIndex+1)+'/'+TUTORIAL_STEPS.length;
+ $('tutorialTitle').textContent=step.title;$('tutorialBody').textContent=step.body;
+ $('tutorialPrev').disabled=tutorialStepIndex===0;
+ $('tutorialNext').textContent=tutorialStepIndex===TUTORIAL_STEPS.length-1?'튜토리얼 완료':'다음 설명';
+ $('tutorialPanel').classList.remove('hidden');
+}
+function finishTutorial(){
+ if(!tutorialSession)return;
+ tutorialSession=false;S.tutorialCompleted=true;save();
+ $('tutorialPanel').classList.add('hidden');
+ $('combatLog').textContent='튜토리얼을 마쳤어! 이제 자유롭게 연습해 봐.';
+}
 function showMatchBriefing(){
- modal('<div class="eyebrow">MATCH BRIEFING · READY CHECK</div><h2 style="font-size:27px;margin-top:9px">대전 규칙과 관측소를 확인해 줘!</h2><p class="briefingLead">조작법과 속성별 관측소 위치를 확인한 뒤 <b>확인하고 대기</b>를 눌러 줘. 온라인 대전은 참가자 전원이 확인해야 3·2·1 카운트다운 후 시작돼.</p><div class="briefingRule"><b>🎮 조작법</b><ul class="briefingList"><li>이동: 조이스틱 또는 화면 방향키 중 선택. 키보드 WASD / 방향키도 계속 사용할 수 있어.</li><li>수집 펄스: 화면 버튼 또는 Space — 주변 에너지 구슬을 수집해 점수와 자원을 얻어.</li><li>속성 스킬: 화면 버튼 또는 Q — 장착 기술 효과를 발동해. 스킬 자체로 상대 체력 피해는 주지 않아.</li><li>공격: F 또는 공격 버튼을 눌렀을 때만 사거리 안의 상대에게 체력 5 피해를 줘. 가까이 가거나 부딪히는 것만으로는 체력이 줄지 않아. 재사용 대기시간은 7초야.</li><li>관측소 이동: <b>관측소 이동</b> 버튼 — 내 속성 전용 관측소로 순간 이동해. 재사용 대기시간은 12초야.</li></ul><div class="row section"><button class="tab" type="button" data-control-choice="dpad">방향키 사용</button><button class="tab" type="button" data-control-choice="joystick">🕹 조이스틱 사용</button></div><p class="tiny muted">전투 화면 아래에서도 언제든 조작 방식을 바꿀 수 있어.</p></div><div class="briefingRule"><b>🧭 속성별 관측소</b><ul class="briefingList"><li>⚗️ 화학 캐릭터 → 중화 관측소</li><li>🧲 물리 캐릭터 → 유도 관측소</li><li>🌍 지구과학 캐릭터 → 기후 관측소</li><li>🌿 생명과학 캐릭터 → 유전 관측소</li><li>관측소는 1.3초 동안 머물러 점령할 수 있어. 내 속성 관측소는 혼자 머물 때 체력이 초당 10 회복돼.</li><li><b>상대가 내 전용 관측소를 점령한 상태로 그 안에 머무르면 5초 카운트가 진행돼. 내가 관측소 안으로 돌아가면 카운트는 멈추고, 5초가 끝나면 상대 승리야.</b></li></ul></div><div class="briefingRule"><b>⚔️ 대전 규칙</b><ul class="briefingList"><li>캐릭터끼리 가까워지거나 부딪혀도 체력은 줄지 않아. 공격 버튼을 눌러 공격에 성공했을 때만 상대 체력이 5 감소해.</li><li>장애구역에 새로 들어갈 때마다 수집 자원이 1 감소해. 자원이 0이면 더 줄지 않아.</li><li>에너지 구슬을 모으면 점수와 자원이 올라가. 자원 획득·사용 방식은 기존과 같아.</li><li>먼저 16점에 도달하거나 90초 종료 시 점수가 높은 쪽이 승리해. 체력이 0이 되어도 패배해.</li><li>맵은 넓은 탐사 구역이며 화면은 내 캐릭터를 따라 이동해. 상대가 화면 밖에 있으면 가장자리 이모지로 방향을 알려줘.</li></ul></div><div class="briefingRule"><b>⚠️ 무작위 환경 이벤트 · 경기 중 정확히 2회</b><ul class="briefingList"><li>발생 시점과 현상 종류는 경기마다 무작위로 정해져.</li><li>경고와 동시에 5초 동안 필드에 현상 효과가 나타나. 산성비는 회색 빗줄기, 전자기 교란은 푸른 전기 스파크로 표현돼.</li><li>경보 문구에 표시된 보호 속성은 5초 동안 자유롭게 움직일 수 있어.</li><li><b>보호 속성이 아닌 캐릭터는 5초 동안 움직이면 즉시 탈락해.</b> 움직이지 않고 정지하면 살아남을 수 있어.</li><li>폭염과 병원체 확산도 열기와 입자 효과로 시각화돼.</li></ul><p class="tiny muted">실제 과학 현상을 아레나 규칙에 맞게 단순화한 가상 상성이야.</p></div><div id="briefingStatus" class="notice section">확인 버튼을 누르면 상대의 준비를 기다려.</div><button class="btn section" id="briefingConfirm" style="width:100%">확인하고 대기</button>');
+ if(tutorialSession){
+  modal('<div class="eyebrow">FIRST VISIT · TUTORIAL</div><h2 style="font-size:27px;margin-top:9px">CPU 봇과 함께 아레나를 익혀 보자!</h2><p class="briefingLead">첫 입장을 환영해. 곧 연습용 봇과 대전이 시작돼. 전투 화면 위 안내창에서 에너지 구슬, 관측소, 장애구역, 스킬과 환경 경보를 차례대로 설명할게.</p><div class="briefingRule"><b>🎮 조작 방법</b><ul class="briefingList"><li>이동: 화면 방향키 또는 조이스틱 · 키보드 WASD / 방향키</li><li>수집 펄스: 버튼 또는 Space</li><li>속성 능력: 버튼 또는 Q</li><li>공격: 버튼 또는 F</li></ul></div><div id="briefingStatus" class="notice section">튜토리얼은 CPU 연습전으로 진행돼.</div><button class="btn section" id="briefingConfirm" style="width:100%">튜토리얼 전투 시작</button>');
+  $('modalClose').style.display='none';
+  $('briefingConfirm').onclick=()=>{launchState.localReady=true;launchState.remoteReady=true;beginMatchCountdown();};
+  return;
+ }
+ modal('<div class="eyebrow">MATCH BRIEFING · READY CHECK</div><h2 style="font-size:27px;margin-top:9px">대전 규칙과 관측소를 확인해 줘!</h2><p class="briefingLead">조작법과 속성별 관측소 위치를 확인한 뒤 <b>확인하고 대기</b>를 눌러 줘. 온라인 대전은 참가자 전원이 확인해야 3·2·1 카운트다운 후 시작돼.</p><div class="briefingRule"><b>🎮 조작법</b><ul class="briefingList"><li>이동: 조이스틱 또는 화면 방향키 중 선택. 키보드 WASD / 방향키도 계속 사용할 수 있어.</li><li>수집 펄스: 화면 버튼 또는 Space — 주변 에너지 구슬을 수집해 점수와 자원을 얻어.</li><li>속성 스킬: 화면 버튼 또는 Q — 장착 기술 효과와 함께 상대의 남은 체력을 50% 줄여.</li><li>공격: F 또는 공격 버튼을 눌렀을 때만 사거리 안의 상대에게 체력 5 피해를 줘. 가까이 가거나 부딪히는 것만으로는 체력이 줄지 않아. 재사용 대기시간은 7초야.</li><li>관측소 이동: <b>관측소 이동</b> 버튼 — 내 속성 전용 관측소로 순간 이동해. 재사용 대기시간은 12초야.</li></ul><div class="row section"><button class="tab" type="button" data-control-choice="dpad">방향키 사용</button><button class="tab" type="button" data-control-choice="joystick">🕹 조이스틱 사용</button></div><p class="tiny muted">전투 화면 아래에서도 언제든 조작 방식을 바꿀 수 있어.</p></div><div class="briefingRule"><b>🧭 속성별 관측소</b><ul class="briefingList"><li>⚗️ 화학 캐릭터 → 중화 관측소</li><li>🧲 물리 캐릭터 → 유도 관측소</li><li>🌍 지구과학 캐릭터 → 기후 관측소</li><li>🌿 생명과학 캐릭터 → 유전 관측소</li><li>관측소는 1.3초 동안 머물러 점령할 수 있어. 내 속성 관측소는 혼자 머물 때 체력이 초당 10 회복돼.</li><li><b>상대가 내 전용 관측소를 점령한 상태로 그 안에 머무르면 5초 카운트가 진행돼. 내가 관측소 안으로 돌아가면 카운트는 멈추고, 5초가 끝나면 상대 승리야.</b></li></ul></div><div class="briefingRule"><b>⚔️ 대전 규칙</b><ul class="briefingList"><li>캐릭터끼리 가까워지거나 부딪혀도 체력은 줄지 않아. 공격 버튼을 눌러 공격에 성공했을 때만 상대 체력이 5 감소해.</li><li>장애구역에 새로 들어갈 때마다 수집 자원이 1 감소해. 자원이 0이면 더 줄지 않아.</li><li>에너지 구슬을 모으면 점수와 자원이 올라가. 자원 획득·사용 방식은 기존과 같아.</li><li>먼저 16점에 도달하거나 90초 종료 시 점수가 높은 쪽이 승리해. 체력이 0이 되어도 패배해.</li><li>맵은 넓은 탐사 구역이며 화면은 내 캐릭터를 따라 이동해. 상대가 화면 밖에 있으면 가장자리 이모지로 방향을 알려줘.</li></ul></div><div class="briefingRule"><b>⚠️ 무작위 환경 이벤트 · 경기 중 정확히 2회</b><ul class="briefingList"><li>발생 시점과 현상 종류는 경기마다 무작위로 정해져.</li><li>경고와 동시에 5초 동안 필드에 현상 효과가 나타나. 산성비는 회색 빗줄기, 전자기 교란은 푸른 전기 스파크로 표현돼.</li><li>경보 문구에 표시된 보호 속성은 5초 동안 자유롭게 움직일 수 있어.</li><li><b>보호 속성이 아닌 캐릭터는 5초 동안 움직이면 즉시 탈락해.</b> 움직이지 않고 정지하면 살아남을 수 있어.</li><li>폭염과 병원체 확산도 열기와 입자 효과로 시각화돼.</li></ul><p class="tiny muted">실제 과학 현상을 아레나 규칙에 맞게 단순화한 가상 상성이야.</p></div><div id="briefingStatus" class="notice section">확인 버튼을 누르면 상대의 준비를 기다려.</div><button class="btn section" id="briefingConfirm" style="width:100%">확인하고 대기</button>');
  $('modalClose').style.display='none';
  document.querySelectorAll('[data-control-choice]').forEach(b=>b.onclick=()=>setControlMode(b.dataset.controlChoice));
  $('briefingConfirm').onclick=confirmMatchReady;
@@ -462,7 +552,8 @@ function beginMatchCountdown(){
    countdownTimeout=null;overlay.classList.add('hidden');
    if(battleMode==='onlineHost'||battleMode==='cpu')startSimulation();
    else startRenderOnly();
-   $('combatLog').textContent='대전 시작! 에너지 구슬을 모으고 관측소를 활용해.';
+   $('combatLog').textContent=tutorialSession?'튜토리얼 시작! 안내를 확인하며 필드를 탐사해 봐.':'대전 시작! 에너지 구슬을 모으고 관측소를 활용해.';
+   if(tutorialSession)renderTutorialStep();
   },720);
  },1000);
 }
@@ -593,7 +684,7 @@ function eliminateForMovingDuringEvent(p){
  $('combatLog').textContent=p.nick+' · 환경 경보 중 이동하여 즉시 탈락!';
  evaluateMatchEnd();
 }
-function showResult(result){const a=result==='win'?'승리!':result==='draw'?'무승부':'이번 대전은 종료';const msg=result==='win'?(battleMode==='cpu'?'연습장 승리! 승리 에너지는 지급되지 않아. 속성 연구 에너지 1을 받았어.':`친구 대전 승리! 승리 에너지 ${matchVictoryReward}개와 속성 연구 에너지 10을 받았어.`):result==='draw'?'동점이야. 다음 대전에서 승부를 가려 보자.':'아쉽지만 이번에는 점수를 내줬어. 다시 도전해 봐.';modal(`<div class="eyebrow">MATCH RESULT</div><h2 style="font-size:30px">${a}</h2><p>${msg}</p><div class="grid2"><div class="resource"><span class="tiny muted">승리 에너지</span><b>${S.wallet}</b></div><div class="resource"><span class="tiny muted">${ATTR[S.attr].energy}</span><b>${resourceCount(S.attr)}</b></div></div><button class="btn section" id="resultHome" style="width:100%">로비로 돌아가기</button>`);$('resultHome').onclick=()=>{closeModal();world=null;battleMode=null;if(raf)cancelAnimationFrame(raf);show('home');renderAll();};}
+function showResult(result){const a=result==='win'?'승리!':result==='draw'?'무승부':'이번 대전은 종료';const msg=result==='win'?(battleMode==='cpu'?'연습장 승리! 승리 에너지는 지급되지 않아. 속성 연구 에너지 1을 받았어.':`친구 대전 승리! 승리 에너지 ${matchVictoryReward}개와 속성 연구 에너지 10을 받았어.`):result==='draw'?'동점이야. 다음 대전에서 승부를 가려 보자.':'아쉽지만 이번에는 점수를 내줬어. 다시 도전해 봐.';modal(`<div class="eyebrow">MATCH RESULT</div><h2 style="font-size:30px">${a}</h2><p>${msg}</p><div class="grid2"><div class="resource"><span class="tiny muted">승리 에너지</span><b>${S.wallet}</b></div><div class="resource"><span class="tiny muted">${ATTR[S.attr].energy}</span><b>${resourceCount(S.attr)}</b></div></div><button class="btn section" id="resultHome" style="width:100%">로비로 돌아가기</button>`);$('resultHome').onclick=()=>{closeModal();world=null;battleMode=null;if(raf)cancelAnimationFrame(raf);if(tutorialSession){tutorialSession=false;$('tutorialPanel').classList.add('hidden');}show('home');renderAll();};}
 function endMatch(reason){if(!world||matchEnded)return;matchEnded=true;if(simTimer)clearInterval(simTimer);if(raf)cancelAnimationFrame(raf);if(reason==='disconnect'){showResult('draw');}else showResult('draw');}
 function renderHud(){
  if(!world)return;
@@ -677,7 +768,7 @@ function bindControls(){
  base.addEventListener('pointermove',e=>{if(joystickActive&&controlMode==='joystick'){e.preventDefault();moveJoystick(e);}});
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>base.addEventListener(ev,()=>{if(joystickActive){joystickActive=false;resetJoystick();}}));
  setControlMode(controlMode);
- $('pulseBtn').onclick=()=>setInput('pulse',true);$('skillBtn').onclick=()=>setInput('skill',true);$('attackActionBtn').onclick=()=>setInput('attack',true);$('stationBtn').onclick=()=>setInput('teleport',true);$('quitBattle').onclick=()=>{if(confirm('대전을 나갈까?')){if(simTimer)clearInterval(simTimer);if(raf)cancelAnimationFrame(raf);if(battleMode==='onlineHost')conn?.send({type:'matchEnd',result:'draw'});world=null;battleMode=null;show('home');}};window.addEventListener('keydown',e=>{if(activeView!=='battleView'||e.repeat)return;const tag=document.activeElement?.tagName;if(tag==='INPUT'||tag==='TEXTAREA')return;const map={w:'up',ArrowUp:'up',s:'down',ArrowDown:'down',a:'left',ArrowLeft:'left',d:'right',ArrowRight:'right'};if(map[e.key]){e.preventDefault();setInput(map[e.key],true);}if(e.code==='Space'){e.preventDefault();setInput('pulse',true);}if(e.key.toLowerCase()==='q'){e.preventDefault();setInput('skill',true);}if(e.key.toLowerCase()==='f'){e.preventDefault();setInput('attack',true);}});window.addEventListener('keyup',e=>{const map={w:'up',ArrowUp:'up',s:'down',ArrowDown:'down',a:'left',ArrowLeft:'left',d:'right',ArrowRight:'right'};if(map[e.key])setInput(map[e.key],false);});}
+ $('pulseBtn').onclick=()=>setInput('pulse',true);$('skillBtn').onclick=()=>setInput('skill',true);$('attackActionBtn').onclick=()=>setInput('attack',true);$('stationBtn').onclick=()=>setInput('teleport',true);$('quitBattle').onclick=()=>{if(confirm('대전을 나갈까?')){if(simTimer)clearInterval(simTimer);if(raf)cancelAnimationFrame(raf);if(battleMode==='onlineHost')conn?.send({type:'matchEnd',result:'draw'});world=null;battleMode=null;if(tutorialSession){tutorialSession=false;$('tutorialPanel').classList.add('hidden');}show('home');}};window.addEventListener('keydown',e=>{if(activeView!=='battleView'||e.repeat)return;const tag=document.activeElement?.tagName;if(tag==='INPUT'||tag==='TEXTAREA')return;const map={w:'up',ArrowUp:'up',s:'down',ArrowDown:'down',a:'left',ArrowLeft:'left',d:'right',ArrowRight:'right'};if(map[e.key]){e.preventDefault();setInput(map[e.key],true);}if(e.code==='Space'){e.preventDefault();setInput('pulse',true);}if(e.key.toLowerCase()==='q'){e.preventDefault();setInput('skill',true);}if(e.key.toLowerCase()==='f'){e.preventDefault();setInput('attack',true);}});window.addEventListener('keyup',e=>{const map={w:'up',ArrowUp:'up',s:'down',ArrowDown:'down',a:'left',ArrowLeft:'left',d:'right',ArrowRight:'right'};if(map[e.key])setInput(map[e.key],false);});}
 function releaseMoveInputs(){
  if(!world)return;
  ['up','down','left','right'].forEach(k=>{
@@ -751,7 +842,7 @@ function adminLoginPrompt(){alert('GitHub Pages 공개 버전에서는 관리자
 function renderAdmin(){$('adminWeapon').innerHTML=CARDS.map(c=>`<option value="${c.id}">${ATTR[c.attr].name} · ${TIER[c.tier].name} · ${c.name}</option>`).join('');const preview=$('adminPreview');preview.innerHTML=CARDS.map(c=>cardMarkup(c,true)).join('');preview.querySelectorAll('[data-equip]').forEach(b=>b.onclick=()=>{const c=CARD_BY_ID[b.dataset.equip];if(!c||!adminToken)return;S.attr=c.attr;S.equipped[c.attr]=c.id;renderAll();renderAdmin();});loadRecords();}
 async function loadRecords(){const count=(()=>{try{return JSON.parse(localStorage.getItem('scienceArena.v2.localRecords')||'[]').length}catch{return 0}})();$('recordState').textContent=`이 기기에 저장된 최근 경기 기록 ${count}건 · 서버 통합 기록은 전체 서버 버전에서 제공돼.`;try{$('recordRows').innerHTML=JSON.parse(localStorage.getItem('scienceArena.v2.localRecords')||'[]').slice().reverse().map(x=>`<tr><td>${escapeHtml(new Date(x.createdAt).toLocaleString('ko-KR'))}</td><td>${escapeHtml(x.nick||'')}</td><td>${escapeHtml(x.mode||'')}</td><td>${escapeHtml(ATTR[x.attr]?.name||x.attr||'')}</td><td>${escapeHtml(x.result||'')}</td></tr>`).join('');}catch{$('recordRows').innerHTML='';}}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function init(){load();renderStarter();if(S.nick){selectedStarter=S.attr;$('nickname').value=S.nick;}renderAll();$('startBtn').onclick=begin;$('nickname').addEventListener('input',()=>{$('adminHint').textContent=$('nickname').value.trim()==='jjj'?'관리자 계정은 관리자 비밀번호로 입장해.':' ';});$('topBag').onclick=openBag;$('openBag').onclick=openBag;$('openGacha').onclick=showGacha;$('bagBack').onclick=()=>{show(adminToken?'adminView':'home');renderAll()};$('gachaBack').onclick=()=>{show('home');renderAll()};$('logout').onclick=()=>{if(confirm('현재 기기에서 닉네임을 로그아웃할까?')){adminToken=null;normalStateBackup=null;try{localStorage.removeItem(LAST_PROFILE_KEY)}catch(e){}S=DEFAULTS();selectedStarter='chem';$('nickname').value='';show('welcome');renderStarter();renderAll();}};$('drawOne').onclick=$('drawOne2').onclick=()=>draw(1);$('drawTen').onclick=$('drawTen2').onclick=()=>draw(10);$('createRoom').onclick=createRoom;$('joinRoom').onclick=joinRoom;$('startOnline').onclick=startOnline;$('copyRoom').onclick=copyRoom;$('leaveRoom').onclick=()=>{disconnectRoom();};$('solo').onclick=()=>startMatch('cpu');$('modalClose').onclick=closeModal;$('adminExit').onclick=()=>{adminToken=null;if(normalStateBackup){S=normalStateBackup;normalStateBackup=null;renderAll();show(S.nick?'home':'welcome');}else show('welcome');};$('adminBag').onclick=openBag;$('adminTest').onclick=()=>{const card=CARD_BY_ID[$('adminWeapon').value];if(card){closeModal();startMatch('cpu',null,card);}};$('refreshRecords').onclick=loadRecords;bindControls();renderRoom();catalog();}
+function init(){load();renderStarter();if(S.nick){selectedStarter=S.attr;$('nickname').value=S.nick;}renderAll();startSplashLoading();$('splashStart').onclick=()=>{const top=document.querySelector('.top');if(top)top.classList.remove('hidden');show('welcome');};$('tutorialPrev').onclick=()=>{tutorialStepIndex=Math.max(0,tutorialStepIndex-1);renderTutorialStep();};$('tutorialNext').onclick=()=>{if(tutorialStepIndex>=TUTORIAL_STEPS.length-1)finishTutorial();else{tutorialStepIndex++;renderTutorialStep();}};$('tutorialSkip').onclick=()=>finishTutorial();$('startBtn').onclick=begin;$('nickname').addEventListener('input',()=>{$('adminHint').textContent=$('nickname').value.trim()==='jjj'?'관리자 계정은 관리자 비밀번호로 입장해.':' ';});$('topBag').onclick=openBag;$('openBag').onclick=openBag;$('openGacha').onclick=showGacha;$('bagBack').onclick=()=>{show(adminToken?'adminView':'home');renderAll()};$('gachaBack').onclick=()=>{show('home');renderAll()};$('logout').onclick=()=>{if(confirm('현재 기기에서 닉네임을 로그아웃할까?')){adminToken=null;normalStateBackup=null;try{localStorage.removeItem(LAST_PROFILE_KEY)}catch(e){}S=DEFAULTS();selectedStarter='chem';$('nickname').value='';show('welcome');renderStarter();renderAll();}};$('drawOne').onclick=$('drawOne2').onclick=()=>draw(1);$('drawTen').onclick=$('drawTen2').onclick=()=>draw(10);$('createRoom').onclick=createRoom;$('joinRoom').onclick=joinRoom;$('startOnline').onclick=startOnline;$('copyRoom').onclick=copyRoom;$('leaveRoom').onclick=()=>{disconnectRoom();};$('solo').onclick=()=>startMatch('cpu');$('modalClose').onclick=closeModal;$('adminExit').onclick=()=>{adminToken=null;if(normalStateBackup){S=normalStateBackup;normalStateBackup=null;renderAll();show(S.nick?'home':'welcome');}else show('welcome');};$('adminBag').onclick=openBag;$('adminTest').onclick=()=>{const card=CARD_BY_ID[$('adminWeapon').value];if(card){closeModal();startMatch('cpu',null,card);}};$('refreshRecords').onclick=loadRecords;bindControls();renderRoom();catalog();}
 init();
 })();
 
