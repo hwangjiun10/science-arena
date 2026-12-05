@@ -271,7 +271,7 @@
    </aside>
   </div>
 </section>
-<section id="adminView" class="hidden"><div class="row between"><div><div class="eyebrow">ADMIN ITEM ROOM</div><h1 class="heroTitle" style="font-size:34px">관리자 아이템 룸</h1><p class="tiny muted">38종의 기술 카드와 모든 속성 연구 자원을 보유한 테스트 공간이야.</p></div><div class="row"><a class="btn secondary" href="https://science-arena-pulse.lovable.app/admin" target="_blank" rel="noopener noreferrer">📊 전체 이용 통계</a><button class="btn secondary" id="adminBag">🎒 전체 아이템 보관함</button><button class="btn danger" id="adminExit">나가기</button></div></div><div class="panel section"><h2>전체 기술 장비 · 38종</h2><div class="row section"><select id="adminWeapon" class="field" style="max-width:340px"></select><button class="btn" id="adminTest">선택 카드로 CPU 테스트</button><span class="tag">전체 카드 보유</span></div><div class="grid3 section" id="adminPreview"></div></div><div class="panel section"><div class="row between"><h2>이 기기의 플레이 기록</h2><button class="btn secondary small" id="refreshRecords">새로고침</button></div><p id="recordState" class="tiny muted">최근 기록은 현재 브라우저에만 저장돼.</p><div style="overflow:auto"><table class="adminTable"><thead><tr><th>일시</th><th>플레이어</th><th>모드</th><th>속성</th><th>결과</th></tr></thead><tbody id="recordRows"></tbody></table></div></div></section>
+<section id="adminView" class="hidden"><div class="row between"><div><div class="eyebrow">ADMIN ITEM ROOM</div><h1 class="heroTitle" style="font-size:34px">관리자 아이템 룸</h1><p class="tiny muted">38종의 기술 카드와 모든 속성 연구 자원을 보유한 테스트 공간이야.</p></div><div class="row"><a class="btn secondary" href="https://science-arena-pulse.lovable.app/admin" target="_blank" rel="noopener noreferrer">📊 전체 이용 통계</a><button class="btn secondary" id="adminBag">🎒 전체 아이템 보관함</button><button class="btn danger" id="adminExit">나가기</button></div></div><div class="panel section"><h2>전체 기술 장비 · 킬러 및 히든 포함</h2><div class="row section"><select id="adminWeapon" class="field" style="max-width:340px"></select><button class="btn" id="adminTest" type="button">선택 카드로 CPU 테스트</button><button class="btn gold" id="adminGrantBigBang" type="button">🌌 히든 빅뱅 지급·장착</button><span class="tag">전체 카드 보유</span></div><div class="grid3 section" id="adminPreview"></div></div><div class="panel section"><div class="row between"><h2>이 기기의 플레이 기록</h2><button class="btn secondary small" id="refreshRecords">새로고침</button></div><p id="recordState" class="tiny muted">최근 기록은 현재 브라우저에만 저장돼.</p><div style="overflow:auto"><table class="adminTable"><thead><tr><th>일시</th><th>플레이어</th><th>모드</th><th>속성</th><th>결과</th></tr></thead><tbody id="recordRows"></tbody></table></div></div></section>
 </main>
 <div id="loginRewardBanner" class="loginRewardBanner hidden" role="dialog" aria-modal="true"><div class="loginRewardBox" id="loginRewardContent"></div></div>
 <div id="resultScreen" class="battleResultScreen hidden" role="dialog" aria-modal="true" aria-live="assertive"><div class="battleResultPanel"><div class="eyebrow" id="resultEyebrow">MATCH RESULT</div><h1 id="resultTitle" class="battleResultTitle">DEFEAT</h1><p id="resultMessage" class="battleResultMessage"></p><div class="battleResultActions"><button class="btn danger" id="resultExit" type="button">나가기</button><button class="btn gold hidden" id="resultSpectate" type="button">관전</button></div></div></div>
@@ -1636,7 +1636,46 @@ function renderEventOverlay(){
  overlay.classList.remove('hidden');
 }
 function adminLoginPrompt(){alert('GitHub Pages 공개 버전에서는 관리자 인증 기능을 사용할 수 없어. 전체 서버 버전에서만 제공돼.');}
-function renderAdmin(){$('adminWeapon').innerHTML=CARDS.map(c=>`<option value="${c.id}">${c.attr==='all'?'🌌 전 속성 공용':ATTR[c.attr].name} · ${TIER[c.tier].name} · ${c.name}</option>`).join('');const preview=$('adminPreview');preview.innerHTML=CARDS.map(c=>cardMarkup(c,true)).join('');preview.querySelectorAll('[data-equip]').forEach(b=>b.onclick=()=>{const c=CARD_BY_ID[b.dataset.equip];if(!c||!adminToken)return;if(c.attr==='all'){for(const a of ORDER)S.equipped[a]=c.id;}else{S.attr=c.attr;S.equipped[c.attr]=c.id;}renderAll();renderAdmin();});loadRecords();}
+function adminCardMarkup(c){
+ const specialClass=c.id==='killer_singularity'?'killer-blackhole':c.id==='killer_zero_crash'?'killer-rainbow':c.id==='killer_bigbang'?'killer-bigbang':'';
+ const attrLabel=c.attr==='all'?'🌌 전 속성 공용':`${ATTR[c.attr].icon} ${ATTR[c.attr].name}`;
+ const equipped=c.attr==='all'?ORDER.every(a=>S.equipped[a]===c.id):S.equipped[c.attr]===c.id;
+ return `<article class="weaponCard owned tier-${c.tier} attr-${c.attr} ${specialClass}" style="--attr-color:${c.color||ATTR.chem.color}"><div class="row between"><span class="tag">${attrLabel}</span><span class="tierBadge">${TIER[c.tier].name}</span></div><div class="wname">${c.name}</div><div class="wdesc">${c.desc}</div><div class="row between"><span class="tiny muted">재사용 ${cooldown(c).toFixed(1)}초</span><button type="button" class="btn small" data-admin-equip="${c.id}">${equipped?'전 속성 장착 중 · 다시 적용':'장착'}</button></div></article>`;
+}
+function adminEquipCard(id){
+ if(adminToken!=='local-admin')return;
+ const c=CARD_BY_ID[id];if(!c)return;
+ if(!S.inventory.includes(c.id))S.inventory.push(c.id);
+ if(c.attr==='all'){for(const a of ORDER)S.equipped[a]=c.id;}
+ else{S.attr=c.attr;S.equipped[c.attr]=c.id;}
+ save();if(room.mode==='client'&&conn?.open)conn.send({type:'profileUpdate',profile:profileData()});
+ if(c.tier==='killer')playGameSfx('killerEquip');
+ renderAll();renderBag();catalog();renderAdmin();
+ const row=$('adminPreview')?.querySelector('[data-admin-equip="'+c.id+'"]')?.closest('.weaponCard');
+ if(row)row.classList.add('killer-equipped-flash');
+}
+function grantAdminBigBang(){
+ if(adminToken!=='local-admin')return;
+ if(!S.inventory.includes('killer_bigbang'))S.inventory.push('killer_bigbang');
+ for(const a of ORDER)S.equipped[a]='killer_bigbang';
+ save();playGameSfx('bigBang');renderAll();renderBag();catalog();renderAdmin();
+}
+function renderAdmin(){
+ const adminCards=[...CARDS,CARD_BY_ID.killer_bigbang];
+ $('adminWeapon').innerHTML=adminCards.map(c=>`<option value="${c.id}">${c.attr==='all'?'🌌 전 속성 공용':ATTR[c.attr].name} · ${TIER[c.tier].name} · ${c.name}</option>`).join('');
+ const preview=$('adminPreview');
+ preview.innerHTML=adminCards.map(adminCardMarkup).join('');
+ if(preview.dataset.adminEquipBound!=='1'){
+  preview.dataset.adminEquipBound='1';
+  preview.addEventListener('click',event=>{
+   const target=event.target;if(!(target instanceof Element))return;
+   const button=target.closest('button[data-admin-equip]');
+   if(!button||!preview.contains(button))return;
+   event.preventDefault();event.stopPropagation();adminEquipCard(button.dataset.adminEquip);
+  });
+ }
+ loadRecords();
+}
 async function loadRecords(){const count=(()=>{try{return JSON.parse(localStorage.getItem('scienceArena.v2.localRecords')||'[]').length}catch{return 0}})();$('recordState').textContent=`이 기기에 저장된 최근 경기 기록 ${count}건 · 서버 통합 기록은 전체 서버 버전에서 제공돼.`;try{$('recordRows').innerHTML=JSON.parse(localStorage.getItem('scienceArena.v2.localRecords')||'[]').slice().reverse().map(x=>`<tr><td>${escapeHtml(new Date(x.createdAt).toLocaleString('ko-KR'))}</td><td>${escapeHtml(x.nick||'')}</td><td>${escapeHtml(x.mode||'')}</td><td>${escapeHtml(ATTR[x.attr]?.name||x.attr||'')}</td><td>${escapeHtml(x.result||'')}</td></tr>`).join('');}catch{$('recordRows').innerHTML='';}}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function isCompactTouchLandscape(){return !!(window.matchMedia&&window.matchMedia('(orientation: landscape) and (max-height: 600px) and (pointer: coarse)').matches);}
@@ -1692,7 +1731,7 @@ function init(){
  $('createRoom').onclick=createRoom;$('joinRoom').onclick=joinRoom;$('startOnline').onclick=startOnline;$('copyRoom').onclick=copyRoom;$('leaveRoom').onclick=()=>{disconnectRoom();};
  $('solo').onclick=()=>startMatch('cpu');$('modalClose').onclick=closeModal;
  $('adminExit').onclick=()=>{adminToken=null;if(normalStateBackup){S=normalStateBackup;normalStateBackup=null;renderAll();show(S.nick?'home':'welcome');}else show('welcome');};
- $('adminBag').onclick=openBag;$('adminTest').onclick=()=>{const card=CARD_BY_ID[$('adminWeapon').value];if(card){closeModal();startMatch('cpu',null,card);}};
+ $('adminBag').onclick=openBag;$('adminGrantBigBang').onclick=grantAdminBigBang;$('adminTest').onclick=()=>{const card=CARD_BY_ID[$('adminWeapon').value];if(card){closeModal();startMatch('cpu',null,card);}};
  $('refreshRecords').onclick=loadRecords;bindControls();
  try{renderRoom();catalog();}catch(error){console.error('SCIENCE ARENA lobby init error:',error);}
 }
