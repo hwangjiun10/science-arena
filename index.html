@@ -32,8 +32,10 @@
 .tutorialActions button{white-space:nowrap}
 @media(max-width:760px){.splashScreen{height:100vh;height:100dvh;min-height:0;margin:0}.splashActionCover{width:76vw;height:104px;top:70%}.tutorialPanel{align-items:flex-start;padding:12px}.tutorialActions{width:100%}.tutorialActions button{flex:1}}
 
-/* Landscape-only arena. The movement joystick floats at the lower-left of the map. */
-.battleArenaLayout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:stretch}
+/* Responsive battle arena: landscape keeps the side panel; portrait uses a vertical flow. */
+.splashPicture{position:absolute;inset:0;display:block;width:100%;height:100%}
+.splashArt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;background:#070d21}
+.battleArenaLayout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
 .battleArenaMain{position:relative;min-width:0}
 .battleArenaSide{display:flex;flex-direction:column;gap:10px;min-width:0}
 .battleArenaSide .battleControls{display:block;margin:0}
@@ -52,40 +54,35 @@
 .battleInfo .arenaLog{min-height:54px}
 .battleTop{gap:6px;margin-bottom:8px}
 .battleTop .statPill{padding:6px 8px;font-size:12px}
-#playerRoster{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;margin:0 0 8px}
-body.force-landscape{overflow:hidden}
-body.force-landscape .top{display:none!important}
-body.force-landscape main.wrap{width:100%;max-width:none;height:100dvh;padding:0;margin:0;overflow:hidden}
-body.force-landscape #battleView{background:var(--bg)}
+#playerRoster{flex-wrap:wrap;overflow-x:visible;white-space:normal;margin:0 0 8px}
 @media screen and (orientation:landscape) and (min-width:700px){
  .battleArenaLayout{grid-template-columns:minmax(0,1fr) minmax(235px,29%);gap:12px}
  .battleArenaSide{position:sticky;top:8px;max-height:calc(100dvh - 20px);overflow-y:auto;padding:0 3px 8px 0;overscroll-behavior:contain}
  .battleArenaMain .gameFrame{width:100%}
+ .splashActionCover{top:69.5%;width:min(38vw,540px)}
 }
 @media screen and (orientation:portrait){
- body.force-landscape main.wrap{height:100dvh}
- body.force-landscape #battleView{
-  position:fixed;z-index:100;top:0;left:0;
-  width:100dvh;height:100vw;max-width:none;
-  margin:0;padding:9px 12px 12px;overflow:auto;
-  transform-origin:top left;transform:rotate(90deg) translateY(-100%);
-  background:var(--bg);
- }
- body.force-landscape .battleArenaLayout{grid-template-columns:minmax(0,1fr) minmax(205px,30%);gap:10px;align-items:stretch}
- body.force-landscape .battleArenaMain{min-width:0;align-self:start}
- body.force-landscape .battleArenaSide{position:static;max-height:calc(100vw - 78px);overflow-y:auto;padding-right:2px}
- body.force-landscape .battleMoveOverlay{left:8px;bottom:8px;padding:7px}
- body.force-landscape .battleMoveOverlay .joystick{width:112px;height:112px}
- body.force-landscape .battleMoveOverlay .joystickBase{width:104px;height:104px}
- body.force-landscape .battleTop{gap:5px}
- body.force-landscape .battleTop .statPill{font-size:11px;padding:5px 6px}
+ .battleArenaLayout{grid-template-columns:minmax(0,1fr);gap:10px}
+ .battleArenaSide{position:static;max-height:none;overflow:visible;padding:0}
+ .battleArenaSide .battleControls{margin-top:0}
+ .battleActions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .battleMoveOverlay{left:8px;bottom:8px;padding:7px}
+ .battleMoveOverlay .joystick{width:112px;height:112px}
+ .battleMoveOverlay .joystickBase{width:104px;height:104px}
+ .battleTop{align-items:flex-start;flex-wrap:wrap}
+ .battleTop>div:first-child{min-width:100%}
+ .tutorialPanel{gap:8px}
+ .splashActionCover{top:78%;width:min(86vw,430px);height:clamp(82px,11vh,108px);padding:10px 16px}
+ .splashLoading{width:100%}
 }
 @media screen and (max-width:699px) and (orientation:landscape){
  .battleArenaLayout{grid-template-columns:minmax(0,1fr) minmax(185px,31%);gap:8px}
  .battleMoveOverlay{left:7px;bottom:7px;padding:7px}
  .battleMoveOverlay .joystick{width:108px;height:108px}
  .battleMoveOverlay .joystickBase{width:100px;height:100px}
+ .battleTop .statPill{font-size:11px;padding:5px 6px}
 }
+
 </style>
 <script async src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 
@@ -94,7 +91,7 @@ body.force-landscape #battleView{background:var(--bg)}
 <header class="top"><div class="brand">⚡ SCIENCE <b>ARENA</b></div><div class="topright"><span class="chip">⚡ 승리 에너지 <b id="walletTop">100</b></span><span class="chip">🧬 <b id="classTop">미등록</b></span><button class="btn secondary small" id="topBag">🎒 아이템</button></div></header>
 <main class="wrap">
 <section id="splashScreen" class="splashScreen" aria-label="SCIENCE ARENA 시작 화면">
- <img class="splashArt" src="assets/science-arena-intro-hq.svg" alt="Science Arena 시작 화면">
+ <picture class="splashPicture"><source media="(orientation: portrait)" srcset="assets/science-arena-intro-portrait.svg"><img class="splashArt" src="assets/science-arena-intro-hq.svg" alt="Science Arena 시작 화면"></picture>
  <div class="splashVignette"></div>
  <div class="splashActionCover">
   <div id="splashLoading" class="splashLoading">
@@ -257,15 +254,7 @@ function loadPlayerProfile(nick){
  }catch(e){console.warn('profile load failed',e);S=DEFAULTS();}
  S.nick=nick;
 }
-function enterBattleOrientation(){
- document.body.classList.add('force-landscape');
- try{const orientation=screen.orientation;if(orientation&&typeof orientation.lock==='function'){const request=orientation.lock('landscape');if(request&&typeof request.catch==='function')request.catch(()=>{});}}catch(e){}
-}
-function exitBattleOrientation(){
- document.body.classList.remove('force-landscape');
- try{if(screen.orientation&&typeof screen.orientation.unlock==='function')screen.orientation.unlock();}catch(e){}
-}
-function show(id){if(id==='adminView'&&adminToken!=='local-admin')id='welcome';if(id==='battleView')enterBattleOrientation();else exitBattleOrientation();document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');activeView=id;}
+function show(id){if(id==='adminView'&&adminToken!=='local-admin')id='welcome';document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');activeView=id;}
 function modal(html){$('modalBody').innerHTML=html;$('modal').classList.remove('hidden')}
 function closeModal(){$('modal').classList.add('hidden');$('modalClose').style.display=''}
 function resourceCount(attr){return Number(S.resources[attr]||0)}
