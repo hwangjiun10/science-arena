@@ -1104,6 +1104,7 @@ function activateSkill(p){
  if(!card)return;
  const tier=Math.max(TIER[card.tier].n,p.tier||0),radius=95+tier*25,duration=3+tier*1.2;
  const kind=card.kind,opponents=world.players.filter(q=>q.slot!==p.slot&&q.hp>0);
+ let blackholeTargetCount=0;
  const killer=card.tier==='killer',fxDuration=killer?1.9:.9;
  p.activeName=card.name;p.activeTimer=duration;p.skillNoticeTimer=killer?2.6:1.6;p.cooldown=cooldown(card);p.skillTier=tier;
  p.skillMotion=fxDuration;p.skillMotionDuration=fxDuration;p.skillMotionKind=kind;p.skillMotionColor=card.color||ATTR[p.attr].color;
@@ -1115,6 +1116,7 @@ function activateSkill(p){
    q.y=clamp(p.y+dy/d*54,30,world.height-30);
    q.hp=Math.max(0,q.hp-48);q.damageFlash=1.25;
   });
+  blackholeTargetCount=targets.length;
   const nearest=targets.slice().sort((a,b)=>a.distance-b.distance)[0]?.player;
   if(nearest){
    const stolen=Math.floor(Math.max(0,Number(nearest.energy)||0)*.6);
@@ -1142,7 +1144,7 @@ function activateSkill(p){
   if(kind==='spawn'){spawnOrbNear(p);p.boost=duration*.5;p.speedFactor=1.2;}
  }
  const resultText=kind==='killer_blackhole'
-  ? `280 범위 내 ${targets.length}명에게 48 피해 · 특이점 중심으로 흡인 · 최인접 대상 에너지 60% 흡수 · HP 25 회복 · 보호막 3초`
+  ? `280 범위 내 ${blackholeTargetCount}명에게 48 피해 · 특이점 중심으로 흡인 · 최인접 대상 에너지 60% 흡수 · HP 25 회복 · 보호막 3초`
   : kind==='killer_rainbow'
    ? '전장 전체 45 피해 · HP 50 회복 · 보호막과 강화 가속 6.5초'
    : '상대의 남은 체력이 50% 감소했어.';
