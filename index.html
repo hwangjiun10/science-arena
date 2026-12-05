@@ -753,11 +753,11 @@ const CARDS=[];
 for(const attr of ORDER){for(const tier of ['basic','advanced','expert']){CARD_SEEDS[attr][tier].forEach((s,i)=>CARDS.push({id:`${attr}_${tier}_${i}`,attr,tier,name:s[0],desc:s[1],kind:s[2],damage:0}));}}
 CARDS.push(
  {id:'killer_singularity',attr:'all',tier:'killer',name:'블랙홀',desc:'거리와 관계없이 모든 상대를 자신 앞으로 끌어당긴다. 끌려온 상대의 펄스 에너지를 전부 소멸시키고 이동 속도를 10초간 50% 감소시킨다. 자신은 체력 50을 회복하고 10초간 기본 공격 피해를 2만큼 덜 받는다. 재사용 대기시간 25초.',kind:'killer_blackhole',damage:0,color:'#a78bfa'},
- {id:'killer_zero_crash',attr:'all',tier:'killer',name:'뉴트론스타',desc:'상대의 위치와 관계없이 경기장 가장자리 4방향 중 무작위 3방향으로 하늘색 중성자 광선을 발사한다. 무작위 상대 1명의 체력을 50 감소시킨다. 자신은 펄스 에너지 7을 얻고 이동 속도가 10초간 50% 증가하며 10초간 기본 공격 피해를 2만큼 덜 받는다. 재사용 대기시간 25초.',kind:'killer_neutronstar',damage:0,color:'#77dcff'}
+ {id:'killer_zero_crash',attr:'all',tier:'killer',name:'뉴트론스타',desc:'하늘색 중성자 광선으로 모든 상대 캐릭터를 경기장 가장자리 4방향 중 무작위로 고른 3곳에 넉백 배치한다. 2인 대전에서는 상대 1명을 4방향 중 무작위 1곳으로 보낸다. 무작위 상대 1명의 체력을 50 감소시킨다. 자신은 펄스 에너지 7을 얻고 이동 속도가 10초간 50% 증가하며 10초간 기본 공격 피해를 2만큼 덜 받는다. 재사용 대기시간 25초.',kind:'killer_neutronstar',damage:0,color:'#77dcff'}
 );
 const CARD_BY_ID = Object.fromEntries(CARDS.map(c=>[c.id,c]));
 // Secret fusion result: not included in CARDS, so it is never listed in the gacha catalog.
-CARD_BY_ID.killer_bigbang={id:'killer_bigbang',attr:'all',tier:'killer',name:'빅뱅',desc:'블랙홀과 뉴트론스타의 능력을 동시에 발동한다. 전 상대를 끌어당겨 펄스 에너지를 소멸시키고 10초간 이동 속도를 50% 낮춘다. 무작위 3개 가장자리로 중성자 광선을 발사해 무작위 상대 1명에게 50 피해를 준다. 자신은 체력 50 회복, 펄스 에너지 7 획득, 이동 속도 10초간 50% 증가, 10초간 기본 공격 피해 2 감소 효과를 얻는다. 재사용 대기시간 25초.',kind:'killer_bigbang',damage:0,color:'#b8dfff'};
+CARD_BY_ID.killer_bigbang={id:'killer_bigbang',attr:'all',tier:'killer',name:'빅뱅',desc:'블랙홀과 뉴트론스타의 능력을 동시에 발동한다. 전 상대를 끌어당겨 펄스 에너지를 소멸시키고 10초간 이동 속도를 50% 낮춘다. 이후 중성자 광선으로 상대 전원을 무작위 가장자리 3곳에 넉백 배치하고 무작위 상대 1명에게 50 피해를 준다. 자신은 체력 50 회복, 펄스 에너지 7 획득, 이동 속도 10초간 50% 증가, 10초간 기본 공격 피해 2 감소 효과를 얻는다. 재사용 대기시간 25초.',kind:'killer_bigbang',damage:0,color:'#b8dfff'};
 const DEFAULTS = () => ({version:2,nick:'',wallet:100,attr:'chem',levels:{chem:0,phys:0,earth:0,bio:0},resources:{chem:0,phys:0,earth:0,bio:0},inventory:[],equipped:{chem:null,phys:null,earth:null,bio:null},wins:0,losses:0,draws:0,tutorialCompleted:false,loginStreak:0,loginLastDate:'',loginClaimedDate:'',dailyQuestState:null,scienceChallengeState:null});
 const SCIENCE_CHALLENGE_QUESTIONS = [
 {course:"통합과학1",unit:"과학의 기초",q:"국제단위계(SI)에서 길이의 기본 단위는 무엇일까?",options:["미터(m)","킬로그램(kg)","초(s)","켈빈(K)"],answer:0,explain:"길이의 SI 기본 단위는 미터(m)이다."},
@@ -1540,19 +1540,32 @@ function applyBlackholeEffect(p,opponents){
  return pulled;
 }
 function launchNeutronStar(p,opponents){
+ const shuffle=list=>{const copy=[...list];for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}return copy;};
+ const randomBetween=(min,max)=>min+Math.random()*(max-min);
  const edges=[
-  {edge:'위쪽',x:clamp(p.x,30,world.width-30),y:18},
-  {edge:'오른쪽',x:world.width-18,y:clamp(p.y,30,world.height-30)},
-  {edge:'아래쪽',x:clamp(p.x,30,world.width-30),y:world.height-18},
-  {edge:'왼쪽',x:18,y:clamp(p.y,30,world.height-30)}
+  {edge:'위쪽',x:randomBetween(58,world.width-58),y:38},
+  {edge:'오른쪽',x:world.width-38,y:randomBetween(58,world.height-58)},
+  {edge:'아래쪽',x:randomBetween(58,world.width-58),y:world.height-38},
+  {edge:'왼쪽',x:38,y:randomBetween(58,world.height-58)}
  ];
- for(let i=edges.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[edges[i],edges[j]]=[edges[j],edges[i]];}
- const launched=edges.slice(0,3);
+ const launched=shuffle(edges).slice(0,3);
  launched.forEach((edge,index)=>addUltimateEffect({type:'neutron-lance',fromX:p.x,fromY:p.y,toX:edge.x,toY:edge.y,edge:edge.edge,age:index*.055,duration:1.18}));
+
+ // 모든 상대를 선택된 가장자리로 광선 넉백한다. 2인 대전은 상대 1명을 4방향 중 한 곳으로 보낸다.
+ const placementEdges=opponents.length===1?shuffle(edges).slice(0,1):shuffle(launched).slice(0,Math.min(3,opponents.length));
+ const assignedOpponents=shuffle(opponents),placements=[];
+ assignedOpponents.forEach((q,index)=>{
+  const edge=placementEdges[index];if(!edge)return;
+  const pull=q.killerPull||null;
+  const fromX=pull?pull.toX:q.x,fromY=pull?pull.toY:q.y,stagger=index*.055;
+  q.killerKnockback={fromX,fromY,toX:edge.x,toY:edge.y,elapsed:0,duration:.62,delay:stagger};
+  addUltimateEffect({type:'neutron-knockback',fromX,fromY,toX:edge.x,toY:edge.y,age:-(pull?pull.duration:0)-stagger,duration:.82,edge:edge.edge});
+  placements.push({nick:q.nick,edge:edge.edge});
+ });
  const target=opponents.length?opponents[Math.floor(Math.random()*opponents.length)]:null;
  if(target){target.hp=Math.max(0,target.hp-50);target.damageFlash=1.7;}
  p.energy=(Number(p.energy)||0)+7;p.boost=Math.max(p.boost||0,10);p.speedFactor=1.5;p.attackGuardTimer=Math.max(p.attackGuardTimer||0,10);
- return {target,edges:launched.map(x=>x.edge)};
+ return {target,edges:launched.map(x=>x.edge),displaced:placements.length,placements};
 }
 function activateSkill(p){
  if(!p||p.cooldown>0||!world)return;
@@ -1580,9 +1593,9 @@ function activateSkill(p){
  const resultText=kind==='killer_blackhole'
   ? `전장 어디에 있든 상대 ${blackholeTargetCount}명 전원 흡인 · 상대 펄스 에너지 전부 소멸 · 이동 속도 10초간 50% 감소 · 자신 체력 +50 · 기본 공격 피해 10초간 2 감소`
   : kind==='killer_neutronstar'
-   ? `가장자리 4방향 중 무작위 3방향으로 중성자 광선 발사 · 무작위 상대 ${neutronResult?.target?neutronResult.target.nick+' 체력 -50':'없음'} · 자신 펄스 에너지 +7 · 이동 속도 10초간 50% 증가 · 기본 공격 피해 10초간 2 감소`
+   ? `상대 전원 ${neutronResult?.displaced||0}명 광선 넉백 · ${neutronResult?.displaced===1?'4방향 중 무작위 1곳':'4방향 중 무작위 3곳'} 배치 · 중성자 광선 3방향 발사 · 무작위 상대 ${neutronResult?.target?neutronResult.target.nick+' 체력 -50':'없음'} · 자신 펄스 에너지 +7 · 이동 속도 10초간 50% 증가 · 기본 공격 피해 10초간 2 감소`
    : kind==='killer_bigbang'
-    ? `블랙홀 흡인 ${blackholeTargetCount}명 · 상대 펄스 에너지 전부 소멸 · 이동 속도 10초간 50% 감소 · 중성자 광선 3방향 발사 · 무작위 상대 ${neutronResult?.target?neutronResult.target.nick+' 체력 -50':'없음'} · 자신 체력 +50 · 펄스 에너지 +7 · 이동 속도 10초간 50% 증가 · 기본 공격 피해 10초간 2 감소`
+    ? `블랙홀 흡인 ${blackholeTargetCount}명 · 상대 펄스 에너지 전부 소멸 · 이동 속도 10초간 50% 감소 · 중성자 광선으로 상대 전원 ${neutronResult?.displaced||0}명 넉백 배치 · 무작위 상대 ${neutronResult?.target?neutronResult.target.nick+' 체력 -50':'없음'} · 자신 체력 +50 · 펄스 에너지 +7 · 이동 속도 10초간 50% 증가 · 기본 공격 피해 10초간 2 감소`
     : '상대의 남은 체력이 50% 감소했어.';
  $('combatLog').textContent=(kind==='killer_bigbang'?'🌌 ':ATTR[p.attr].icon+' ')+card.name+' 발동! '+resultText;
 }function collectPulse(p){
@@ -1610,8 +1623,22 @@ function stepWorld(dt){
   if(world.activeEvent&&p.attr!==world.activeEvent.safeAttr&&Math.hypot(dx,dy)>.01){eliminateForMovingDuringEvent(p);if(world.ended)return;continue;}
   let speed=190*(p.boost>0?(p.speedFactor||1.45):1);if(p.killerSlowTimer>0)speed*=.5;
   const inHot=world.hazards.some(h=>Math.hypot(p.x-h.x,p.y-h.y)<h.r);if(inHot&&p.shield<=0)speed*=.72;
-  let beingPulled=false;if(p.killerPull){const pull=p.killerPull;pull.elapsed+=dt;const t=clamp(pull.elapsed/pull.duration,0,1),ease=1-Math.pow(1-t,3);p.x=clamp(pull.fromX+(pull.toX-pull.fromX)*ease,30,world.width-30);p.y=clamp(pull.fromY+(pull.toY-pull.fromY)*ease,30,world.height-30);beingPulled=true;if(t>=1)p.killerPull=null;}
-  if(!beingPulled){const len=Math.hypot(dx,dy)||1;p.x=clamp(p.x+dx/len*speed*dt,30,world.width-30);p.y=clamp(p.y+dy/len*speed*dt,30,world.height-30);}
+  let beingMoved=false;
+  if(p.killerPull){
+   const pull=p.killerPull;pull.elapsed+=dt;const t=clamp(pull.elapsed/pull.duration,0,1),ease=1-Math.pow(1-t,3);
+   p.x=clamp(pull.fromX+(pull.toX-pull.fromX)*ease,30,world.width-30);p.y=clamp(pull.fromY+(pull.toY-pull.fromY)*ease,30,world.height-30);
+   beingMoved=true;if(t>=1)p.killerPull=null;
+  }else if(p.killerKnockback){
+   const push=p.killerKnockback;
+   if((push.delay||0)>0)push.delay=Math.max(0,push.delay-dt);
+   else{
+    push.elapsed+=dt;const t=clamp(push.elapsed/push.duration,0,1),ease=1-Math.pow(1-t,2);
+    p.x=clamp(push.fromX+(push.toX-push.fromX)*ease,30,world.width-30);p.y=clamp(push.fromY+(push.toY-push.fromY)*ease,30,world.height-30);
+    if(t>=1){p.x=push.toX;p.y=push.toY;p.killerKnockback=null;p.teleportFlash=Math.max(p.teleportFlash||0,.45);}
+   }
+   beingMoved=true;
+  }
+  if(!beingMoved){const len=Math.hypot(dx,dy)||1;p.x=clamp(p.x+dx/len*speed*dt,30,world.width-30);p.y=clamp(p.y+dy/len*speed*dt,30,world.height-30);}
   if(!p.hazardContacts)p.hazardContacts={};
   world.hazards.forEach((h,i)=>{const key=h.id||String(i),touching=Math.hypot(p.x-h.x,p.y-h.y)<h.r+23;if(touching&&!p.hazardContacts[key]&&p.energy>0){p.energy=Math.max(0,p.energy-1);p.resourceFlash=.32;$('combatLog').textContent=p.nick+' 장애구역 접촉! 수집 자원 -1';}p.hazardContacts[key]=touching;});
   if(p.magnet>0){for(const o of world.orbs){const d=Math.hypot(p.x-o.x,p.y-o.y);if(d<(p.magnetRadius||120)&&d>1){o.x+=(p.x-o.x)/d*210*dt;o.y+=(p.y-o.y)/d*210*dt;}}}
@@ -1736,6 +1763,13 @@ function drawUltimateEffects(ctx){
    ctx.strokeStyle='#f0fcff';ctx.lineWidth=5*(1-t*.4);ctx.shadowBlur=18;ctx.beginPath();ctx.moveTo(fx.fromX,fx.fromY);ctx.lineTo(x,y);ctx.stroke();
    for(let i=0;i<7;i++){const k=(t*1.3+i/7)%1,px=fx.fromX+(fx.toX-fx.fromX)*k,py=fx.fromY+(fx.toY-fx.fromY)*k;ctx.fillStyle=i%2?'#69dfff':'#fff';ctx.shadowBlur=22;ctx.beginPath();ctx.arc(px,py,3+i%3,0,Math.PI*2);ctx.fill();}
    if(t>.78){ctx.globalAlpha=fade*3;ctx.strokeStyle='#baf3ff';ctx.lineWidth=5;ctx.beginPath();ctx.arc(fx.toX,fx.toY,12+(t-.78)*100,0,Math.PI*2);ctx.stroke();}
+  }else if(fx.type==='neutron-knockback'){
+   ctx.globalAlpha=Math.min(1,fade*1.4);
+   const grad=ctx.createLinearGradient(fx.fromX,fx.fromY,x,y);grad.addColorStop(0,'rgba(86,215,255,.08)');grad.addColorStop(.68,'#53d5ff');grad.addColorStop(1,'#fff');
+   ctx.strokeStyle=grad;ctx.lineWidth=25*(1-t*.58);ctx.shadowColor='#54dfff';ctx.shadowBlur=40;ctx.beginPath();ctx.moveTo(fx.fromX,fx.fromY);ctx.lineTo(x,y);ctx.stroke();
+   ctx.strokeStyle='#f1fdff';ctx.lineWidth=5*(1-t*.35);ctx.shadowBlur=22;ctx.beginPath();ctx.moveTo(fx.fromX,fx.fromY);ctx.lineTo(x,y);ctx.stroke();
+   for(let i=0;i<9;i++){const k=(t*1.25+i/9)%1,px=fx.fromX+(fx.toX-fx.fromX)*k,py=fx.fromY+(fx.toY-fx.fromY)*k;ctx.fillStyle=i%3?'#70e6ff':'#fff';ctx.shadowColor='#69dcff';ctx.shadowBlur=24;ctx.beginPath();ctx.arc(px,py,3+i%3,0,Math.PI*2);ctx.fill();}
+   if(t>.72){ctx.globalAlpha=fade*3;ctx.strokeStyle='#e3fbff';ctx.lineWidth=5;ctx.beginPath();ctx.arc(fx.toX,fx.toY,13+(t-.72)*115,0,Math.PI*2);ctx.stroke();}
   }
   ctx.restore();
  }
