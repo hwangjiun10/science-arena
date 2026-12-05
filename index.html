@@ -107,6 +107,11 @@
  <p class="sub">통합과학 1·2의 개념으로 능력을 구성하고, 친구와 실시간 1:1 대전을 펼쳐 봐.</p><div class="notice section"><b>GitHub Pages 공개 버전</b><br>플레이어 성장 정보는 현재 브라우저에 저장돼. 온라인 대전은 PeerJS 연결 상태와 네트워크 환경에 따라 달라질 수 있어. 서버 관리자 인증과 전체 플레이 기록은 이 공개 버전에 포함되지 않아.</div>
  <div class="grid2 section">
   <div class="card"><h2>플레이어 등록</h2><label class="tiny muted" for="nickname">게임 닉네임</label><input class="field section" id="nickname" maxlength="12" placeholder="닉네임 입력 (최대 12자)" autocomplete="off"><label class="tiny muted section" for="playerPassword">비밀번호</label><input class="field section" id="playerPassword" type="password" inputmode="numeric" maxlength="4" placeholder="비밀번호 입력" autocomplete="off"><p class="tiny muted" style="margin:7px 0 0">일반 입장 비밀번호는 0908로 입력해.</p><div id="adminHint" class="tiny" style="color:var(--gold);margin-top:7px"></div>
+    <div class="notice section" style="margin-top:12px">
+     <b>선택적 플레이 통계 수집</b>
+     <p style="margin:5px 0 8px">동의하면 닉네임, 접속 시각, 게임 모드, 속성, 경기 결과와 점수를 게임 개선용 통계로 보냅니다. 비밀번호·이메일·실명·위치 정보는 게임 통계에 포함하지 않습니다. 실명을 닉네임으로 사용하지 마세요.</p>
+     <label class="row tiny" style="align-items:flex-start;gap:8px"><input id="telemetryConsent" type="checkbox" style="width:18px;height:18px;flex-shrink:0;margin-top:2px"><span>플레이 통계 수집에 동의합니다. 선택하지 않아도 게임을 이용할 수 있습니다.</span></label>
+    </div>
    <h3 class="section">첫 캐릭터 선택 <span class="tierBadge">기본 단계</span></h3><div class="grid2" id="starterChoices"></div><button class="btn section" id="startBtn" style="width:100%">아레나 입장</button><p class="tiny muted section">실명·연락처 대신 게임 닉네임을 사용해.</p>
   </div>
   <div class="card"><h2>게임 안내</h2><div class="notice">친구와 다른 기기에서 대전하려면 두 기기 모두 인터넷에 연결되어 있어야 해. 방장이 만든 6자리 코드로 최대 3명이 추가 접속해 4명이 함께 대전할 수 있어. 네 명은 서로 다른 속성 캐릭터를 선택해야 해.</div>
@@ -147,7 +152,7 @@
    </aside>
   </div>
 </section>
-<section id="adminView" class="hidden"><div class="row between"><div><div class="eyebrow">ADMIN ITEM ROOM</div><h1 class="heroTitle" style="font-size:34px">관리자 아이템 룸</h1><p class="tiny muted">36종의 기술 카드와 모든 속성 연구 자원을 보유한 테스트 공간이야.</p></div><div class="row"><button class="btn secondary" id="adminBag">🎒 전체 아이템 보관함</button><button class="btn danger" id="adminExit">나가기</button></div></div><div class="panel section"><h2>전체 기술 장비 · 36종</h2><div class="row section"><select id="adminWeapon" class="field" style="max-width:340px"></select><button class="btn" id="adminTest">선택 카드로 CPU 테스트</button><span class="tag">전체 카드 보유</span></div><div class="grid3 section" id="adminPreview"></div></div><div class="panel section"><div class="row between"><h2>이 기기의 플레이 기록</h2><button class="btn secondary small" id="refreshRecords">새로고침</button></div><p id="recordState" class="tiny muted">최근 기록은 현재 브라우저에만 저장돼.</p><div style="overflow:auto"><table class="adminTable"><thead><tr><th>일시</th><th>플레이어</th><th>모드</th><th>속성</th><th>결과</th></tr></thead><tbody id="recordRows"></tbody></table></div></div></section>
+<section id="adminView" class="hidden"><div class="row between"><div><div class="eyebrow">ADMIN ITEM ROOM</div><h1 class="heroTitle" style="font-size:34px">관리자 아이템 룸</h1><p class="tiny muted">36종의 기술 카드와 모든 속성 연구 자원을 보유한 테스트 공간이야.</p></div><div class="row"><a class="btn secondary" href="https://science-arena-pulse.lovable.app/admin" target="_blank" rel="noopener noreferrer">📊 전체 이용 통계</a><button class="btn secondary" id="adminBag">🎒 전체 아이템 보관함</button><button class="btn danger" id="adminExit">나가기</button></div></div><div class="panel section"><h2>전체 기술 장비 · 36종</h2><div class="row section"><select id="adminWeapon" class="field" style="max-width:340px"></select><button class="btn" id="adminTest">선택 카드로 CPU 테스트</button><span class="tag">전체 카드 보유</span></div><div class="grid3 section" id="adminPreview"></div></div><div class="panel section"><div class="row between"><h2>이 기기의 플레이 기록</h2><button class="btn secondary small" id="refreshRecords">새로고침</button></div><p id="recordState" class="tiny muted">최근 기록은 현재 브라우저에만 저장돼.</p><div style="overflow:auto"><table class="adminTable"><thead><tr><th>일시</th><th>플레이어</th><th>모드</th><th>속성</th><th>결과</th></tr></thead><tbody id="recordRows"></tbody></table></div></div></section>
 </main>
 <div class="modal hidden" id="modal"><div class="modalbox"><button class="close" id="modalClose">✕</button><div id="modalBody"></div></div></div>
 <script>
@@ -182,12 +187,67 @@ const DEFAULTS = () => ({version:2,nick:'',wallet:100,attr:'chem',levels:{chem:0
 let S=DEFAULTS(), selectedStarter='chem', currentTab='all', activeView='splashScreen';
 let peer=null, conn=null, room={mode:null,code:null,isHost:false,connected:false,participants:[],clientSlot:2,ready:false};
 let splashTimer=null,tutorialSession=false,tutorialStepIndex=0;
-let world=null, side=1, battleMode=null, simTimer=null, raf=0, lastFrame=0, localInput={up:false,down:false,left:false,right:false}, pointerInput=null, controlMode='joystick', joystickActive=false, matchEnded=false, matchVictoryReward=0, adminToken=null, adminOverride=null, normalStateBackup=null;
+let world=null, side=1, battleMode=null, simTimer=null, raf=0, lastFrame=0, localInput={up:false,down:false,left:false,right:false}, pointerInput=null, controlMode='joystick', joystickActive=false, matchEnded=false, matchVictoryReward=0, adminToken=null, adminOverride=null, normalStateBackup=null, telemetryEnabled=false, telemetrySessionOpen=false, telemetrySessionId='', telemetryMatchRecorded=false;
 let launchState={localReady:false,remoteReady:false,countdownStarted:false},countdownInterval=null,countdownTimeout=null;
 const canvas=()=> $('arena');
 function cleanNick(v){return String(v||'').trim().replace(/[<>]/g,'').slice(0,12)}
 const PROFILE_PREFIX=STORAGE_KEY+'.profile.';
 const LAST_PROFILE_KEY=STORAGE_KEY+'.lastNick';
+const TELEMETRY_API='https://science-arena-pulse.lovable.app/api/arena/events';
+const TELEMETRY_CONSENT_KEY='scienceArena.telemetryConsent.v1';
+function telemetryUuid(){
+ try{return crypto.randomUUID();}
+ catch(e){
+  const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);
+  bytes[6]=(bytes[6]&0x0f)|0x40;bytes[8]=(bytes[8]&0x3f)|0x80;
+  const h=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+  return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
+ }
+}
+function sendTelemetry(eventType,options={}){
+ if(!telemetryEnabled||!S.nick||!telemetrySessionId)return;
+ const modes=['cpu','onlineHost','onlineClient'];
+ const attrs=['chem','phys','earth','bio'];
+ const results=['win','loss','draw','abandoned'];
+ const mode=modes.includes(options.mode)?options.mode:'cpu';
+ const result=eventType==='match_end'&&results.includes(options.result)?options.result:null;
+ const score=Number.isFinite(options.score)?Math.trunc(options.score):null;
+ const body=JSON.stringify({
+  nickname:cleanNick(S.nick),
+  event_type:eventType,
+  game_mode:mode,
+  attribute:attrs.includes(options.attribute||S.attr)?(options.attribute||S.attr):null,
+  result,
+  score,
+  session_id:telemetrySessionId,
+  client_event_id:telemetryUuid()
+ });
+ if(eventType==='session_end'&&navigator.sendBeacon){
+  try{navigator.sendBeacon(TELEMETRY_API,new Blob([body],{type:'text/plain'}));return;}catch(e){}
+ }
+ fetch(TELEMETRY_API,{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true,mode:'cors'}).catch(()=>{});
+}
+function startTelemetrySession(){
+ let accepted=false;
+ try{
+  accepted=$('telemetryConsent')?.checked===true;
+  if(accepted)localStorage.setItem(TELEMETRY_CONSENT_KEY,'yes');
+  else localStorage.removeItem(TELEMETRY_CONSENT_KEY);
+ }catch(e){accepted=false;}
+ telemetryEnabled=accepted;
+ telemetrySessionOpen=accepted;
+ telemetrySessionId=accepted?telemetryUuid():'';
+ if(accepted){
+  sendTelemetry('login',{mode:'cpu'});
+  sendTelemetry('session_start',{mode:'cpu'});
+ }
+}
+function endTelemetrySession(){
+ if(!telemetryEnabled||!telemetrySessionOpen)return;
+ telemetrySessionOpen=false;
+ sendTelemetry('session_end',{mode:battleMode||'cpu'});
+ telemetryEnabled=false;
+}
 function profileStorageKey(nick){return PROFILE_PREFIX+encodeURIComponent(cleanNick(nick).toLowerCase());}
 function isAdminTestState(x){
  const fullInventory=Array.isArray(x?.inventory)&&x.inventory.length>=CARDS.length;
@@ -290,7 +350,7 @@ function begin(){
  }
  loadPlayerProfile(nick);
  const needsTutorial=!S.tutorialCompleted;
- S.nick=nick;S.attr=selectedStarter;save();$('playerPassword').value='';
+ S.nick=nick;S.attr=selectedStarter;save();$('playerPassword').value='';startTelemetrySession();
  if(needsTutorial){tutorialSession=true;tutorialStepIndex=0;startMatch('cpu');}
  else enterHome();
 }
@@ -493,7 +553,7 @@ function startMatch(mode,opponent=null,cardOverride=null,sharedWorld=null,client
  if(countdownInterval)clearInterval(countdownInterval);
  if(countdownTimeout)clearTimeout(countdownTimeout);
  if(raf)cancelAnimationFrame(raf);
- battleMode=mode;side=mode==='onlineClient'?clientSlot:1;matchEnded=false;matchVictoryReward=0;
+ battleMode=mode;side=mode==='onlineClient'?clientSlot:1;matchEnded=false;matchVictoryReward=0;telemetryMatchRecorded=false;
  launchState={localReady:false,remoteReady:false,countdownStarted:false};
  localInput={up:false,down:false,left:false,right:false};
  const meProfile=cardOverride?{...getProfileForBattle(),attr:cardOverride.attr,tier:TIER[cardOverride.tier].n,cardId:cardOverride.id}:getProfileForBattle();
@@ -511,7 +571,7 @@ function startMatch(mode,opponent=null,cardOverride=null,sharedWorld=null,client
  $('battleMode').textContent=mode==='cpu'?'CPU 연습전 · 90초':(mode==='onlineHost'||mode==='onlineClient'?'온라인 최대 4명 대전 · 90초':'실시간 1:1 대전 · 90초');
  $('combatLog').textContent='대전 준비 중';
  $('scienceTip').textContent='16점 선취 또는 90초 종료 시 1등이 승리해. HP가 0이면 탈락해. 환경 경보는 무작위로 두 번 발생하고, 보호 속성이 아닌 캐릭터는 5초 동안 움직이면 즉시 탈락해.';
- show('battleView');$('countdownOverlay').classList.add('hidden');$('eventOverlay').classList.add('hidden');$('tutorialPanel').classList.add('hidden');
+ show('battleView');$('countdownOverlay').classList.add('hidden');$('eventOverlay').classList.add('hidden');$('tutorialPanel').classList.add('hidden');sendTelemetry('match_start',{mode,attribute:meProfile.attr});
  startRenderOnly();showMatchBriefing();
 }
 const TUTORIAL_STEPS=[
@@ -744,7 +804,7 @@ function eliminateForMovingDuringEvent(p){
  evaluateMatchEnd();
 }
 function showResult(result){const a=result==='win'?'승리!':result==='draw'?'무승부':'이번 대전은 종료';const msg=result==='win'?(battleMode==='cpu'?'연습장 승리! 승리 에너지는 지급되지 않아. 속성 연구 에너지 1을 받았어.':`친구 대전 승리! 승리 에너지 ${matchVictoryReward}개와 속성 연구 에너지 10을 받았어.`):result==='draw'?'동점이야. 다음 대전에서 승부를 가려 보자.':'아쉽지만 이번에는 점수를 내줬어. 다시 도전해 봐.';modal(`<div class="eyebrow">MATCH RESULT</div><h2 style="font-size:30px">${a}</h2><p>${msg}</p><div class="grid2"><div class="resource"><span class="tiny muted">승리 에너지</span><b>${S.wallet}</b></div><div class="resource"><span class="tiny muted">${ATTR[S.attr].energy}</span><b>${resourceCount(S.attr)}</b></div></div><button class="btn section" id="resultHome" style="width:100%">로비로 돌아가기</button>`);$('resultHome').onclick=()=>{closeModal();world=null;battleMode=null;if(raf)cancelAnimationFrame(raf);if(tutorialSession){tutorialSession=false;$('tutorialPanel').classList.add('hidden');}show('home');renderAll();};}
-function endMatch(reason){if(!world||matchEnded)return;matchEnded=true;if(simTimer)clearInterval(simTimer);if(raf)cancelAnimationFrame(raf);if(reason==='disconnect'){showResult('draw');}else showResult('draw');}
+function endMatch(reason){if(!world||matchEnded)return;matchEnded=true;if(simTimer)clearInterval(simTimer);if(raf)cancelAnimationFrame(raf);recordResult('abandoned');showResult('draw');}
 function renderHud(){
  if(!world)return;
  renderEventOverlay();
@@ -816,7 +876,7 @@ function drawEnvironmentEffect(ctx,W,H){
  }
  ctx.restore();
 }
-function recordResult(result){const me=world?.players?.find(p=>p.slot===side);const foes=world?.players?.filter(p=>p.slot!==side)||[];const data={nick:S.nick,opponent:foes.map(p=>p.nick).join(', ')||'unknown',mode:battleMode,result,attr:S.attr,card:me?.cardId||null,score:me?.score||0,createdAt:new Date().toISOString()};try{const key='scienceArena.v2.localRecords';const old=JSON.parse(localStorage.getItem(key)||'[]');old.push(data);localStorage.setItem(key,JSON.stringify(old.slice(-30)));}catch(e){console.warn('local match record unavailable',e);}}
+function recordResult(result){if(telemetryMatchRecorded)return;telemetryMatchRecorded=true;const me=world?.players?.find(p=>p.slot===side);const foes=world?.players?.filter(p=>p.slot!==side)||[];const data={nick:S.nick,opponent:foes.map(p=>p.nick).join(', ')||'unknown',mode:battleMode,result,attr:S.attr,card:me?.cardId||null,score:me?.score||0,createdAt:new Date().toISOString()};try{const key='scienceArena.v2.localRecords';const old=JSON.parse(localStorage.getItem(key)||'[]');old.push(data);localStorage.setItem(key,JSON.stringify(old.slice(-30)));}catch(e){console.warn('local match record unavailable',e);}const resultForServer=result==='lose'?'loss':result;sendTelemetry('match_end',{mode:battleMode||'cpu',attribute:me?.attr||S.attr,result:resultForServer,score:me?.score||0});}
 function pressButton(el,name){const down=()=>setInput(name,true),up=()=>setInput(name,false);el.addEventListener('pointerdown',e=>{e.preventDefault();down();});['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,e=>{e.preventDefault();up();}));}
 function bindControls(){
  document.querySelectorAll('[data-dir]').forEach(b=>pressButton(b,b.dataset.dir));
@@ -827,7 +887,7 @@ function bindControls(){
  base.addEventListener('pointermove',e=>{if(joystickActive&&controlMode==='joystick'){e.preventDefault();moveJoystick(e);}});
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>base.addEventListener(ev,()=>{if(joystickActive){joystickActive=false;resetJoystick();}}));
  setControlMode(controlMode);
- $('pulseBtn').onclick=()=>setInput('pulse',true);$('skillBtn').onclick=()=>setInput('skill',true);$('attackActionBtn').onclick=()=>setInput('attack',true);$('stationBtn').onclick=()=>setInput('teleport',true);$('quitBattle').onclick=()=>{if(confirm('대전을 나갈까?')){if(simTimer)clearInterval(simTimer);if(raf)cancelAnimationFrame(raf);if(battleMode==='onlineHost')conn?.send({type:'matchEnd',result:'draw'});world=null;battleMode=null;if(tutorialSession){tutorialSession=false;$('tutorialPanel').classList.add('hidden');}show('home');}};window.addEventListener('keydown',e=>{if(activeView!=='battleView'||e.repeat)return;const tag=document.activeElement?.tagName;if(tag==='INPUT'||tag==='TEXTAREA')return;const map={w:'up',ArrowUp:'up',s:'down',ArrowDown:'down',a:'left',ArrowLeft:'left',d:'right',ArrowRight:'right'};if(map[e.key]){e.preventDefault();setInput(map[e.key],true);}if(e.code==='Space'){e.preventDefault();setInput('pulse',true);}if(e.key.toLowerCase()==='q'){e.preventDefault();setInput('skill',true);}if(e.key.toLowerCase()==='f'){e.preventDefault();setInput('attack',true);}});window.addEventListener('keyup',e=>{const map={w:'up',ArrowUp:'up',s:'down',ArrowDown:'down',a:'left',ArrowLeft:'left',d:'right',ArrowRight:'right'};if(map[e.key])setInput(map[e.key],false);});}
+ $('pulseBtn').onclick=()=>setInput('pulse',true);$('skillBtn').onclick=()=>setInput('skill',true);$('attackActionBtn').onclick=()=>setInput('attack',true);$('stationBtn').onclick=()=>setInput('teleport',true);$('quitBattle').onclick=()=>{if(confirm('대전을 나갈까?')){if(world&&!matchEnded)recordResult('abandoned');if(simTimer)clearInterval(simTimer);if(raf)cancelAnimationFrame(raf);if(battleMode==='onlineHost')conn?.send({type:'matchEnd',result:'draw'});world=null;battleMode=null;if(tutorialSession){tutorialSession=false;$('tutorialPanel').classList.add('hidden');}show('home');}};window.addEventListener('keydown',e=>{if(activeView!=='battleView'||e.repeat)return;const tag=document.activeElement?.tagName;if(tag==='INPUT'||tag==='TEXTAREA')return;const map={w:'up',ArrowUp:'up',s:'down',ArrowDown:'down',a:'left',ArrowLeft:'left',d:'right',ArrowRight:'right'};if(map[e.key]){e.preventDefault();setInput(map[e.key],true);}if(e.code==='Space'){e.preventDefault();setInput('pulse',true);}if(e.key.toLowerCase()==='q'){e.preventDefault();setInput('skill',true);}if(e.key.toLowerCase()==='f'){e.preventDefault();setInput('attack',true);}});window.addEventListener('keyup',e=>{const map={w:'up',ArrowUp:'up',s:'down',ArrowDown:'down',a:'left',ArrowLeft:'left',d:'right',ArrowRight:'right'};if(map[e.key])setInput(map[e.key],false);});}
 function releaseMoveInputs(){
  if(!world)return;
  ['up','down','left','right'].forEach(k=>{
@@ -902,6 +962,8 @@ function renderAdmin(){$('adminWeapon').innerHTML=CARDS.map(c=>`<option value="$
 async function loadRecords(){const count=(()=>{try{return JSON.parse(localStorage.getItem('scienceArena.v2.localRecords')||'[]').length}catch{return 0}})();$('recordState').textContent=`이 기기에 저장된 최근 경기 기록 ${count}건 · 서버 통합 기록은 전체 서버 버전에서 제공돼.`;try{$('recordRows').innerHTML=JSON.parse(localStorage.getItem('scienceArena.v2.localRecords')||'[]').slice().reverse().map(x=>`<tr><td>${escapeHtml(new Date(x.createdAt).toLocaleString('ko-KR'))}</td><td>${escapeHtml(x.nick||'')}</td><td>${escapeHtml(x.mode||'')}</td><td>${escapeHtml(ATTR[x.attr]?.name||x.attr||'')}</td><td>${escapeHtml(x.result||'')}</td></tr>`).join('');}catch{$('recordRows').innerHTML='';}}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function init(){
+ try{$('telemetryConsent').checked=localStorage.getItem(TELEMETRY_CONSENT_KEY)==='yes';}catch(e){}
+ window.addEventListener('pagehide',endTelemetrySession);
  const splash=$('splashScreen'),top=document.querySelector('.top');
  document.querySelectorAll('main>section').forEach(section=>section.classList.add('hidden'));
  splash.classList.remove('hidden');
@@ -928,7 +990,7 @@ function init(){
  $('topBag').onclick=openBag;$('openBag').onclick=openBag;$('openGacha').onclick=showGacha;
  $('bagBack').onclick=()=>{show(adminToken?'adminView':'home');renderAll()};
  $('gachaBack').onclick=()=>{show('home');renderAll()};
- $('logout').onclick=()=>{if(confirm('현재 기기에서 닉네임을 로그아웃할까?')){adminToken=null;normalStateBackup=null;try{localStorage.removeItem(LAST_PROFILE_KEY)}catch(e){}S=DEFAULTS();selectedStarter='chem';$('nickname').value='';show('welcome');renderStarter();renderAll();}};
+ $('logout').onclick=()=>{if(confirm('현재 기기에서 닉네임을 로그아웃할까?')){endTelemetrySession();adminToken=null;normalStateBackup=null;try{localStorage.removeItem(LAST_PROFILE_KEY)}catch(e){}S=DEFAULTS();selectedStarter='chem';$('nickname').value='';show('welcome');renderStarter();renderAll();}};
  $('drawOne').onclick=$('drawOne2').onclick=()=>draw(1);$('drawTen').onclick=$('drawTen2').onclick=()=>draw(10);
  $('createRoom').onclick=createRoom;$('joinRoom').onclick=joinRoom;$('startOnline').onclick=startOnline;$('copyRoom').onclick=copyRoom;$('leaveRoom').onclick=()=>{disconnectRoom();};
  $('solo').onclick=()=>startMatch('cpu');$('modalClose').onclick=closeModal;
