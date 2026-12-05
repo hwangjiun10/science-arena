@@ -1016,7 +1016,7 @@ function stationAbsorbStatus(p){
  const station=world.stations.find(s=>s.attr===p.attr);
  if(!station)return {ready:false,reason:'속성 관측소 없음'};
  if(station.owner!==p.slot)return {ready:false,reason:'내 관측소 점령 필요'};
- if(Math.hypot(p.x-station.x,p.y-station.y)>66)return {ready:false,reason:'관측소 안에서 사용'};
+ if(Math.hypot(p.x-station.x,p.y-station.y)>(p.zone>0?92:66))return {ready:false,reason:'관측소 안에서 사용'};
  // Match the HUD's Math.ceil() display: visible 100 HP is eligible.
  if(Math.ceil(Number(p.hp)||0)<100)return {ready:false,reason:'HP 100 필요'};
  return {ready:true,reason:'사용 가능'};
