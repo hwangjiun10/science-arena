@@ -139,20 +139,16 @@ body.force-landscape #battleView{background:var(--bg)}
   <div class="tutorialActions"><button class="tab" id="tutorialPrev" type="button">이전</button><button class="btn" id="tutorialNext" type="button">다음 설명</button><button class="tab" id="tutorialSkip" type="button">건너뛰기</button></div>
  </div>
  <div id="playerRoster" class="row section"></div>
- <div class="battleArenaLayout">
-  <div class="battleArenaMain">
   <div class="battleArenaLayout">
    <div class="battleArenaMain">
- <div class="gameFrame"><canvas id="arena" width="900" height="520" aria-label="SCIENCE ARENA 실시간 점수 경쟁 화면"></canvas><div id="countdownOverlay" class="countdownOverlay hidden" aria-live="assertive"><div id="countdownText" class="countdownText">3</div></div><div id="eventOverlay" class="eventOverlay hidden" aria-live="assertive"><div class="eventPanel"><div id="eventTitle" class="eventTitle">⚠️ 경고!</div><div id="eventBody" class="eventBody"></div><div id="eventMeta" class="eventMeta"></div></div></div></div>
+    <div class="gameFrame"><canvas id="arena" width="900" height="520" aria-label="SCIENCE ARENA 실시간 점수 경쟁 화면"></canvas><div id="countdownOverlay" class="countdownOverlay hidden" aria-live="assertive"><div id="countdownText" class="countdownText">3</div></div><div id="eventOverlay" class="eventOverlay hidden" aria-live="assertive"><div class="eventPanel"><div id="eventTitle" class="eventTitle">⚠️ 경고!</div><div id="eventBody" class="eventBody"></div><div id="eventMeta" class="eventMeta"></div></div></div></div>
     <div class="battleMoveOverlay"><div class="movePanel"><div class="moveMode"><span>이동 조작</span><button class="tab active" id="modeDpad" type="button">방향키</button><button class="tab" id="modeJoystick" type="button">🕹 조이스틱</button></div><div class="dpad" id="directionPad"><button class="up" data-dir="up">▲</button><button class="left" data-dir="left">◀</button><button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button></div><div class="joystick hidden" id="joystickControl" aria-label="조이스틱 조작"><div class="joystickBase" id="joystickBase"><div class="joystickKnob" id="joystickKnob"></div></div></div></div></div>
    </div>
    <aside class="battleArenaSide" aria-label="게임 조작 및 전투 정보">
     <div class="battleControls"><div class="battleActions"><button class="actBtn" id="pulseBtn">수집 펄스<br><small>SPACE</small></button><button class="actBtn" id="skillBtn">속성 능력<br><small>Q</small></button><button class="actBtn attack" id="attackActionBtn">공격<br><small>재사용 7초</small></button><button class="actBtn teleport" id="stationBtn">관측소 이동<br><small>속성 관측소</small></button></div></div>
- <div class="battleInfo section"><div class="arenaLog" id="combatLog">경쟁 준비 중</div><div class="notice" id="scienceTip">속성 상성 설명</div></div>
+    <div class="battleInfo section"><div class="arenaLog" id="combatLog">경쟁 준비 중</div><div class="notice" id="scienceTip">속성 상성 설명</div></div>
    </aside>
   </div>
-  </aside>
- </div>
 </section>
 <section id="adminView" class="hidden"><div class="row between"><div><div class="eyebrow">ADMIN ITEM ROOM</div><h1 class="heroTitle" style="font-size:34px">관리자 아이템 룸</h1><p class="tiny muted">36종의 기술 카드와 모든 속성 연구 자원을 보유한 테스트 공간이야.</p></div><div class="row"><button class="btn secondary" id="adminBag">🎒 전체 아이템 보관함</button><button class="btn danger" id="adminExit">나가기</button></div></div><div class="panel section"><h2>전체 기술 장비 · 36종</h2><div class="row section"><select id="adminWeapon" class="field" style="max-width:340px"></select><button class="btn" id="adminTest">선택 카드로 CPU 테스트</button><span class="tag">전체 카드 보유</span></div><div class="grid3 section" id="adminPreview"></div></div><div class="panel section"><div class="row between"><h2>이 기기의 플레이 기록</h2><button class="btn secondary small" id="refreshRecords">새로고침</button></div><p id="recordState" class="tiny muted">최근 기록은 현재 브라우저에만 저장돼.</p><div style="overflow:auto"><table class="adminTable"><thead><tr><th>일시</th><th>플레이어</th><th>모드</th><th>속성</th><th>결과</th></tr></thead><tbody id="recordRows"></tbody></table></div></div></section>
 </main>
