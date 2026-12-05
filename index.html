@@ -22,12 +22,12 @@
 .splashScreen{position:fixed;inset:0;z-index:1000;width:100vw;height:100vh;height:100dvh;min-height:0;margin:0;padding:0;overflow:hidden;background:#070d21;display:grid;place-items:center;border:0;border-radius:0}
 .splashArt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;background:#070d21}
 .splashVignette{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,8,24,.08),rgba(3,8,24,.05) 55%,rgba(3,8,24,.38))}
-.splashActionCover{position:absolute;left:50%;top:69.5%;transform:translate(-50%,-50%);width:min(38vw,540px);height:clamp(74px,13vh,116px);display:grid;place-items:center;padding:12px 22px;border-radius:999px;background:rgba(7,14,39,.97);box-shadow:0 0 28px rgba(69,190,255,.13);border:1px solid rgba(111,184,255,.18)}
+.splashActionCover{position:absolute;left:50%;top:69.5%;transform:translate(-50%,-50%);width:min(38vw,540px);height:clamp(100px,15vh,136px);display:grid;place-items:center;padding:12px 22px;border-radius:999px;background:rgba(7,14,39,.97);box-shadow:0 0 28px rgba(69,190,255,.13);border:1px solid rgba(111,184,255,.18)}
 .splashLoading{width:min(100%,390px);text-align:center}
 .splashLoadingLabel{font-size:clamp(11px,1.4vw,15px);font-weight:900;letter-spacing:.16em;color:#e6f4ff;margin-bottom:11px}
 .splashProgressTrack{height:9px;border:1px solid #91dfff;border-radius:20px;background:#101d3c;overflow:hidden;box-shadow:0 0 14px #54c8ff35}
 .splashProgressTrack i{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#54e8df,#6ba7ff,#b17aff);transition:width .05s linear}
-.splashPercent{display:block;margin-top:7px;font-size:12px;font-weight:900;color:#c9dcff;font-variant-numeric:tabular-nums}
+.splashPercent{display:block;margin-top:7px;font-size:12px;font-weight:900;color:#c9dcff;font-variant-numeric:tabular-nums}.splashAudioHint{margin-top:5px;font-size:10px;font-weight:800;color:#a9d8ff;text-align:center;letter-spacing:.02em}
 .splashStart{width:min(100%,390px);min-height:58px;border:2px solid #9be8ff;border-radius:999px;background:linear-gradient(110deg,#14274b,#1b2454);color:#fff;font-size:clamp(16px,2.2vw,23px);font-weight:1000;letter-spacing:.05em;box-shadow:0 0 24px #58d5ff55,inset 0 0 18px #82aaff20}
 .splashStart:active{transform:scale(.98)}
 .tutorialPanel{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:12px 0;padding:15px 17px;border:1px solid #72ddeb;background:linear-gradient(120deg,#132847,#192044);border-radius:15px;box-shadow:0 8px 24px #0004}
@@ -176,7 +176,7 @@
 
 </head>
 <body>
-<header class="top"><div class="brand">⚡ SCIENCE <b>ARENA</b></div><div class="topright"><span class="chip">⚡ 승리 에너지 <b id="walletTop">100</b></span><span class="chip">🧬 <b id="classTop">미등록</b></span><button class="btn secondary small" id="audioToggle" type="button" aria-pressed="true" title="배경음악과 효과음 켜기/끄기">♪ 소리 켜짐</button><button class="btn secondary small" id="topBag">🎒 아이템</button></div></header>
+<header class="top"><div class="brand">⚡ SCIENCE <b>ARENA</b></div><div class="topright"><span class="chip">⚡ 승리 에너지 <b id="walletTop">100</b></span><span class="chip">🧬 <b id="classTop">미등록</b></span><button class="btn secondary small" id="audioToggle" type="button" aria-pressed="false" title="배경음악과 효과음 켜기/끄기">♪ 소리 켜기</button><button class="btn secondary small" id="topBag">🎒 아이템</button></div></header>
 <main class="wrap">
 <section id="splashScreen" class="splashScreen" aria-label="SCIENCE ARENA 시작 화면">
  <picture class="splashPicture"><source media="(orientation: portrait)" srcset="assets/science-arena-intro-portrait.svg"><img class="splashArt" src="assets/science-arena-intro-hq.svg" alt="Science Arena 시작 화면"></picture>
@@ -186,6 +186,7 @@
    <div class="splashLoadingLabel">SCIENCE ARENA INITIALIZING</div>
    <div class="splashProgressTrack"><i id="splashProgress"></i></div>
    <span id="splashPercent" class="splashPercent">0%</span>
+   <div id="splashAudioHint" class="splashAudioHint">화면을 한 번 터치하면 로딩 사운드가 켜져요</div>
   </div>
   <button id="splashStart" class="splashStart hidden" type="button">PRESS TO START</button>
  </div>
@@ -257,52 +258,55 @@
 (() => {
 const $ = id => document.getElementById(id);
 
-let audioContext=null,audioMaster=null,musicTimer=null,musicScene='',musicStep=0,audioEnabled=true;
+
+let audioContext=null,audioMaster=null,musicTimer=null,musicScene='',musicStep=0,audioEnabled=true,audioUnlocked=false;
 let localAttackFXAudioActive=false,localTeleportFXAudioActive=false;
 function ensureAudio(){
  const AudioCtor=window.AudioContext||window.webkitAudioContext;
  if(!AudioCtor)return null;
  try{
   if(!audioContext){
-   audioContext=new AudioCtor();
+   audioContext=new AudioCtor({latencyHint:'interactive'});
    audioMaster=audioContext.createGain();
-   audioMaster.gain.value=0.19;
+   audioMaster.gain.value=audioEnabled?.72:0;
    audioMaster.connect(audioContext.destination);
   }
-  if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
+  if(audioContext.state==='suspended')audioContext.resume().then(()=>{audioUnlocked=audioContext.state==='running';}).catch(()=>{});
+  if(audioContext.state==='running')audioUnlocked=true;
   return audioContext;
  }catch(error){console.warn('Audio unavailable:',error);return null;}
 }
-function playTone(frequency,duration,type='sine',volume=.035,delay=0){
- const ctx=ensureAudio();if(!ctx||!audioMaster||!audioEnabled)return;
+function playTone(frequency,duration,type='sine',volume=.075,delay=0){
+ const ctx=ensureAudio();if(!ctx||!audioMaster||!audioEnabled||!audioUnlocked)return;
  try{
   const start=ctx.currentTime+Math.max(0,delay),osc=ctx.createOscillator(),gain=ctx.createGain();
   osc.type=type;osc.frequency.setValueAtTime(frequency,start);
   gain.gain.setValueAtTime(.0001,start);
-  gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),start+.025);
-  gain.gain.exponentialRampToValueAtTime(.0001,start+Math.max(.06,duration));
-  osc.connect(gain);gain.connect(audioMaster);osc.start(start);osc.stop(start+Math.max(.06,duration)+.035);
- }catch(error){}
+  gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),start+.018);
+  gain.gain.exponentialRampToValueAtTime(.0001,start+Math.max(.07,duration));
+  osc.connect(gain);gain.connect(audioMaster);osc.start(start);osc.stop(start+Math.max(.07,duration)+.04);
+ }catch(error){console.warn('Tone playback failed:',error);}
 }
 function startSceneMusic(scene){
- if(!audioEnabled)return;
- const ctx=ensureAudio();if(!ctx)return;
+ if(!audioEnabled||!audioUnlocked)return;
+ const ctx=ensureAudio();if(!ctx||ctx.state!=='running')return;
  if(musicScene===scene&&musicTimer)return;
  if(musicTimer)clearInterval(musicTimer);
  musicScene=scene;musicStep=0;
  const themes={
-  lobby:{beat:410,melody:[523,0,659,0,784,659,587,0,523,0,587,0,659,0,587,0],bass:[131,147,110,123],chords:[[262,330,392],[294,370,440],[220,262,330],[246,294,370]]},
-  battle:{beat:270,melody:[392,523,587,659,784,659,587,523,440,523,659,784,880,784,659,523],bass:[98,110,123,92],chords:[[196,247,294],[220,262,330],[247,294,370],[185,220,277]]}
+  loading:{beat:520,melody:[392,0,523,0,659,0,784,0,659,0,523,0,587,0,784,0],bass:[98,110,123,110],chords:[[196,247,294],[220,262,330],[247,294,370],[220,262,330]]},
+  lobby:{beat:390,melody:[523,0,659,0,784,659,587,0,523,0,587,0,659,0,587,0],bass:[131,147,110,123],chords:[[262,330,392],[294,370,440],[220,262,330],[246,294,370]]},
+  battle:{beat:255,melody:[392,523,587,659,784,659,587,523,440,523,659,784,880,784,659,523],bass:[98,110,123,92],chords:[[196,247,294],[220,262,330],[247,294,370],[185,220,277]]}
  };
  const theme=themes[scene]||themes.lobby;
  const tick=()=>{
-  const i=musicStep%16;
-  const melody=theme.melody[i];
-  if(melody)playTone(melody,scene==='battle'?.19:.27,scene==='battle'?'triangle':'sine',scene==='battle'?.021:.017);
+  if(!audioEnabled||!audioUnlocked||!audioContext||audioContext.state!=='running')return;
+  const i=musicStep%16,melody=theme.melody[i];
+  if(melody)playTone(melody,scene==='battle'?.22:scene==='loading'?.34:.3,scene==='battle'?'triangle':'sine',scene==='battle'?.085:scene==='loading'?.06:.07);
   if(i%4===0){
    const n=theme.bass[(i/4)%4],chord=theme.chords[(i/4)%4];
-   playTone(n,scene==='battle'?.42:.62,'triangle',.026);
-   chord.forEach((freq,j)=>playTone(freq,scene==='battle'?.72:1.18,'sine',.007+j*.001));
+   playTone(n,scene==='battle'?.48:.72,'triangle',scene==='battle'?.095:.075);
+   chord.forEach((freq,j)=>playTone(freq,scene==='battle'?.62:1.05,'sine',scene==='battle'?.022:.025));
   }
   musicStep++;
  };
@@ -310,29 +314,75 @@ function startSceneMusic(scene){
 }
 function setSceneMusic(scene){
  if(!audioEnabled){if(musicTimer)clearInterval(musicTimer);musicTimer=null;musicScene='';return;}
+ if(!audioUnlocked){musicScene='';return;}
  startSceneMusic(scene);
 }
 function playGameSfx(kind){
- if(!audioEnabled)return;
- if(kind==='attack'){
-  playTone(185,.12,'triangle',.075);
-  playTone(520,.085,'square',.032,.018);
-  playTone(285,.16,'sine',.045,.055);
+ if(!audioEnabled||!audioUnlocked)return;
+ if(kind==='boot'){
+  playTone(392,.17,'sine',.12);
+  playTone(587,.2,'triangle',.105,.14);
+  playTone(784,.28,'sine',.095,.29);
+ }else if(kind==='countdown'){
+  playTone(660,.15,'square',.12);
+  playTone(880,.2,'triangle',.12,.025);
+ }else if(kind==='start'){
+  playTone(523,.16,'triangle',.13);
+  playTone(659,.18,'triangle',.13,.11);
+  playTone(784,.32,'sine',.14,.22);
+ }else if(kind==='attack'){
+  playTone(155,.17,'sawtooth',.17);
+  playTone(520,.105,'square',.105,.018);
+  playTone(285,.2,'sine',.13,.055);
  }else if(kind==='teleport'){
-  playTone(440,.12,'sine',.045);
-  playTone(660,.13,'sine',.04,.075);
-  playTone(880,.16,'triangle',.035,.15);
-  playTone(1175,.2,'sine',.027,.23);
+  playTone(392,.14,'sine',.11);
+  playTone(587,.15,'sine',.11,.075);
+  playTone(784,.17,'triangle',.105,.15);
+  playTone(1175,.22,'sine',.09,.23);
  }
 }
+function unlockAudioFromGesture(scene){
+ const ctx=ensureAudio();
+ if(!ctx){
+  const button=$('audioToggle');if(button)button.textContent='♪ 오디오 미지원';
+  const hint=$('splashAudioHint');if(hint)hint.textContent='이 브라우저에서는 오디오를 사용할 수 없어.';
+  return Promise.resolve(false);
+ }
+ // Call resume synchronously from the user's tap; this is required on mobile browsers.
+ let resumePromise;
+ try{resumePromise=ctx.state==='running'?Promise.resolve():ctx.resume();}catch(error){resumePromise=Promise.reject(error);}
+ return Promise.resolve(resumePromise).then(()=>{
+  audioUnlocked=ctx.state==='running';
+  if(!audioUnlocked)return false;
+  if(audioMaster)audioMaster.gain.setTargetAtTime(audioEnabled?.72:0,ctx.currentTime,.035);
+  const hint=$('splashAudioHint');if(hint&&activeView==='splashScreen')hint.textContent='♪ 로딩 사운드 재생 중';
+  const button=$('audioToggle');if(button){button.textContent=audioEnabled?'♪ 소리 켜짐':'♪ 소리 꺼짐';button.setAttribute('aria-pressed',String(audioEnabled));}
+  if(audioEnabled){
+   playGameSfx('boot');
+   const chosenScene=scene||(activeView==='battleView'?'battle':activeView==='splashScreen'?'loading':'lobby');
+   if(musicTimer)clearInterval(musicTimer);
+   musicTimer=null;musicScene='';
+   setSceneMusic(chosenScene);
+  }
+  return true;
+ }).catch(error=>{
+  console.warn('Audio unlock failed:',error);
+  const hint=$('splashAudioHint');if(hint&&activeView==='splashScreen')hint.textContent='화면을 한 번 더 터치해 소리를 켜 줘.';
+  return false;
+ });
+}
 function toggleAudio(){
- audioEnabled=!audioEnabled;
+ if(audioEnabled){
+  audioEnabled=false;
+  if(musicTimer)clearInterval(musicTimer);
+  musicTimer=null;musicScene='';
+  if(audioContext&&audioMaster)audioMaster.gain.setTargetAtTime(0,audioContext.currentTime,.035);
+ }else{
+  audioEnabled=true;
+  unlockAudioFromGesture(activeView==='battleView'?'battle':'lobby');
+ }
  const button=$('audioToggle');
  if(button){button.textContent=audioEnabled?'♪ 소리 켜짐':'♪ 소리 꺼짐';button.setAttribute('aria-pressed',String(audioEnabled));}
- const ctx=ensureAudio();
- if(ctx&&audioMaster)audioMaster.gain.setTargetAtTime(audioEnabled?.19:0,ctx.currentTime,.045);
- if(audioEnabled)setSceneMusic(activeView==='battleView'?'battle':'lobby');
- else{if(musicTimer)clearInterval(musicTimer);musicTimer=null;musicScene='';}
 }
 const STORAGE_KEY = 'scienceArena.v2.player';
 const ORDER = ['chem','phys','earth','bio'];
@@ -887,9 +937,9 @@ function beginMatchCountdown(){
  overlay.classList.remove('hidden');label.classList.remove('start');label.textContent=String(value);
  countdownInterval=setInterval(()=>{
   value--;
-  if(value>0){label.classList.remove('start');label.textContent=String(value);return;}
+  if(value>0){label.classList.remove('start');label.textContent=String(value);playGameSfx('countdown');return;}
   clearInterval(countdownInterval);countdownInterval=null;
-  label.classList.add('start');label.textContent='START!';
+  label.classList.add('start');label.textContent='START!';playGameSfx('start');
   countdownTimeout=setTimeout(()=>{
    countdownTimeout=null;overlay.classList.add('hidden');
    if(battleMode==='onlineHost'||battleMode==='cpu')startSimulation();
@@ -1277,7 +1327,9 @@ function init(){
  document.querySelectorAll('main>section').forEach(section=>section.classList.add('hidden'));
  splash.classList.remove('hidden');
  if(top)top.classList.add('hidden');
- $('splashStart').onclick=()=>{if(top)top.classList.remove('hidden');ensureAudio();show('welcome');};
+ $('splashScreen').addEventListener('pointerdown',()=>{unlockAudioFromGesture('loading');},{once:true});
+ $('splashScreen').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){unlockAudioFromGesture('loading');}},{once:true});
+ $('splashStart').onclick=()=>{unlockAudioFromGesture('lobby');if(top)top.classList.remove('hidden');show('welcome');};
  startSplashLoading();
 
  try{
