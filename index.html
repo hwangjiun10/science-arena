@@ -313,41 +313,71 @@ function playPercussion(kind,delay=0,volume=.1){
   src.start(start);src.stop(start+length+.01);
  }catch(error){console.warn('Percussion playback failed:',error);}
 }
+function playMusicPad(frequency,duration,volume=.012,delay=0){
+ const ctx=ensureAudio();if(!ctx||!audioEnabled||!audioUnlocked||!audioMaster)return;
+ const start=ctx.currentTime+Math.max(0,delay);
+ try{
+  const osc=ctx.createOscillator(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+  osc.type='triangle';osc.frequency.setValueAtTime(frequency,start);
+  filter.type='lowpass';filter.frequency.setValueAtTime(1250,start);filter.Q.value=.35;
+  gain.gain.setValueAtTime(.0001,start);
+  gain.gain.linearRampToValueAtTime(volume,start+.42);
+  gain.gain.setValueAtTime(volume,start+Math.max(.45,duration-.78));
+  gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+  osc.connect(filter);filter.connect(gain);gain.connect(audioMaster);
+  osc.start(start);osc.stop(start+duration+.05);
+ }catch(error){console.warn('Music pad playback failed:',error);}
+}
 function startSceneMusic(scene){
  if(!audioEnabled||!audioUnlocked)return;
  const ctx=ensureAudio();if(!ctx||ctx.state!=='running')return;
+ // 로딩 화면도 아웃게임 테마를 사용하고, 전투에 진입하면 별도 테마로 전환한다.
+ scene=scene==='loading'?'lobby':scene;
  if(musicScene===scene&&musicTimer)return;
  if(musicTimer)clearInterval(musicTimer);
  musicScene=scene;musicStep=0;
  const themes={
-  loading:{beat:126,lead:[523,0,659,0,784,0,659,0,587,0,659,0,784,0,880,0,784,0,659,0,587,0,523,0,587,0,659,0,784,0,659,0],bass:[131,147,165,147,110,123,147,123],chords:[[262,330,392],[294,370,440],[330,415,494],[294,370,440]],energy:.72},
-  lobby:{beat:112,lead:[659,0,784,0,988,784,659,0,587,0,659,784,880,0,784,0,659,0,784,0,988,1175,988,784,659,0,587,659,784,0,659,0],bass:[110,110,147,131,98,98,131,123],chords:[[220,277,330],[294,370,440],[196,247,294],[246,311,370]],energy:.82},
-  battle:{beat:94,lead:[784,0,988,1175,1047,0,988,784,659,784,988,0,1175,0,1047,988,784,0,988,1175,1319,0,1175,988,880,988,1175,0,1319,1175,988,0],bass:[82,82,110,98,73,73,123,110],chords:[[165,208,247],[220,277,330],[147,185,220],[196,247,294]],energy:1}
+  lobby:{
+   step:205,
+   chords:[
+    [130.81,196,261.63,329.63,392],
+    [110,164.81,220,261.63,329.63],
+    [87.31,130.81,174.61,220,261.63],
+    [98,146.83,196,220,293.66]
+   ],
+   bass:[65.41,55,43.65,49],
+   melody:[523.25,0,0,392,0,0,440,0,0,0,392,0,0,0,329.63,0]
+  },
+  battle:{
+   step:215,
+   chords:[
+    [82.41,123.47,164.81,196,246.94],
+    [65.41,98,130.81,164.81,196],
+    [73.42,110,146.83,174.61,220],
+    [61.74,92.5,123.47,146.83,185]
+   ],
+   bass:[41.2,32.7,36.71,30.87],
+   melody:[164.81,0,0,0,196,0,220,0,0,0,196,0,164.81,0,146.83,0]
+  }
  };
  const theme=themes[scene]||themes.lobby;
  const tick=()=>{
   if(!audioEnabled||!audioUnlocked||!audioContext||audioContext.state!=='running')return;
-  const i=musicStep%32,beat=i%16;
-  const lead=theme.lead[i];
-  if(lead)playTone(lead,scene==='battle'?.105:scene==='loading'?.18:.14,'square',scene==='battle'?.075:.06);
-  // Two-bar kick/snare groove with off-beat hi-hats.
-  if(i%8===0)playPercussion('kick',0,scene==='battle'?.19:.12);
-  if(i%8===4)playPercussion('snare',0,scene==='battle'?.095:.055);
-  if(i%2===0)playPercussion('hat',0,(i%4===0?.035:.022)*(scene==='battle'?1:.7));
-  // A pulsing bass line anchors each quarter-note; stronger on the downbeat.
-  if(i%4===0){
-   const note=theme.bass[Math.floor(i/4)%8];
-   playTone(note,.24,'sawtooth',scene==='battle'?.105:.07);
-   playTone(note*2,.14,'triangle',scene==='battle'?.045:.032);
+  const i=musicStep%64,measure=Math.floor(i/16),beat=Math.floor(i/4)%16;
+  const barDuration=theme.step*16/1000;
+  // 길게 이어지는 화음이 겹쳐지며 메뉴는 차분하게, 전투는 낮고 묵직하게 흐른다.
+  if(i%16===0){
+   const chord=theme.chords[measure];
+   chord.forEach((freq,j)=>playMusicPad(freq,barDuration+1.05,(scene==='battle'?.010:.011)*(j===0?1.12:1),j*.018));
   }
-  // Bright power-chord stabs give the battle loop an arcade feel.
-  if(beat===0||beat===8){
-   const chord=theme.chords[Math.floor(i/8)%4];
-   chord.forEach((freq,j)=>playTone(freq,.19,'sawtooth',(scene==='battle'?.025:.018)*(j===0?1.15:1)));
-  }
+  if(i%8===0)playTone(theme.bass[measure],.92,'sine',scene==='battle'?.042:.026);
+  const note=theme.melody[beat];
+  if(note)playTone(note,scene==='battle'?.82:.72,'sine',scene==='battle'?.023:.019);
+  // 인게임에서만 낮고 드문 북소리를 더해 전투의 긴장감을 유지한다.
+  if(scene==='battle'&&i%16===0)playPercussion('kick',.025,.065);
   musicStep++;
  };
- tick();musicTimer=setInterval(tick,theme.beat);
+ tick();musicTimer=setInterval(tick,theme.step);
 }
 function setSceneMusic(scene){
  if(!audioEnabled){if(musicTimer)clearInterval(musicTimer);musicTimer=null;musicScene='';return;}
