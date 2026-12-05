@@ -497,7 +497,7 @@ const DAILY_QUEST_POOL=[
 let S=DEFAULTS(), selectedStarter='chem', currentTab='all', activeView='splashScreen';
 let peer=null, conn=null, room={mode:null,code:null,isHost:false,connected:false,participants:[],clientSlot:2,ready:false};
 let splashTimer=null,tutorialSession=false,tutorialStepIndex=0;
-let world=null, side=1, battleMode=null, simTimer=null, raf=0, lastFrame=0, localInput={up:false,down:false,left:false,right:false}, pointerInput=null, joystickPointerId=null, joystickTouchId=null, controlMode='joystick', joystickActive=false, matchEnded=false, matchVictoryReward=0, spectatorMode=false, spectatorTarget=null, eliminationShown=false, adminToken=null, adminOverride=null, normalStateBackup=null, telemetryEnabled=false, telemetrySessionOpen=false, telemetrySessionId='', telemetryMatchRecorded=false;
+let world=null, side=1, battleMode=null, simTimer=null, raf=0, lastFrame=0, localInput={up:false,down:false,left:false,right:false}, pointerInput=null, joystickPointerId=null, joystickTouchId=null, joystickSource=null, controlMode='joystick', joystickActive=false, matchEnded=false, matchVictoryReward=0, spectatorMode=false, spectatorTarget=null, eliminationShown=false, adminToken=null, adminOverride=null, normalStateBackup=null, telemetryEnabled=false, telemetrySessionOpen=false, telemetrySessionId='', telemetryMatchRecorded=false;
 let launchState={localReady:false,remoteReady:false,countdownStarted:false},countdownInterval=null,countdownTimeout=null;
 const canvas=()=> $('arena');
 function cleanNick(v){return String(v||'').trim().replace(/[<>]/g,'').slice(0,12)}
@@ -886,7 +886,7 @@ function startMatch(mode,opponent=null,cardOverride=null,sharedWorld=null,client
  if(raf)cancelAnimationFrame(raf);
  battleMode=mode;side=mode==='onlineClient'?clientSlot:1;matchEnded=false;matchVictoryReward=0;spectatorMode=false;spectatorTarget=null;eliminationShown=false;document.body.classList.remove('spectator-view');$('resultScreen').classList.add('hidden');$('resultSpectate').classList.add('hidden');telemetryMatchRecorded=false;localAttackFXAudioActive=false;localTeleportFXAudioActive=false;localAbsorbFXAudioActive=false;
  launchState={localReady:false,remoteReady:false,countdownStarted:false};
- localInput={up:false,down:false,left:false,right:false};joystickActive=false;joystickPointerId=null;joystickTouchId=null;
+ localInput={up:false,down:false,left:false,right:false};joystickActive=false;joystickPointerId=null;joystickTouchId=null;joystickSource=null;
  const meProfile=cardOverride?{...getProfileForBattle(),attr:ORDER.includes(cardOverride.attr)?cardOverride.attr:S.attr,tier:TIER[cardOverride.tier].n,cardId:cardOverride.id}:getProfileForBattle();
  const foeProfiles=Array.isArray(opponent)?opponent:(opponent?[opponent]:[]);
  const baseForAttr=attr=>({chem:[430,250],phys:[1370,300],earth:[900,900],bio:[900,200]}[attr]||[900,550]);
@@ -1364,83 +1364,131 @@ function drawEnvironmentEffect(ctx,W,H){
  ctx.restore();
 }
 function recordResult(result){if(telemetryMatchRecorded)return;telemetryMatchRecorded=true;const me=world?.players?.find(p=>p.slot===side);const foes=world?.players?.filter(p=>p.slot!==side)||[];const data={nick:S.nick,opponent:foes.map(p=>p.nick).join(', ')||'unknown',mode:battleMode,result,attr:S.attr,card:me?.cardId||null,score:me?.score||0,createdAt:new Date().toISOString()};try{const key='scienceArena.v2.localRecords';const old=JSON.parse(localStorage.getItem(key)||'[]');old.push(data);localStorage.setItem(key,JSON.stringify(old.slice(-30)));}catch(e){console.warn('local match record unavailable',e);}const resultForServer=result==='lose'?'loss':result;sendTelemetry('match_end',{mode:battleMode||'cpu',attribute:me?.attr||S.attr,result:resultForServer,score:me?.score||0});}
-function pressButton(el,name){const down=e=>{if(e.cancelable)e.preventDefault();setInput(name,true);};const up=e=>{if(e?.cancelable)e.preventDefault();setInput(name,false);};el.addEventListener('pointerdown',down,{passive:false});['pointerup','pointerleave','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,up,{passive:false}));}
- function pressAction(el,name){el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;if(e.cancelable)e.preventDefault();setInput(name,true);el.classList.add('pressed');},{passive:false});['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>el.addEventListener(ev,()=>el.classList.remove('pressed'),{passive:true}));el.addEventListener('click',e=>{if(e.detail===0)setInput(name,true);e.preventDefault();});}
+/* Movement input controller: unified joystick, D-pad, keyboard, Touch and Pointer input. */
+function pressButton(el,name){
+ let pressed=false,pointerId=null,touchId=null;
+ const start=e=>{if(pressed)return;pressed=true;if(e?.cancelable)e.preventDefault();setInput(name,true);};
+ const stop=()=>{if(!pressed)return;pressed=false;pointerId=null;touchId=null;setInput(name,false);};
+ el.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  if(pressed)return;
+  pointerId=e.pointerId;
+  try{el.setPointerCapture(e.pointerId);}catch(error){}
+  start(e);
+ },{passive:false});
+ el.addEventListener('pointerup',e=>{if(pointerId===null||e.pointerId===pointerId)stop();},{passive:true});
+ el.addEventListener('pointercancel',e=>{if(pointerId===null||e.pointerId===pointerId)stop();},{passive:true});
+ el.addEventListener('lostpointercapture',()=>{if(pointerId!==null)stop();},{passive:true});
+ el.addEventListener('touchstart',e=>{
+  const t=e.changedTouches?.[0];if(!t)return;
+  if(touchId!==null)return;
+  touchId=t.identifier;
+  if(!pressed)start(e);
+ },{passive:false});
+ const endTouch=e=>{
+  if(touchId===null)return;
+  if(Array.from(e.changedTouches||[]).some(t=>t.identifier===touchId))stop();
+ };
+ el.addEventListener('touchend',endTouch,{passive:true});
+ el.addEventListener('touchcancel',endTouch,{passive:true});
+}
+function pressAction(el,name){el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;if(e.cancelable)e.preventDefault();setInput(name,true);el.classList.add('pressed');},{passive:false});['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>el.addEventListener(ev,()=>el.classList.remove('pressed'),{passive:true}));el.addEventListener('click',e=>{if(e.detail===0)setInput(name,true);e.preventDefault();});}
 function bindControls(){
  document.querySelectorAll('[data-dir]').forEach(b=>pressButton(b,b.dataset.dir));
  $('modeDpad').onclick=()=>setControlMode('dpad');
  $('modeJoystick').onclick=()=>setControlMode('joystick');
- const base=$('joystickBase');
- // Accept both legacy touch events and Pointer Events; touch is preferred when both fire.
- const joystickSurface=$('joystickControl');
- const pointIsOnJoystick=target=>!!(target&&(target===joystickSurface||joystickSurface.contains(target)));
- // Android uses native Touch Events only; desktop uses Pointer Events only.
- const startTouchJoystick=e=>{
-  if(!pointIsOnJoystick(e.target)||controlMode!=='joystick'||!world||matchEnded||spectatorMode||joystickActive)return;
-  const touch=e.changedTouches&&e.changedTouches[0];if(!touch)return;
-  joystickActive=true;joystickTouchId=touch.identifier;joystickPointerId=null;
-  if(e.cancelable)e.preventDefault();
-  moveJoystick(touch.clientX,touch.clientY);
+ const surface=$('joystickControl');
+ const beginJoystick=(x,y,source,id,event)=>{
+  if(!world||matchEnded||spectatorMode)return;
+  if(controlMode!=='joystick')setControlMode('joystick');
+  if(joystickActive)return;
+  joystickActive=true;joystickSource=source;
+  joystickPointerId=source==='pointer'?id:null;
+  joystickTouchId=source==='touch'?id:null;
+  if(event?.cancelable)event.preventDefault();
+  moveJoystick(x,y);
  };
- const trackJoystickTouch=e=>{
-  if(!joystickActive||joystickTouchId===null||controlMode!=='joystick')return;
-  const touches=e.touches||[];let touch=null;
-  for(let i=0;i<touches.length;i++){if(touches[i].identifier===joystickTouchId){touch=touches[i];break;}}
-  if(!touch)return;
-  if(e.cancelable)e.preventDefault();
-  moveJoystick(touch.clientX,touch.clientY);
+ const endJoystick=()=>{
+  if(!joystickActive)return;
+  joystickActive=false;joystickSource=null;joystickPointerId=null;joystickTouchId=null;
+  resetJoystick();
  };
- const stopJoystickTouch=e=>{
-  if(!joystickActive||joystickTouchId===null)return;
-  const touches=e.changedTouches||[];let ended=false;
-  for(let i=0;i<touches.length;i++){if(touches[i].identifier===joystickTouchId){ended=true;break;}}
-  if(!ended)return;
-  joystickActive=false;joystickTouchId=null;resetJoystick();
- };
- // Capture phase tracks the same finger after it leaves the joystick circle.
- document.addEventListener('touchstart',startTouchJoystick,{passive:false,capture:true});
- document.addEventListener('touchmove',trackJoystickTouch,{passive:false,capture:true});
- document.addEventListener('touchend',stopJoystickTouch,{passive:true,capture:true});
- document.addEventListener('touchcancel',stopJoystickTouch,{passive:true,capture:true});
- joystickSurface.addEventListener('pointerdown',e=>{
-  if(e.pointerType==='touch'||controlMode!=='joystick'||!world||matchEnded||spectatorMode||joystickActive)return;
-  if(e.button!==undefined&&e.button!==0)return;
-  if(e.cancelable)e.preventDefault();
-  joystickActive=true;joystickPointerId=e.pointerId;joystickTouchId=null;
-  try{joystickSurface.setPointerCapture(e.pointerId);}catch(error){/* Document-level tracking remains available. */}
-  moveJoystick(e.clientX,e.clientY);
+ surface.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  beginJoystick(e.clientX,e.clientY,'pointer',e.pointerId,e);
+  if(joystickActive&&joystickSource==='pointer'){
+   try{surface.setPointerCapture(e.pointerId);}catch(error){}
+  }
  },{passive:false});
- const trackJoystickPointer=e=>{
-  if(!joystickActive||joystickPointerId===null||controlMode!=='joystick'||e.pointerId!==joystickPointerId)return;
+ document.addEventListener('pointermove',e=>{
+  if(!joystickActive||joystickSource!=='pointer'||e.pointerId!==joystickPointerId)return;
   if(e.cancelable)e.preventDefault();
   moveJoystick(e.clientX,e.clientY);
+ },{passive:false,capture:true});
+ document.addEventListener('pointerup',e=>{
+  if(joystickActive&&joystickSource==='pointer'&&e.pointerId===joystickPointerId)endJoystick();
+ },{passive:true,capture:true});
+ document.addEventListener('pointercancel',e=>{
+  if(joystickActive&&joystickSource==='pointer'&&e.pointerId===joystickPointerId)endJoystick();
+ },{passive:true,capture:true});
+ surface.addEventListener('lostpointercapture',()=>{if(joystickActive&&joystickSource==='pointer')endJoystick();});
+ surface.addEventListener('touchstart',e=>{
+  if(joystickActive)return;
+  const t=e.changedTouches?.[0];if(!t)return;
+  beginJoystick(t.clientX,t.clientY,'touch',t.identifier,e);
+ },{passive:false});
+ document.addEventListener('touchmove',e=>{
+  if(!joystickActive||joystickSource!=='touch')return;
+  const t=Array.from(e.touches||[]).find(x=>x.identifier===joystickTouchId);
+  if(!t)return;
+  if(e.cancelable)e.preventDefault();
+  moveJoystick(t.clientX,t.clientY);
+ },{passive:false,capture:true});
+ const finishTouch=e=>{
+  if(!joystickActive||joystickSource!=='touch')return;
+  if(Array.from(e.changedTouches||[]).some(x=>x.identifier===joystickTouchId))endJoystick();
  };
- const stopJoystickPointer=e=>{
-  if(!joystickActive||joystickPointerId===null||(e?.pointerId!==undefined&&e.pointerId!==joystickPointerId))return;
-  joystickActive=false;joystickPointerId=null;resetJoystick();
- };
- document.addEventListener('pointermove',trackJoystickPointer,{passive:false,capture:true});
- document.addEventListener('pointerup',stopJoystickPointer,{passive:true,capture:true});
- document.addEventListener('pointercancel',stopJoystickPointer,{passive:true,capture:true});
- joystickSurface.addEventListener('lostpointercapture',stopJoystickPointer);
- const releaseJoystickOnBlur=()=>{if(joystickActive){joystickActive=false;joystickPointerId=null;joystickTouchId=null;resetJoystick();}};
- window.addEventListener('blur',releaseJoystickOnBlur);
- document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseJoystickOnBlur();});
+ document.addEventListener('touchend',finishTouch,{passive:true,capture:true});
+ document.addEventListener('touchcancel',finishTouch,{passive:true,capture:true});
+ const releaseAll=()=>{endJoystick();releaseMoveInputs();};
+ window.addEventListener('blur',releaseAll);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll();});
  setControlMode(controlMode);
- $('resultExit').onclick=leaveResultBattle;$('resultSpectate').onclick=showSpectatorPicker;pressAction($('pulseBtn'),'pulse');pressAction($('skillBtn'),'skill');pressAction($('attackActionBtn'),'attack');pressAction($('stationBtn'),'teleport');pressAction($('absorbBtn'),'absorb');$('quitBattle').onclick=()=>{if(confirm('대전을 나갈까?'))leaveResultBattle();};window.addEventListener('keydown',e=>{if(activeView!=='battleView'||e.repeat)return;const tag=document.activeElement?.tagName;if(tag==='INPUT'||tag==='TEXTAREA')return;const map={w:'up',ArrowUp:'up',s:'down',ArrowDown:'down',a:'left',ArrowLeft:'left',d:'right',ArrowRight:'right'};if(map[e.key]){e.preventDefault();setInput(map[e.key],true);}if(e.code==='Space'){e.preventDefault();setInput('pulse',true);}if(e.key.toLowerCase()==='q'){e.preventDefault();setInput('skill',true);}if(e.key.toLowerCase()==='f'){e.preventDefault();setInput('attack',true);}});window.addEventListener('keyup',e=>{const map={w:'up',ArrowUp:'up',s:'down',ArrowDown:'down',a:'left',ArrowLeft:'left',d:'right',ArrowRight:'right'};if(map[e.key])setInput(map[e.key],false);});}
-function releaseMoveInputs(){
- if(!world)return;
- ['up','down','left','right'].forEach(k=>{
-  const current=battleMode==='onlineClient'?localInput[k]:world.players?.find(p=>p.slot===side)?.input?.[k];
-  if(current)setInput(k,false);
+ $('resultExit').onclick=leaveResultBattle;$('resultSpectate').onclick=showSpectatorPicker;
+ pressAction($('pulseBtn'),'pulse');pressAction($('skillBtn'),'skill');pressAction($('attackActionBtn'),'attack');pressAction($('stationBtn'),'teleport');pressAction($('absorbBtn'),'absorb');
+ $('quitBattle').onclick=()=>{if(confirm('대전을 나갈까?'))leaveResultBattle();};
+ window.addEventListener('keydown',e=>{
+  if(activeView!=='battleView'||e.repeat)return;
+  const tag=document.activeElement?.tagName;if(tag==='INPUT'||tag==='TEXTAREA')return;
+  const map={w:'up',ArrowUp:'up',s:'down',ArrowDown:'down',a:'left',ArrowLeft:'left',d:'right',ArrowRight:'right'};
+  if(map[e.key]){e.preventDefault();setInput(map[e.key],true);}
+  if(e.code==='Space'){e.preventDefault();setInput('pulse',true);}
+  if(e.key.toLowerCase()==='q'){e.preventDefault();setInput('skill',true);}
+  if(e.key.toLowerCase()==='f'){e.preventDefault();setInput('attack',true);}
+ });
+ window.addEventListener('keyup',e=>{
+  const map={w:'up',ArrowUp:'up',s:'down',ArrowDown:'down',a:'left',ArrowLeft:'left',d:'right',ArrowRight:'right'};
+  if(map[e.key])setInput(map[e.key],false);
  });
 }
-function isCompactTouchLandscape(){return !!(window.matchMedia&&window.matchMedia('(orientation: landscape) and (max-height: 600px) and (pointer: coarse)').matches);}
+function releaseMoveInputs(){
+ if(!world)return;
+ const player=battleMode==='onlineClient'?null:(world.players?.find(p=>p.slot===side)||world.players?.[0]);
+ for(const key of ['up','down','left','right']){
+  const active=battleMode==='onlineClient'?!!localInput[key]:!!player?.input?.[key];
+  if(active)setInput(key,false);
+ }
+}
+function isCompactTouchLandscape(){
+ return !!(window.matchMedia&&window.matchMedia('(orientation: landscape) and (max-height: 600px) and (pointer: coarse)').matches);
+}
 function setControlMode(mode){
  if(mode!=='dpad'&&mode!=='joystick')return;
- // Compact landscape CSS always shows the joystick, so the input mode must match it.
  if(activeView==='battleView'&&isCompactTouchLandscape())mode='joystick';
- if(controlMode!==mode){releaseMoveInputs();joystickActive=false;joystickPointerId=null;joystickTouchId=null;}
+ if(controlMode!==mode){
+  releaseMoveInputs();
+  if(joystickActive){joystickActive=false;joystickSource=null;joystickPointerId=null;joystickTouchId=null;resetJoystick();}
+ }
  controlMode=mode;
  $('directionPad').classList.toggle('hidden',mode!=='dpad');
  $('joystickControl').classList.toggle('hidden',mode!=='joystick');
@@ -1451,22 +1499,24 @@ function setControlMode(mode){
 function moveJoystick(clientX,clientY){
  const base=$('joystickBase'),knob=$('joystickKnob'),rect=base.getBoundingClientRect();
  if(!rect.width||!rect.height)return;
- const max=Math.max(1,Math.min(rect.width,rect.height)*.34);
- let dx=clientX-(rect.left+rect.width/2),dy=clientY-(rect.top+rect.height/2),distance=Math.hypot(dx,dy);
+ const max=Math.max(8,Math.min(rect.width,rect.height)*.38);
+ let dx=clientX-(rect.left+rect.width/2),dy=clientY-(rect.top+rect.height/2);
+ const distance=Math.hypot(dx,dy);
  if(distance>max){dx=dx/distance*max;dy=dy/distance*max;}
- knob.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`;
- const threshold=max*.28,dirs={up:dy< -threshold,down:dy>threshold,left:dx< -threshold,right:dx>threshold};
- Object.entries(dirs).forEach(([k,v])=>{
-  const current=battleMode==='onlineClient'?localInput[k]:world?.players?.find(p=>p.slot===side)?.input?.[k];
-  if(Boolean(current)!==v)setInput(k,v);
- });
+ knob.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))';
+ const deadZone=Math.max(3,max*.18);
+ const directions={up:dy< -deadZone,down:dy>deadZone,left:dx< -deadZone,right:dx>deadZone};
+ for(const [key,value] of Object.entries(directions)){
+  const current=battleMode==='onlineClient'?!!localInput[key]:!!world?.players?.find(p=>p.slot===side)?.input?.[key];
+  if(current!==value)setInput(key,value);
+ }
 }
 function resetJoystick(){
- $('joystickKnob').style.transform='translate(-50%,-50%)';
- ['up','down','left','right'].forEach(k=>{
-  const current=battleMode==='onlineClient'?localInput[k]:world?.players?.find(p=>p.slot===side)?.input?.[k];
-  if(current)setInput(k,false);
- });
+ const knob=$('joystickKnob');if(knob)knob.style.transform='translate(-50%,-50%)';
+ for(const key of ['up','down','left','right']){
+  const current=battleMode==='onlineClient'?!!localInput[key]:!!world?.players?.find(p=>p.slot===side)?.input?.[key];
+  if(current)setInput(key,false);
+ }
 }
 function atOwnStation(p){
  const st=world.stations.find(x=>x.attr===p.attr);
