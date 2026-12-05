@@ -48,6 +48,7 @@
 .battleArenaSide .battleControls{display:block;margin:0}
 .battleActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .battleActions .actBtn{width:100%;min-width:0;padding:12px 5px;font-size:13px}
+#battleView .battleActions,#battleView .battleActions .actBtn{touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;}
 .battleInfo{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}
 .battleInfo.section{margin-top:0}
 .battleInfo>*{min-width:0}
@@ -958,6 +959,33 @@ function drawEnvironmentEffect(ctx,W,H){
 }
 function recordResult(result){if(telemetryMatchRecorded)return;telemetryMatchRecorded=true;const me=world?.players?.find(p=>p.slot===side);const foes=world?.players?.filter(p=>p.slot!==side)||[];const data={nick:S.nick,opponent:foes.map(p=>p.nick).join(', ')||'unknown',mode:battleMode,result,attr:S.attr,card:me?.cardId||null,score:me?.score||0,createdAt:new Date().toISOString()};try{const key='scienceArena.v2.localRecords';const old=JSON.parse(localStorage.getItem(key)||'[]');old.push(data);localStorage.setItem(key,JSON.stringify(old.slice(-30)));}catch(e){console.warn('local match record unavailable',e);}const resultForServer=result==='lose'?'loss':result;sendTelemetry('match_end',{mode:battleMode||'cpu',attribute:me?.attr||S.attr,result:resultForServer,score:me?.score||0});}
 function pressButton(el,name){const down=()=>setInput(name,true),up=()=>setInput(name,false);el.addEventListener('pointerdown',e=>{e.preventDefault();down();});['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,e=>{e.preventDefault();up();}));}
+function pressAction(el,name){
+ const activate=e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  if(e.cancelable)e.preventDefault();
+  setInput(name,true);
+  el.classList.add('pressed');
+ };
+ el.addEventListener('pointerdown',e=>{
+  activate(e);
+  try{el.setPointerCapture(e.pointerId);}catch(error){}
+ },{passive:false});
+ const release=()=>el.classList.remove('pressed');
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,release,{passive:true}));
+ // Older embedded browsers without Pointer Events use this touch-only fallback.
+ if(!('PointerEvent' in window)){
+  el.addEventListener('touchstart',e=>{
+   if(e.cancelable)e.preventDefault();
+   setInput(name,true);
+   el.classList.add('pressed');
+  },{passive:false});
+  ['touchend','touchcancel'].forEach(ev=>el.addEventListener(ev,release,{passive:true}));
+ }
+ el.addEventListener('click',e=>{
+  if(e.detail===0)setInput(name,true);
+  e.preventDefault();
+ });
+}
 function bindControls(){
  document.querySelectorAll('[data-dir]').forEach(b=>pressButton(b,b.dataset.dir));
  $('modeDpad').onclick=()=>setControlMode('dpad');
@@ -967,7 +995,7 @@ function bindControls(){
  base.addEventListener('pointermove',e=>{if(joystickActive&&controlMode==='joystick'){e.preventDefault();moveJoystick(e);}});
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>base.addEventListener(ev,()=>{if(joystickActive){joystickActive=false;resetJoystick();}}));
  setControlMode(controlMode);
- $('pulseBtn').onclick=()=>setInput('pulse',true);$('skillBtn').onclick=()=>setInput('skill',true);$('attackActionBtn').onclick=()=>setInput('attack',true);$('stationBtn').onclick=()=>setInput('teleport',true);$('quitBattle').onclick=()=>{if(confirm('대전을 나갈까?')){if(world&&!matchEnded)recordResult('abandoned');if(simTimer)clearInterval(simTimer);if(raf)cancelAnimationFrame(raf);if(battleMode==='onlineHost')conn?.send({type:'matchEnd',result:'draw'});world=null;battleMode=null;if(tutorialSession){tutorialSession=false;$('tutorialPanel').classList.add('hidden');}show('home');}};window.addEventListener('keydown',e=>{if(activeView!=='battleView'||e.repeat)return;const tag=document.activeElement?.tagName;if(tag==='INPUT'||tag==='TEXTAREA')return;const map={w:'up',ArrowUp:'up',s:'down',ArrowDown:'down',a:'left',ArrowLeft:'left',d:'right',ArrowRight:'right'};if(map[e.key]){e.preventDefault();setInput(map[e.key],true);}if(e.code==='Space'){e.preventDefault();setInput('pulse',true);}if(e.key.toLowerCase()==='q'){e.preventDefault();setInput('skill',true);}if(e.key.toLowerCase()==='f'){e.preventDefault();setInput('attack',true);}});window.addEventListener('keyup',e=>{const map={w:'up',ArrowUp:'up',s:'down',ArrowDown:'down',a:'left',ArrowLeft:'left',d:'right',ArrowRight:'right'};if(map[e.key])setInput(map[e.key],false);});}
+ pressAction($('pulseBtn'),'pulse');pressAction($('skillBtn'),'skill');pressAction($('attackActionBtn'),'attack');pressAction($('stationBtn'),'teleport');$('quitBattle').onclick=()=>{if(confirm('대전을 나갈까?')){if(world&&!matchEnded)recordResult('abandoned');if(simTimer)clearInterval(simTimer);if(raf)cancelAnimationFrame(raf);if(battleMode==='onlineHost')conn?.send({type:'matchEnd',result:'draw'});world=null;battleMode=null;if(tutorialSession){tutorialSession=false;$('tutorialPanel').classList.add('hidden');}show('home');}};window.addEventListener('keydown',e=>{if(activeView!=='battleView'||e.repeat)return;const tag=document.activeElement?.tagName;if(tag==='INPUT'||tag==='TEXTAREA')return;const map={w:'up',ArrowUp:'up',s:'down',ArrowDown:'down',a:'left',ArrowLeft:'left',d:'right',ArrowRight:'right'};if(map[e.key]){e.preventDefault();setInput(map[e.key],true);}if(e.code==='Space'){e.preventDefault();setInput('pulse',true);}if(e.key.toLowerCase()==='q'){e.preventDefault();setInput('skill',true);}if(e.key.toLowerCase()==='f'){e.preventDefault();setInput('attack',true);}});window.addEventListener('keyup',e=>{const map={w:'up',ArrowUp:'up',s:'down',ArrowDown:'down',a:'left',ArrowLeft:'left',d:'right',ArrowRight:'right'};if(map[e.key])setInput(map[e.key],false);});}
 function releaseMoveInputs(){
  if(!world)return;
  ['up','down','left','right'].forEach(k=>{
