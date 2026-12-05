@@ -41,9 +41,8 @@
 .actBtn.teleport{background:linear-gradient(115deg,#86efac,#7dd3fc);color:#062033;border:0;box-shadow:0 5px 18px #40c99b33}.actBtn.teleport:disabled{opacity:.48;filter:saturate(.6)}
 @media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:14px 10px 45px}.top{padding:0 9px;height:auto;min-height:60px}.topright .chip:nth-child(2){display:none}.panel{padding:14px}.battleControls{justify-content:center}.actBtn{padding:12px 13px;min-width:65px}.heroTitle{font-size:42px}}
 
-.splashScreen{position:fixed;inset:0;z-index:1000;width:100vw;height:100vh;height:100dvh;min-height:0;margin:0;padding:0;overflow:hidden;background:#070d21;display:grid;place-items:center;border:0;border-radius:0}
-.splashArt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;background:#070d21}
-.splashVignette{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,8,24,.08),rgba(3,8,24,.05) 55%,rgba(3,8,24,.38))}
+.splashScreen{position:fixed;inset:0;z-index:1000;width:100vw;height:100vh;height:100dvh;min-height:0;margin:0;padding:0;overflow:hidden;background:#02030a;display:grid;place-items:center;border:0;border-radius:0}
+.splashPicture,.splashArt,.splashVignette{display:none!important}
 .splashActionCover{position:absolute;left:50%;top:69.5%;transform:translate(-50%,-50%);width:min(38vw,540px);height:clamp(100px,15vh,136px);display:grid;place-items:center;padding:12px 22px;border-radius:999px;background:rgba(7,14,39,.97);box-shadow:0 0 28px rgba(69,190,255,.13);border:1px solid rgba(111,184,255,.18)}
 .splashLoading{width:min(100%,390px);text-align:center}
 .splashLoadingLabel{font-size:clamp(11px,1.4vw,15px);font-weight:900;letter-spacing:.16em;color:#e6f4ff;margin-bottom:11px}
@@ -105,6 +104,30 @@
 @keyframes introCaption{0%,5%{opacity:0;letter-spacing:.38em}15%,65%{opacity:1;letter-spacing:.2em}76%,100%{opacity:0;letter-spacing:.32em}}
 @media(max-width:760px){.introCosmicBody{width:clamp(104px,30vw,158px)}.introOrbit{width:76vw;height:44vw}.introSceneCaption{top:20%;letter-spacing:.12em}.introImpact{width:110vw}}
 @media(prefers-reduced-motion:reduce){.introCosmicScene.is-running *{animation-duration:5s!important}}
+
+/* Full-screen cosmic transition: replace the static splash artwork with a starfield reveal */
+.introCosmicScene{background:#02030a}
+.introSpaceBackdrop{position:absolute;inset:-5%;z-index:0;opacity:0;transform:scale(1.08);background:radial-gradient(ellipse at 50% 46%,#101b3b 0%,#070b1b 30%,#02030a 62%,#000 100%);overflow:hidden}
+.introSpaceBackdrop::before,.introSpaceBackdrop::after{content:"";position:absolute;inset:-12%;pointer-events:none}
+.introSpaceBackdrop::before{background-image:radial-gradient(2px 2px at 7% 13%,#fff 55%,transparent 70%),radial-gradient(1px 1px at 19% 72%,#d8efff 55%,transparent 70%),radial-gradient(2px 2px at 31% 28%,#fff 55%,transparent 70%),radial-gradient(1px 1px at 43% 83%,#c9ddff 55%,transparent 70%),radial-gradient(2px 2px at 56% 17%,#fff 55%,transparent 70%),radial-gradient(1px 1px at 68% 61%,#d7e9ff 55%,transparent 70%),radial-gradient(2px 2px at 82% 33%,#fff 55%,transparent 70%),radial-gradient(1px 1px at 94% 78%,#c9ddff 55%,transparent 70%);background-size:310px 240px;opacity:.82;animation:introStarDrift 18s linear infinite}
+.introSpaceBackdrop::after{background:radial-gradient(ellipse at 18% 32%,rgba(50,91,177,.2),transparent 34%),radial-gradient(ellipse at 82% 66%,rgba(112,49,157,.16),transparent 36%),radial-gradient(ellipse at 50% 50%,transparent 35%,rgba(0,0,0,.8) 100%);filter:blur(16px)}
+.introOrbit,.introCosmicBody{z-index:1}
+.introImpact,.introShockwave{z-index:2}
+.introParticle{z-index:3}
+.introCollisionFlash{z-index:4}
+.introSceneCaption{z-index:5;font-size:clamp(30px,9.4vw,140px);letter-spacing:.1em;line-height:1.02}
+.introCosmicBody{width:clamp(150px,32vw,360px)}
+.introCosmicScene.is-running .introSpaceBackdrop{animation:introSpaceForm 5s ease-out both}
+.introCosmicScene.is-ready .introSpaceBackdrop{opacity:1;transform:scale(1)}
+.introCosmicScene.is-ready .introSceneCaption{font-size:clamp(30px,9.4vw,140px)}
+@keyframes introSpaceForm{0%,66%{opacity:0;transform:scale(1.12)}77%{opacity:.92;transform:scale(1.02)}86%,100%{opacity:1;transform:scale(1)}}
+@keyframes introStarDrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-36px,18px,0)}}
+@media(max-width:760px){
+ .introCosmicBody{width:clamp(142px,46vw,260px)}
+ .introOrbit{width:88vw;height:50vw}
+ .introSceneCaption{font-size:clamp(29px,9.1vw,72px);letter-spacing:.055em}
+ .introCosmicScene.is-ready .introSceneCaption{font-size:clamp(29px,9.1vw,72px)}
+}
 
 /* High-impact collision and title reveal */
 .introSceneCaption{top:44%;width:96%;font-size:clamp(34px,8.4vw,108px);line-height:1.05;letter-spacing:.12em;white-space:nowrap;color:#fff;text-shadow:0 0 8px #fff,0 0 20px #70eaff,0 0 46px #786bff,0 0 88px #4b9eff}
@@ -368,9 +391,8 @@
 <header class="top"><div class="brand">⚡ SCIENCE <b>ARENA</b></div><div class="topright"><span class="chip">⚡ 승리 에너지 <b id="walletTop">100</b></span><span class="chip">🧬 <b id="classTop">미등록</b></span><button class="btn secondary small" id="audioToggle" type="button" aria-pressed="false" title="배경음악과 효과음 켜기/끄기">♪ 소리 켜기</button><button class="btn secondary small" id="topBag">🎒 아이템</button></div></header>
 <main class="wrap">
 <section id="splashScreen" class="splashScreen" aria-label="SCIENCE ARENA 시작 화면">
- <picture class="splashPicture"><source media="(orientation: portrait)" srcset="assets/science-arena-intro-portrait.svg"><img class="splashArt" src="assets/science-arena-intro-hq.svg" alt="Science Arena 시작 화면"></picture>
- <div class="splashVignette"></div>
  <div class="introCosmicScene" id="introCosmicScene" aria-hidden="true">
+  <div class="introSpaceBackdrop"></div>
   <div class="introOrbit"></div>
   <div class="introBlackHole introCosmicBody">
    <div class="introBlackHoleHalo"></div><div class="introBlackHoleDisk"></div><div class="introBlackHoleCore"></div>
