@@ -1403,7 +1403,7 @@ function bindControls(){
   if(controlMode!=='joystick')setControlMode('joystick');
   if(joystickActive)return;
   joystickActive=true;joystickSource=source;
-  joystickPointerId=source==='pointer'?id:null;
+  joystickPointerId=(source==='pointer'||source==='touch-pointer')?id:null;
   joystickTouchId=source==='touch'?id:null;
   if(event?.cancelable)event.preventDefault();
   moveJoystick(x,y);
@@ -1414,42 +1414,46 @@ function bindControls(){
   resetJoystick();
  };
  surface.addEventListener('pointerdown',e=>{
-  // Mobile touch is handled only by native Touch Events below.
-  // Do not let a transient pointercancel interrupt a held joystick touch.
-  if(e.pointerType==='touch')return;
   if(e.pointerType==='mouse'&&e.button!==0)return;
-  beginJoystick(e.clientX,e.clientY,'pointer',e.pointerId,e);
-  if(joystickActive&&joystickSource==='pointer'){
-   try{surface.setPointerCapture(e.pointerId);}catch(error){}
-  }
+  if(joystickActive)return;
+  // Touch pointer is the primary mobile path; native Touch Events remain a fallback.
+  const source=e.pointerType==='touch'?'touch-pointer':'pointer';
+  beginJoystick(e.clientX,e.clientY,source,e.pointerId,e);
  },{passive:false});
  document.addEventListener('pointermove',e=>{
-  if(!joystickActive||joystickSource!=='pointer'||e.pointerId!==joystickPointerId)return;
+  if(!joystickActive||!isPointerJoystick()||e.pointerId!==joystickPointerId)return;
   if(e.cancelable)e.preventDefault();
   moveJoystick(e.clientX,e.clientY);
  },{passive:false,capture:true});
  document.addEventListener('pointerup',e=>{
-  if(joystickActive&&joystickSource==='pointer'&&e.pointerId===joystickPointerId)endJoystick();
+  if(joystickActive&&isPointerJoystick()&&e.pointerId===joystickPointerId)endJoystick();
  },{passive:true,capture:true});
  document.addEventListener('pointercancel',e=>{
-  if(joystickActive&&joystickSource==='pointer'&&e.pointerId===joystickPointerId)endJoystick();
+  if(!joystickActive||!isPointerJoystick()||e.pointerId!==joystickPointerId)return;
+  // On touch devices, let touchend/touchcancel release the control if its ID is known.
+  if(joystickSource==='pointer'||joystickTouchId===null)endJoystick();
  },{passive:true,capture:true});
- surface.addEventListener('lostpointercapture',()=>{if(joystickActive&&joystickSource==='pointer')endJoystick();});
+ surface.addEventListener('lostpointercapture',()=>{
+  if(joystickActive&&joystickSource==='pointer')endJoystick();
+ });
  surface.addEventListener('touchstart',e=>{
-  if(joystickActive)return;
   const t=e.changedTouches?.[0];if(!t)return;
+  if(joystickActive){
+   if(joystickSource==='touch-pointer'&&joystickTouchId===null)joystickTouchId=t.identifier;
+   return;
+  }
   beginJoystick(t.clientX,t.clientY,'touch',t.identifier,e);
  },{passive:false});
  document.addEventListener('touchmove',e=>{
-  if(!joystickActive||joystickSource!=='touch')return;
-  const t=Array.from(e.touches||[]).find(x=>x.identifier===joystickTouchId);
+  if(!joystickActive||(joystickSource!=='touch'&&joystickSource!=='touch-pointer'))return;
+  const t=Array.from(e.touches||[]).find(x=>joystickTouchId===null||x.identifier===joystickTouchId);
   if(!t)return;
   if(e.cancelable)e.preventDefault();
   moveJoystick(t.clientX,t.clientY);
  },{passive:false,capture:true});
  const finishTouch=e=>{
-  if(!joystickActive||joystickSource!=='touch')return;
-  if(Array.from(e.changedTouches||[]).some(x=>x.identifier===joystickTouchId))endJoystick();
+  if(!joystickActive||(joystickSource!=='touch'&&joystickSource!=='touch-pointer'))return;
+  if(Array.from(e.changedTouches||[]).some(x=>joystickTouchId===null||x.identifier===joystickTouchId))endJoystick();
  };
  document.addEventListener('touchend',finishTouch,{passive:true,capture:true});
  document.addEventListener('touchcancel',finishTouch,{passive:true,capture:true});
