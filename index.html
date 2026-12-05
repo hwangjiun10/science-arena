@@ -169,6 +169,8 @@
 }
 
 .battleResultScreen{position:fixed;inset:0;z-index:45;display:grid;place-items:center;padding:18px;background:rgba(3,6,16,.86);backdrop-filter:blur(8px)}.battleResultScreen.hidden{display:none!important}.battleResultPanel{width:min(520px,100%);padding:clamp(22px,5vw,42px);text-align:center;border:1px solid rgba(167,190,224,.32);border-radius:24px;background:linear-gradient(145deg,rgba(18,30,54,.98),rgba(7,13,27,.98));box-shadow:0 24px 90px rgba(0,0,0,.6)}.battleResultTitle{margin:8px 0 12px;font-size:clamp(58px,13vw,112px);font-weight:1000;line-height:.98;letter-spacing:-.055em;text-shadow:0 0 22px currentColor,0 0 55px currentColor;animation:resultReveal .7s cubic-bezier(.16,.8,.25,1) both}.battleResultTitle.defeat{color:#ff405d}.battleResultTitle.victory{color:#ffd64a}.battleResultTitle.draw{color:#9edcff}.battleResultMessage{margin:0 auto 20px;max-width:420px;color:#d7e3fa;font-size:14px;line-height:1.65}.battleResultActions{display:flex;justify-content:center;gap:10px}.battleResultActions .btn{min-width:120px;padding:12px 20px;font-size:14px}@keyframes resultReveal{0%{opacity:0;transform:scale(.55) translateY(18px);filter:blur(8px)}65%{opacity:1;transform:scale(1.06);filter:blur(0)}100%{transform:scale(1)}}body.spectator-view .battleMoveOverlay,body.spectator-view .battleArenaSide .battleControls{display:none!important}body.spectator-view .battleArenaSide{pointer-events:none!important}
+
+.loginRewardBanner{position:fixed;inset:0;z-index:38;display:grid;place-items:center;padding:14px;background:rgba(3,8,20,.78);backdrop-filter:blur(7px)}.loginRewardBanner.hidden{display:none!important}.loginRewardBox{width:min(720px,100%);max-height:92dvh;overflow:auto;padding:clamp(15px,3vw,25px);border:1px solid #52698e;border-radius:22px;background:linear-gradient(145deg,#172847,#0b1427);box-shadow:0 24px 90px #000b}.loginRewardDays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:14px}.loginRewardTile{position:relative;min-height:110px;padding:10px 7px;text-align:center;border:1px solid #34496b;border-radius:13px;background:#0b172b}.loginRewardTile.current{border:2px solid #ffd166;box-shadow:0 0 15px #ffd16644}.loginRewardTile.done{border-color:#60dba0;background:#102b2a}.loginRewardDay{font-size:10px;font-weight:950;color:#a9bbd7;letter-spacing:.08em}.loginRewardIcon{font-size:25px;margin:6px 0}.loginRewardText{font-size:11px;font-weight:850;line-height:1.35}.loginRewardMystery{height:43px;width:43px;margin:4px auto 6px;display:grid;place-items:center;border-radius:11px;font-size:29px;font-weight:1000;color:#fff;background:linear-gradient(145deg,#42266c,#241642);border:2px solid #bd8aff;box-shadow:0 0 13px #a855f755}.loginRewardMystery.expert{background:linear-gradient(145deg,#642536,#311323);border-color:#ff566b;box-shadow:0 0 13px #ff405d55}.dailyQuestRow{padding:11px;border:1px solid #304665;border-radius:12px;background:#0b172a}.dailyQuestBar{height:7px;overflow:hidden;border-radius:9px;background:#293b57}.dailyQuestBar>i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#62e1d5,#7daaff)}.dailyQuestRow .btn{white-space:nowrap}@media(max-width:420px){.loginRewardDays{gap:6px}.loginRewardTile{min-height:105px;padding:8px 4px}.loginRewardText{font-size:10px}}
 </style>
 <script async src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 
@@ -207,7 +209,7 @@
  </div>
 </section>
 <section id="home" class="hidden">
- <div class="row between"><div><div class="eyebrow">PLAYER LOBBY</div><h1 class="heroTitle" id="hello" style="font-size:36px">플레이어</h1></div><div class="row"><button class="btn secondary" id="openGacha">🎲 뽑기</button><button class="btn secondary" id="openBag">🎒 아이템</button><button class="btn secondary" id="logout">로그아웃</button></div></div>
+ <div class="row between"><div><div class="eyebrow">PLAYER LOBBY</div><h1 class="heroTitle" id="hello" style="font-size:36px">플레이어</h1></div><div class="row"><button class="btn gold" id="dailyQuestBtn">📋 일일 퀘스트</button><button class="btn secondary" id="openGacha">🎲 뽑기</button><button class="btn secondary" id="openBag">🎒 아이템</button><button class="btn secondary" id="logout">로그아웃</button></div></div>
  <div class="grid2 section">
   <div class="panel"><h2>내 캐릭터</h2><div id="profile"></div><div class="section"><h3>속성 캐릭터 선택</h3><div class="grid2" id="classSwitch"></div></div><div class="section"><h3>속성 단계 업그레이드</h3><div id="upgradeList"></div></div></div>
   <div class="panel"><h2>친구와 온라인 대전</h2><p class="sub tiny">6자리 방 코드로 최대 4명이 함께 접속해.</p><div class="row"><button class="btn" id="createRoom">＋ 방 만들기</button><input class="field" id="roomInput" maxlength="6" inputmode="numeric" placeholder="6자리 코드" style="max-width:140px"><button class="btn secondary" id="joinRoom">참가</button></div>
@@ -246,6 +248,7 @@
 </section>
 <section id="adminView" class="hidden"><div class="row between"><div><div class="eyebrow">ADMIN ITEM ROOM</div><h1 class="heroTitle" style="font-size:34px">관리자 아이템 룸</h1><p class="tiny muted">37종의 기술 카드와 모든 속성 연구 자원을 보유한 테스트 공간이야.</p></div><div class="row"><a class="btn secondary" href="https://science-arena-pulse.lovable.app/admin" target="_blank" rel="noopener noreferrer">📊 전체 이용 통계</a><button class="btn secondary" id="adminBag">🎒 전체 아이템 보관함</button><button class="btn danger" id="adminExit">나가기</button></div></div><div class="panel section"><h2>전체 기술 장비 · 37종</h2><div class="row section"><select id="adminWeapon" class="field" style="max-width:340px"></select><button class="btn" id="adminTest">선택 카드로 CPU 테스트</button><span class="tag">전체 카드 보유</span></div><div class="grid3 section" id="adminPreview"></div></div><div class="panel section"><div class="row between"><h2>이 기기의 플레이 기록</h2><button class="btn secondary small" id="refreshRecords">새로고침</button></div><p id="recordState" class="tiny muted">최근 기록은 현재 브라우저에만 저장돼.</p><div style="overflow:auto"><table class="adminTable"><thead><tr><th>일시</th><th>플레이어</th><th>모드</th><th>속성</th><th>결과</th></tr></thead><tbody id="recordRows"></tbody></table></div></div></section>
 </main>
+<div id="loginRewardBanner" class="loginRewardBanner hidden" role="dialog" aria-modal="true"><div class="loginRewardBox" id="loginRewardContent"></div></div>
 <div id="resultScreen" class="battleResultScreen hidden" role="dialog" aria-modal="true" aria-live="assertive"><div class="battleResultPanel"><div class="eyebrow" id="resultEyebrow">MATCH RESULT</div><h1 id="resultTitle" class="battleResultTitle">DEFEAT</h1><p id="resultMessage" class="battleResultMessage"></p><div class="battleResultActions"><button class="btn danger" id="resultExit" type="button">나가기</button><button class="btn gold hidden" id="resultSpectate" type="button">관전</button></div></div></div>
 <div class="modal hidden" id="modal"><div class="modalbox"><button class="close" id="modalClose">✕</button><div id="modalBody"></div></div></div>
 <script>
@@ -278,7 +281,39 @@ for(const attr of ORDER){for(const tier of ['basic','advanced','expert']){CARD_S
 const KILLER_CARD_ID='killer_universal';
 CARDS.push({id:KILLER_CARD_ID,attr:'all',tier:'killer',name:'궁극통일장: 만유의 상호작용',desc:'네 가지 기본 상호작용을 하나로 묶으려는 통일 이론의 발상에 물질과 에너지의 흐름을 결합한 가상 궁극 기술. 모든 속성에 장착할 수 있다.',kind:'unify',damage:0});
 const CARD_BY_ID = Object.fromEntries(CARDS.map(c=>[c.id,c]));
-const DEFAULTS = () => ({version:2,nick:'',wallet:100,attr:'chem',levels:{chem:0,phys:0,earth:0,bio:0},resources:{chem:0,phys:0,earth:0,bio:0},inventory:[],equipped:{chem:null,phys:null,earth:null,bio:null},wins:0,losses:0,draws:0,tutorialCompleted:false});
+const DEFAULTS = () => ({version:2,nick:'',wallet:100,attr:'chem',levels:{chem:0,phys:0,earth:0,bio:0},resources:{chem:0,phys:0,earth:0,bio:0},inventory:[],equipped:{chem:null,phys:null,earth:null,bio:null},wins:0,losses:0,draws:0,tutorialCompleted:false,loginStreak:0,loginLastDate:'',loginClaimedDate:'',dailyQuestState:null});
+const DAILY_QUEST_POOL=[
+ {id:'attack30',title:'공격 버튼으로 누적 30 피해 주기',metric:'attackDamage',target:30,reward:5,difficulty:'쉬움'},
+ {id:'attack60',title:'공격 버튼으로 누적 60 피해 주기',metric:'attackDamage',target:60,reward:8,difficulty:'보통'},
+ {id:'attack100',title:'공격 버튼으로 누적 100 피해 주기',metric:'attackDamage',target:100,reward:12,difficulty:'어려움'},
+ {id:'hits4',title:'공격을 4회 성공시키기',metric:'attackHits',target:4,reward:5,difficulty:'쉬움'},
+ {id:'hits8',title:'공격을 8회 성공시키기',metric:'attackHits',target:8,reward:9,difficulty:'보통'},
+ {id:'pulse5',title:'수집 펄스로 에너지 구슬 5개 모으기',metric:'pulseOrbs',target:5,reward:5,difficulty:'쉬움'},
+ {id:'pulse10',title:'수집 펄스로 에너지 구슬 10개 모으기',metric:'pulseOrbs',target:10,reward:9,difficulty:'보통'},
+ {id:'pulse3',title:'수집 펄스 3회 사용하기',metric:'pulseUses',target:3,reward:5,difficulty:'쉬움'},
+ {id:'pulse6',title:'수집 펄스 6회 사용하기',metric:'pulseUses',target:6,reward:8,difficulty:'보통'},
+ {id:'orbs10',title:'에너지 구슬 10개 획득하기',metric:'orbsCollected',target:10,reward:5,difficulty:'쉬움'},
+ {id:'orbs20',title:'에너지 구슬 20개 획득하기',metric:'orbsCollected',target:20,reward:10,difficulty:'어려움'},
+ {id:'skill2',title:'속성 스킬 2회 사용하기',metric:'skillUses',target:2,reward:5,difficulty:'쉬움'},
+ {id:'skill4',title:'속성 스킬 4회 사용하기',metric:'skillUses',target:4,reward:9,difficulty:'보통'},
+ {id:'skillDamage40',title:'속성 스킬로 누적 40 피해 주기',metric:'skillDamage',target:40,reward:8,difficulty:'보통'},
+ {id:'skillDamage80',title:'속성 스킬로 누적 80 피해 주기',metric:'skillDamage',target:80,reward:12,difficulty:'어려움'},
+ {id:'win1',title:'대전에서 1회 승리하기',metric:'wins',target:1,reward:10,difficulty:'보통'},
+ {id:'win2',title:'대전에서 2회 승리하기',metric:'wins',target:2,reward:15,difficulty:'어려움'},
+ {id:'matches2',title:'대전 2회 완료하기',metric:'matches',target:2,reward:5,difficulty:'쉬움'},
+ {id:'matches4',title:'대전 4회 완료하기',metric:'matches',target:4,reward:10,difficulty:'보통'},
+ {id:'station1',title:'관측소 1개 점령하기',metric:'stationCaptures',target:1,reward:6,difficulty:'쉬움'},
+ {id:'station3',title:'관측소 3개 점령하기',metric:'stationCaptures',target:3,reward:12,difficulty:'어려움'},
+ {id:'survive90',title:'대전에서 누적 90초 생존하기',metric:'surviveSeconds',target:90,reward:5,difficulty:'쉬움'},
+ {id:'survive180',title:'대전에서 누적 180초 생존하기',metric:'surviveSeconds',target:180,reward:10,difficulty:'보통'},
+ {id:'teleport1',title:'관측소 이동 1회 사용하기',metric:'teleports',target:1,reward:5,difficulty:'쉬움'},
+ {id:'teleport3',title:'관측소 이동 3회 사용하기',metric:'teleports',target:3,reward:8,difficulty:'보통'},
+ {id:'score10',title:'대전에서 점수 10점 획득하기',metric:'score',target:10,reward:6,difficulty:'보통'},
+ {id:'score20',title:'대전에서 점수 20점 획득하기',metric:'score',target:20,reward:10,difficulty:'어려움'},
+ {id:'heal20',title:'관측소에서 체력 20 회복하기',metric:'healedHP',target:20,reward:8,difficulty:'보통'},
+ {id:'cpuWin',title:'CPU 연습전에서 1회 승리하기',metric:'cpuWins',target:1,reward:8,difficulty:'보통'},
+ {id:'onlineWin',title:'온라인 대전에서 1회 승리하기',metric:'onlineWins',target:1,reward:10,difficulty:'어려움'}
+];
 let S=DEFAULTS(), selectedStarter='chem', currentTab='all', activeView='splashScreen';
 let peer=null, conn=null, room={mode:null,code:null,isHost:false,connected:false,participants:[],clientSlot:2,ready:false};
 let splashTimer=null,tutorialSession=false,tutorialStepIndex=0;
@@ -424,6 +459,19 @@ function renderProfile(){const a=S.attr,card=currentCard();$('hello').textConten
 }
 function renderResources(){$('resources').innerHTML=ORDER.map(a=>`<div class="resource"><div class="tiny muted">${ATTR[a].icon} ${ATTR[a].name}</div><b style="color:${ATTR[a].resourceColor}">${resourceCount(a)} ${ATTR[a].energy}</b></div>`).join('')}
 function renderAll(){renderTop();renderProfile();renderResources();}
+
+function getKstDateKey(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const v=t=>p.find(x=>x.type===t)?.value||'';return v('year')+'-'+v('month')+'-'+v('day');}
+function ensureDailyQuestState(){const today=getKstDateKey(),old=S.dailyQuestState;if(old&&old.date===today&&Array.isArray(old.ids)&&old.ids.length===5)return old;let seed=0;for(const ch of String(S.nick||'player')+'|'+today)seed=(Math.imul(seed,31)+ch.charCodeAt(0))>>>0;const pool=DAILY_QUEST_POOL.slice(),ids=[];while(ids.length<5&&pool.length){seed=(Math.imul(seed,1664525)+1013904223)>>>0;ids.push(pool.splice(seed%pool.length,1)[0].id);}S.dailyQuestState={date:today,ids,progress:{},claimed:[]};save();return S.dailyQuestState;}
+function registerDailyLogin(){const today=getKstDateKey(),last=S.loginLastDate||'';if(last!==today){const now=new Date(today+'T00:00:00+09:00').getTime(),before=last?new Date(last+'T00:00:00+09:00').getTime():0,gap=before?Math.round((now-before)/86400000):0;S.loginStreak=gap===1?(Number(S.loginStreak)>=6?1:Number(S.loginStreak||0)+1):1;S.loginLastDate=today;}ensureDailyQuestState();save();}
+function freeRewardCard(tier){const pool=CARDS.filter(c=>c.tier===tier&&!S.inventory.includes(c.id));if(!pool.length){S.resources[S.attr]+=tier==='advanced'?8:14;return '해당 등급 카드를 모두 보유해 '+ATTR[S.attr].name+' 연구 에너지로 교환했어.';}const c=pool[Math.floor(Math.random()*pool.length)];S.inventory.push(c.id);if(c.attr!=='all'&&!S.equipped[c.attr])S.equipped[c.attr]=c.id;return ATTR[c.attr].icon+' '+c.name+' ('+TIER[c.tier].name+') 획득!';}
+function claimLoginReward(){const today=getKstDateKey();if(S.loginClaimedDate===today)return;const d=Math.min(6,Math.max(1,Number(S.loginStreak)||1));let msg='';if(d===1||d===3){S.wallet+=10;msg='승리 에너지 10개를 받았어.';}if(d===2||d===4){S.resources[S.attr]+=5;msg=ATTR[S.attr].name+' 연구 에너지 5개를 받았어.';}if(d===5)msg='랜덤 응용 카드: '+freeRewardCard('advanced');if(d===6)msg='랜덤 심화 카드: '+freeRewardCard('expert');S.loginClaimedDate=today;save();renderAll();showLoginRewardBanner(msg);}
+function showLoginRewardBanner(message=''){const d=Math.min(6,Math.max(1,Number(S.loginStreak)||1)),today=getKstDateKey(),claimed=S.loginClaimedDate===today;const labels=['승리 에너지 10','속성 연구 에너지 5','승리 에너지 10','속성 연구 에너지 5','랜덤 응용 카드','랜덤 심화 카드'],icons=['⚡','🧪','⚡','🧪','',''];const tiles=labels.map((label,i)=>{const n=i+1,done=n<d||(claimed&&n===d),current=n===d,mystery=n>=5;return '<div class="loginRewardTile '+(done?'done ':'')+(current?'current':'')+'"><div class="loginRewardDay">'+(done?'✓ 완료':'DAY '+n+(current?' · 오늘':''))+'</div>'+(mystery?'<div class="loginRewardMystery '+(n===6?'expert':'')+'">'+(done?'✓':'?')+'</div>':'<div class="loginRewardIcon">'+icons[i]+'</div>')+'<div class="loginRewardText">'+label+'</div></div>';}).join('');$('loginRewardContent').innerHTML='<div class="row between"><div><div class="eyebrow">DAILY LOGIN BONUS</div><h2 style="margin:4px 0 0">🎁 접속 보상</h2></div><button class="tab" id="closeLoginReward" type="button">닫기 ✕</button></div><p class="sub tiny section">연속 접속 '+d+'일차 · 6일차까지 보상을 모아 봐! 하루를 건너뛰면 1일차부터 다시 시작해.</p><div class="loginRewardDays">'+tiles+'</div>'+(message?'<div class="notice section">'+escapeHtml(message)+'</div>':'')+'<div class="row between section"><span class="tiny muted">'+(claimed?'오늘 보상은 이미 받았어.':'오늘 보상을 눌러서 획득해!')+'</span><button class="btn '+(claimed?'secondary':'gold')+'" id="claimLoginReward" '+(claimed?'disabled':'')+'>'+(claimed?'획득 완료':'획득하기')+'</button></div>';$('loginRewardBanner').classList.remove('hidden');$('closeLoginReward').onclick=()=>$('loginRewardBanner').classList.add('hidden');$('claimLoginReward').onclick=claimLoginReward;}
+function addDailyQuestProgress(metric,amount=1){if(!S.nick||!Number.isFinite(Number(amount))||Number(amount)<=0)return;const st=ensureDailyQuestState();let changed=false;for(const id of st.ids){const q=DAILY_QUEST_POOL.find(x=>x.id===id);if(q&&q.metric===metric){const old=Number(st.progress[id]||0),next=Math.min(q.target,old+Number(amount));if(next>old){st.progress[id]=next;changed=true;}}}if(changed){save();if(!$('modal').classList.contains('hidden')&&$('modalBody').querySelector('#dailyQuestList'))openDailyQuests();}}
+function recordQuestProgress(player,metric,amount=1){if(!player||!Number.isFinite(Number(amount))||Number(amount)<=0)return;if(player.slot===side){addDailyQuestProgress(metric,Number(amount));return;}if(battleMode==='onlineHost'){const part=(room.participants||[]).find(x=>x.slot===player.slot);if(part?.conn?.open)try{part.conn.send({type:'questProgress',metric,amount:Number(amount)});}catch(e){}}}
+function renderDailyQuestList(){const st=ensureDailyQuestState(),done=st.ids.filter(id=>Number(st.progress[id]||0)>=(DAILY_QUEST_POOL.find(q=>q.id===id)?.target||Infinity)).length;const rows=st.ids.map(id=>{const q=DAILY_QUEST_POOL.find(x=>x.id===id);if(!q)return '';const v=Math.min(q.target,Number(st.progress[id]||0)),ready=v>=q.target,claimed=st.claimed.includes(id),pct=Math.round(v/q.target*100);return '<div class="dailyQuestRow section"><div class="row between"><b>'+escapeHtml(q.title)+'</b><span class="tag">'+q.difficulty+'</span></div><div class="row between tiny muted section"><span>'+Math.floor(v)+' / '+q.target+'</span><b>⚡ '+q.reward+'</b></div><div class="dailyQuestBar section"><i style="width:'+pct+'%"></i></div><div class="row between section"><span class="tiny muted">'+(claimed?'보상 수령 완료':ready?'퀘스트 완료!':'진행 중')+'</span><button class="btn small '+(claimed?'secondary':'gold')+'" data-claim-quest="'+q.id+'" '+(!ready||claimed?'disabled':'')+'>'+(claimed?'획득 완료':ready?'보상 받기':'미완료')+'</button></div></div>';}).join('');return '<div class="eyebrow">DAILY QUEST · '+st.date+'</div><h2 style="margin:5px 0">📋 오늘의 일일 퀘스트</h2><p class="tiny muted">30종 중 무작위 5개 · 매일 한국 시간 자정에 새 퀘스트가 열려.</p><div class="notice section">완료 '+done+' / 5개 · 보상은 승리 에너지로 지급돼.</div><div id="dailyQuestList">'+rows+'</div>';}
+function openDailyQuests(){ensureDailyQuestState();modal(renderDailyQuestList());document.querySelectorAll('[data-claim-quest]').forEach(b=>b.onclick=()=>claimDailyQuest(b.dataset.claimQuest));}
+function claimDailyQuest(id){const st=ensureDailyQuestState(),q=DAILY_QUEST_POOL.find(x=>x.id===id);if(!q||!st.ids.includes(id)||st.claimed.includes(id)||Number(st.progress[id]||0)<q.target)return;S.wallet+=q.reward;st.claimed.push(id);save();renderAll();openDailyQuests();}
+
 function enterHome(){show('home');renderAll()}
 function begin(){
  const nick=cleanNick($('nickname').value),password=$('playerPassword').value;
@@ -446,8 +494,8 @@ function begin(){
  loadPlayerProfile(nick);
  const needsTutorial=!S.tutorialCompleted;
  S.nick=nick;S.attr=selectedStarter;save();$('playerPassword').value='';startTelemetrySession();
- if(needsTutorial){tutorialSession=true;tutorialStepIndex=0;startMatch('cpu');}
- else enterHome();
+ registerDailyLogin();if(needsTutorial){tutorialSession=true;tutorialStepIndex=0;startMatch('cpu');}
+ else enterHome();showLoginRewardBanner();
 }
 function upgrade(attr){const lvl=Number(S.levels[attr]||0),cost=lvl===0?100:250;if(lvl>=2||resourceCount(attr)<cost)return;S.resources[attr]-=cost;S.levels[attr]=lvl+1;save();renderAll();$('roomStatus').textContent=`${ATTR[attr].name} 캐릭터가 ${charTier(attr)} 단계로 성장했어.`;}
 function chooseRandomTier(){const r=Math.random();if(r<TIER.killer.weight)return 'killer';const ordinary=(r-TIER.killer.weight)/(1-TIER.killer.weight);return ordinary<TIER.basic.weight?'basic':ordinary<TIER.basic.weight+TIER.advanced.weight?'advanced':'expert'}
@@ -557,7 +605,7 @@ function bindConnection(c,isHost){
   if(isHost){
    const slot=c.playerSlot;
    room.participants=(room.participants||[]).filter(p=>p.conn!==c);
-   if(world&&battleMode==='onlineHost'&&slot){const player=world.players.find(p=>p.slot===slot);if(player)player.hp=0;evaluateMatchEnd();}
+   if(world&&battleMode==='onlineHost'&&slot){const player=world.players.find(p=>p.slot===slot);if(player){player.hp=0;removePlayerStation(player);}evaluateMatchEnd();}
    renderRoom();setRoomStatus('참가자 연결 종료 · '+(room.participants.length+1)+'/4명');
   }else{
    room.connected=false;
@@ -610,7 +658,8 @@ function handlePeerData(m,isHost,c){
   const p=world.players.find(x=>x.slot===c.playerSlot);if(!p||p.hp<=0)return;
   if(m.action==='skill')activateSkill(p);if(m.action==='attack')attackPlayer(p);if(m.action==='pulse')collectPulse(p);if(m.action==='teleport')teleportToStation(p);return;
  }
- if(m.type==='matchEnd'&&!isHost&&battleMode==='onlineClient'){finishClient(m.result||'draw');}
+ if(m.type==='questProgress'&&!isHost&&battleMode==='onlineClient'){addDailyQuestProgress(String(m.metric||''),Number(m.amount)||0);return;}
+  if(m.type==='matchEnd'&&!isHost&&battleMode==='onlineClient'){finishClient(m.result||'draw');}
 }
 function disconnectRoom(){
  try{if(conn)conn.close();if(peer)peer.destroy();}catch{}
@@ -653,12 +702,12 @@ function startMatch(mode,opponent=null,cardOverride=null,sharedWorld=null,client
  localInput={up:false,down:false,left:false,right:false};
  const meProfile=cardOverride?{...getProfileForBattle(),attr:cardOverride.attr==='all'?S.attr:cardOverride.attr,tier:TIER[cardOverride.tier].n,cardId:cardOverride.id}:getProfileForBattle();
  const foeProfiles=Array.isArray(opponent)?opponent:(opponent?[opponent]:[]);
- const spawnPoints=[[180,550],[1620,550],[900,155],[900,945]];
- const newPlayers=[createPlayer(meProfile,1,...spawnPoints[0])];
- foeProfiles.forEach((profile,i)=>{const slot=Number(profile.slot)||i+2;newPlayers.push(createPlayer(profile,slot,...(spawnPoints[slot-1]||spawnPoints[i+1]||spawnPoints[1])));});
+ const baseForAttr=attr=>({chem:[430,250],phys:[1370,300],earth:[900,900],bio:[900,200]}[attr]||[900,550]);
+ const newPlayers=[createPlayer(meProfile,1,...baseForAttr(meProfile.attr))];
+ foeProfiles.forEach((profile,i)=>{const slot=Number(profile.slot)||i+2;newPlayers.push(createPlayer(profile,slot,...baseForAttr(profile.attr)));});
  if(mode==='cpu'&&!foeProfiles.length){
   const attr=ORDER[(ORDER.indexOf(meProfile.attr)+1+Math.floor(Math.random()*3))%4];
-  newPlayers.push(createPlayer({nick:'ARENA BOT',attr:attr,tier:Math.floor(Math.random()*2),cardId:null},2,...spawnPoints[1],true));
+  newPlayers.push(createPlayer({nick:'ARENA BOT',attr:attr,tier:Math.floor(Math.random()*2),cardId:null},2,...baseForAttr(attr),true));
  }
  world=sharedWorld||{width:1800,height:1100,time:90,players:newPlayers,orbs:[],stations:[{x:430,y:250,attr:'chem',owner:0,progress:0,hold:0,siegeTimer:0},{x:1370,y:300,attr:'phys',owner:0,progress:0,hold:0,siegeTimer:0},{x:900,y:900,attr:'earth',owner:0,progress:0,hold:0,siegeTimer:0},{x:900,y:200,attr:'bio',owner:0,progress:0,hold:0,siegeTimer:0}],hazards:[{id:'acid',x:520,y:700,r:65,phase:0,type:'acid'},{id:'thermal1',x:900,y:520,r:70,phase:0,type:'thermal'},{id:'thermal2',x:1300,y:800,r:75,phase:2,type:'thermal'},{id:'thermal3',x:300,y:350,r:60,phase:1,type:'thermal'},{id:'acid2',x:1500,y:420,r:58,phase:2,type:'acid'}],tick:0,eventSchedule:makeEventSchedule(),eventIndex:0,activeEvent:null,ended:false,playerContact:false,collisionContacts:{}};
  if(!sharedWorld){for(let i=0;i<5;i++)spawnOrb();}
@@ -776,13 +825,14 @@ function startSimulation(){if(simTimer)clearInterval(simTimer);lastFrame=perform
 function startRenderOnly(){if(simTimer)clearInterval(simTimer);if(raf)cancelAnimationFrame(raf);drawLoop();}
 function drawLoop(){drawArena();if(!matchEnded)raf=requestAnimationFrame(drawLoop);}
 function setInput(name,val){if(!world||matchEnded||spectatorMode)return;if(battleMode==='onlineClient'){if(name==='skill'||name==='attack'||name==='pulse'||name==='teleport'){conn?.send({type:'action',action:name});return;}localInput[name]=val;conn?.send({type:'input',input:{...localInput}});return;}const p=world.players.find(x=>x.slot===side)||world.players[0];if(name==='skill'){activateSkill(p);return;}if(name==='attack'){attackPlayer(p);return;}if(name==='pulse'){collectPulse(p);return;}if(name==='teleport'){teleportToStation(p);return;}p.input[name]=val;}
-function teleportToStation(p){if(!p||!world||(p.teleportCooldown||0)>0)return;if(world.activeEvent&&p.attr!==world.activeEvent.safeAttr&&(p.omniGuard||0)<=0){eliminateForMovingDuringEvent(p);return;}const station=world.stations.find(s=>s.attr===p.attr);if(!station){$('combatLog').textContent='현재 속성의 관측소를 찾지 못했어.';return;}p.x=station.x;p.y=station.y;p.teleportCooldown=12;p.teleportFlash=.7;$('combatLog').textContent=ATTR[p.attr].icon+' '+p.nick+' · '+({chem:'중화 관측소',phys:'유도 관측소',earth:'기후 관측소',bio:'유전 관측소'}[p.attr])+'로 순간 이동!';}
-function attackPlayer(p){if(!p||!world||p.hp<=0)return;if((p.attackCooldown||0)>0){$('combatLog').textContent='공격 재사용까지 '+p.attackCooldown.toFixed(1)+'초 남았어.';return;}const target=world.players.filter(q=>q.slot!==p.slot&&q.hp>0).map(q=>({p:q,d:Math.hypot(q.x-p.x,q.y-p.y)})).filter(x=>x.d<=88).sort((a,b)=>a.d-b.d)[0];if(!target){$('combatLog').textContent='상대가 사거리 밖이야. 더 가까이 다가가 줘!';return;}const dx=target.p.x-p.x,dy=target.p.y-p.y;p.attackFX={time:.82,duration:.82,attr:p.attr,angle:Math.atan2(dy,dx),distance:target.d};target.p.hp=Math.max(0,target.p.hp-5);target.p.damageFlash=.82;p.attackCooldown=7;$('combatLog').textContent=p.nick+' 공격 성공! '+target.p.nick+' 체력 -5 · '+ATTR[p.attr].name+' 임팩트! 재사용 대기 7초';}
-function activateSkill(p){if(!p||p.cooldown>0)return;const card=CARD_BY_ID[p.cardId]||CARDS.find(c=>c.attr===p.attr&&c.tier==='basic');const isKiller=card.id===KILLER_CARD_ID;const tier=Math.max(TIER[card.tier].n,p.tier||0);const radius=isKiller?440:95+tier*25,duration=isKiller?9:3+tier*1.2;
+function teleportToStation(p){if(!p||!world||(p.teleportCooldown||0)>0)return;if(world.activeEvent&&p.attr!==world.activeEvent.safeAttr&&(p.omniGuard||0)<=0){eliminateForMovingDuringEvent(p);return;}const station=world.stations.find(s=>s.attr===p.attr);if(!station){$('combatLog').textContent='현재 속성의 관측소를 찾지 못했어.';return;}p.x=station.x;p.y=station.y;p.teleportCooldown=12;p.teleportFlash=.7;recordQuestProgress(p,'teleports',1);$('combatLog').textContent=ATTR[p.attr].icon+' '+p.nick+' · '+({chem:'중화 관측소',phys:'유도 관측소',earth:'기후 관측소',bio:'유전 관측소'}[p.attr])+'로 순간 이동!';}
+function removePlayerStation(player){if(!world||!player)return;world.stations=world.stations.filter(st=>st.attr!==player.attr);}
+ function attackPlayer(p){if(!p||!world||p.hp<=0)return;if((p.attackCooldown||0)>0){$('combatLog').textContent='공격 재사용까지 '+p.attackCooldown.toFixed(1)+'초 남았어.';return;}const target=world.players.filter(q=>q.slot!==p.slot&&q.hp>0).map(q=>({p:q,d:Math.hypot(q.x-p.x,q.y-p.y)})).filter(x=>x.d<=88).sort((a,b)=>a.d-b.d)[0];if(!target){$('combatLog').textContent='상대가 사거리 밖이야. 더 가까이 다가가 줘!';return;}const dx=target.p.x-p.x,dy=target.p.y-p.y;p.attackFX={time:.82,duration:.82,attr:p.attr,angle:Math.atan2(dy,dx),distance:target.d};target.p.hp=Math.max(0,target.p.hp-5);target.p.damageFlash=.82;if(target.p.hp<=0)removePlayerStation(target.p);recordQuestProgress(p,'attackDamage',5);recordQuestProgress(p,'attackHits',1);p.attackCooldown=7;$('combatLog').textContent=p.nick+' 공격 성공! '+target.p.nick+' 체력 -5 · '+ATTR[p.attr].name+' 임팩트! 재사용 대기 7초';}
+function activateSkill(p){if(!p||p.cooldown>0)return;const card=CARD_BY_ID[p.cardId]||CARDS.find(c=>c.attr===p.attr&&c.tier==='basic');const isKiller=card.id===KILLER_CARD_ID;const tier=Math.max(TIER[card.tier].n,p.tier||0);const radius=isKiller?440:95+tier*25,duration=isKiller?9:3+tier*1.2;const hpBefore=world.players.filter(q=>q.slot!==p.slot&&q.hp>0).reduce((sum,q)=>sum+q.hp,0);recordQuestProgress(p,'skillUses',1);
  const kind=card.kind;p.activeName=card.name;p.activeTimer=duration;p.skillNoticeTimer=1.8;p.cooldown=cooldown(card);p.skillTier=tier;p.skillMotion=isKiller?1.8:.9;p.skillMotionKind=kind;p.skillMotionColor=ATTR[p.attr].color;
- if(isKiller){world.players.filter(q=>q.slot!==p.slot&&q.hp>0).forEach(q=>{q.hp=Math.min(q.hp,1);q.damageFlash=.9;});p.hp=100;p.shield=duration;p.boost=duration;p.speedFactor=2.15;p.magnet=duration;p.magnetRadius=520;p.sense=duration;p.zone=duration;p.zoneRadius=260;p.omniGuard=duration;p.score+=4;p.energy+=5;world.hazards=world.hazards.filter(h=>Math.hypot(h.x-p.x,h.y-p.y)>radius*.7);spawnOrbNear(p);spawnOrbNear(p);spawnOrbNear(p);$('combatLog').textContent='🌈 '+card.name+' 발동! 모든 상대 HP 1 · 내 HP 완전 회복 · 9초간 전 속성 보호와 초가속!';return;}
+ if(isKiller){world.players.filter(q=>q.slot!==p.slot&&q.hp>0).forEach(q=>{q.hp=Math.min(q.hp,1);q.damageFlash=.9;});p.hp=100;p.shield=duration;p.boost=duration;p.speedFactor=2.15;p.magnet=duration;p.magnetRadius=520;p.sense=duration;p.zone=duration;p.zoneRadius=260;p.omniGuard=duration;p.score+=4;p.energy+=5;world.hazards=world.hazards.filter(h=>Math.hypot(h.x-p.x,h.y-p.y)>radius*.7);recordQuestProgress(p,'skillDamage',Math.max(0,hpBefore-world.players.filter(q=>q.slot!==p.slot).reduce((sum,q)=>sum+q.hp,0)));spawnOrbNear(p);spawnOrbNear(p);spawnOrbNear(p);$('combatLog').textContent='🌈 '+card.name+' 발동! 모든 상대 HP 1 · 내 HP 완전 회복 · 9초간 전 속성 보호와 초가속!';return;}
  // Every regular skill halves the current HP of each living opponent.
- world.players.filter(q=>q.slot!==p.slot&&q.hp>0).forEach(q=>{q.hp=Math.max(0,q.hp*0.5);q.damageFlash=.55;});
+ world.players.filter(q=>q.slot!==p.slot&&q.hp>0).forEach(q=>{q.hp=Math.max(0,q.hp*0.5);q.damageFlash=.55;if(q.hp<=0)removePlayerStation(q);});recordQuestProgress(p,'skillDamage',Math.max(0,hpBefore-world.players.filter(q=>q.slot!==p.slot).reduce((sum,q)=>sum+q.hp,0)));
  if(kind==='boost'){p.boost=duration;p.speedFactor=1.45+tier*.12;}
  if(kind==='shield'){p.shield=duration;}
  if(kind==='attract'){p.magnet=duration;p.magnetRadius=radius;}
@@ -797,7 +847,7 @@ function collectPulse(p){
  if(!p||p.pulseCD>0)return;
  const radius=115+(p.tier||0)*14;let got=0;
  for(let i=world.orbs.length-1;i>=0;i--){const o=world.orbs[i];if(Math.hypot(p.x-o.x,p.y-o.y)<=radius){p.score+=1;p.energy+=1;world.orbs.splice(i,1);got++;}}
- p.pulseCD=4.2-(p.tier||0)*.35;
+ p.pulseCD=4.2-(p.tier||0)*.35;recordQuestProgress(p,'pulseUses',1);if(got){recordQuestProgress(p,'pulseOrbs',got);recordQuestProgress(p,'orbsCollected',got);recordQuestProgress(p,'score',got);}
  $('combatLog').textContent=got?`${p.nick} 수집 펄스! 에너지 구슬 ${got}개 획득 · 점수 +${got}`:'수집 펄스 발생! 범위 안에 에너지 구슬이 없어.';
 }
 function spawnOrbNear(p){for(let i=0;i<2;i++){let a=Math.random()*6.28,d=40+Math.random()*35;world.orbs.push({x:clamp(p.x+Math.cos(a)*d,35,world.width-35),y:clamp(p.y+Math.sin(a)*d,35,world.height-35),phase:0});}}
@@ -811,7 +861,8 @@ function stepWorld(dt){
   p.boost=Math.max(0,p.boost-dt);p.shield=Math.max(0,p.shield-dt);p.magnet=Math.max(0,p.magnet-dt);p.zone=Math.max(0,p.zone-dt);p.sense=Math.max(0,p.sense-dt);p.omniGuard=Math.max(0,(p.omniGuard||0)-dt);p.boostDash=Math.max(0,(p.boostDash||0)-dt);
   p.activeTimer=Math.max(0,p.activeTimer-dt);p.skillMotion=Math.max(0,(p.skillMotion||0)-dt);if(p.attackFX){p.attackFX.time=Math.max(0,p.attackFX.time-dt);if(p.attackFX.time<=0)p.attackFX=null;}p.damageFlash=Math.max(0,(p.damageFlash||0)-dt);p.resourceFlash=Math.max(0,(p.resourceFlash||0)-dt);p.healFlash=Math.max(0,(p.healFlash||0)-dt);
   if(p.hp<=0)continue;
-  if(p.isCPU)cpuThink(p,dt);
+  p.questSurvivalRemainder=(p.questSurvivalRemainder||0)+dt;if(p.questSurvivalRemainder>=5){const survived=Math.floor(p.questSurvivalRemainder/5)*5;p.questSurvivalRemainder-=survived;recordQuestProgress(p,'surviveSeconds',survived);}
+   if(p.isCPU)cpuThink(p,dt);
   const dx=(p.input.right?1:0)-(p.input.left?1:0),dy=(p.input.down?1:0)-(p.input.up?1:0);
   if(world.activeEvent&&p.attr!==world.activeEvent.safeAttr&&(p.omniGuard||0)<=0&&Math.hypot(dx,dy)>.01){eliminateForMovingDuringEvent(p);if(world.ended)return;continue;}
   const len=Math.hypot(dx,dy)||1;let speed=190*(p.boost>0?(p.speedFactor||1.45):1);
@@ -843,11 +894,11 @@ function stepWorld(dt){
   }
  }
  for(const p of world.players.filter(p=>p.hp>0)){
-  for(let i=world.orbs.length-1;i>=0;i--){const o=world.orbs[i];if(Math.hypot(p.x-o.x,p.y-o.y)<(p.sense>0?40:25)){p.score+=1;p.energy+=1;world.orbs.splice(i,1);$('combatLog').textContent=p.nick+' 에너지 구슬 획득! 점수 +1';}}
+  for(let i=world.orbs.length-1;i>=0;i--){const o=world.orbs[i];if(Math.hypot(p.x-o.x,p.y-o.y)<(p.sense>0?40:25)){p.score+=1;p.energy+=1;world.orbs.splice(i,1);recordQuestProgress(p,'orbsCollected',1);recordQuestProgress(p,'score',1);$('combatLog').textContent=p.nick+' 에너지 구슬 획득! 점수 +1';}}
  }
  for(const st of world.stations){
   const near=world.players.filter(p=>p.hp>0&&Math.hypot(p.x-st.x,p.y-st.y)<(p.zone>0?92:66));
-  if(near.length===1){const p=near[0];if(st.owner===p.slot){if(st.attr===p.attr){p.hp=Math.min(100,p.hp+10*dt);if(p.hp<100)p.healFlash=.15;}}else{if(st.capture!==p.slot){st.capture=p.slot;st.progress=0;}st.progress+=dt;if(st.progress>=1.3){st.owner=p.slot;st.progress=0;st.hold=0;}}}
+  if(near.length===1){const p=near[0];if(st.owner===p.slot){if(st.attr===p.attr){const oldHP=p.hp;p.hp=Math.min(100,p.hp+10*dt);const healed=p.hp-oldHP;p.questHealRemainder=(p.questHealRemainder||0)+healed;if(p.questHealRemainder>=1){const whole=Math.floor(p.questHealRemainder);p.questHealRemainder-=whole;recordQuestProgress(p,'healedHP',whole);}if(p.hp<100)p.healFlash=.15;}}else{if(st.capture!==p.slot){st.capture=p.slot;st.progress=0;}st.progress+=dt;if(st.progress>=1.3){st.owner=p.slot;st.progress=0;st.hold=0;recordQuestProgress(p,'stationCaptures',1);}}}
   else if(near.length>1)st.progress=Math.max(0,st.progress-dt*.5);
   const defender=world.players.find(p=>p.attr===st.attr),invader=world.players.find(p=>p.slot===st.owner&&p.slot!==defender?.slot);
   if(defender&&invader&&st.owner!==defender.slot){const invaderOn=Math.hypot(invader.x-st.x,invader.y-st.y)<66,defenderOn=defender.hp>0&&Math.hypot(defender.x-st.x,defender.y-st.y)<66;if(invaderOn&&!defenderOn)st.siegeTimer=(st.siegeTimer||0)+dt;if((st.siegeTimer||0)>=5){finishHost('win',invader.slot);return;}}
@@ -867,10 +918,7 @@ function finishHost(result,winnerSlot){
  if(winnerSlot===undefined){winnerSlot=result==='win'?1:result==='lose'?(world.players.find(p=>p.slot!==1&&p.hp>0)?.slot||null):null;}
  const localResult=winnerSlot===1?'win':winnerSlot===null?'draw':'lose';
  matchEnded=true;world.ended=true;if(simTimer)clearInterval(simTimer);
- if(localResult==='win'){
-  matchVictoryReward=battleMode==='onlineHost'?(Math.floor(Math.random()*11)+10):0;
-  S.wallet+=matchVictoryReward;S.wins++;S.resources[S.attr]+=battleMode==='cpu'?1:10;
- }else if(localResult==='lose')S.losses++;
+ const localPlayer=world.players.find(p=>p.slot===1);recordQuestProgress(localPlayer,'matches',1);if(localResult==='win'){recordQuestProgress(localPlayer,'wins',1);if(battleMode==='cpu')recordQuestProgress(localPlayer,'cpuWins',1);if(battleMode==='onlineHost')recordQuestProgress(localPlayer,'onlineWins',1);matchVictoryReward=battleMode==='cpu'?5:(battleMode==='onlineHost'?(Math.floor(Math.random()*11)+10):0);S.wallet+=matchVictoryReward;S.wins++;S.resources[S.attr]+=battleMode==='cpu'?1:10;}else if(localResult==='lose')S.losses++;
  save();renderAll();
  if(battleMode==='onlineHost'){
   (room.participants||[]).forEach(part=>{if(part.conn&&part.conn.open){try{part.conn.send({type:'matchEnd',result:winnerSlot===null?'draw':winnerSlot===part.slot?'win':'lose'});}catch(e){}}});
@@ -879,8 +927,8 @@ function finishHost(result,winnerSlot){
 }
 function finishClient(result){
  if(matchEnded)return;
- matchEnded=true;if(raf)cancelAnimationFrame(raf);
- if(result==='win'){matchVictoryReward=Math.floor(Math.random()*11)+10;S.wallet+=matchVictoryReward;S.wins++;S.resources[S.attr]+=10;}
+ matchEnded=true;if(raf)cancelAnimationFrame(raf);recordQuestProgress(world?.players?.find(p=>p.slot===side),'matches',1);
+ if(result==='win'){recordQuestProgress(world?.players?.find(p=>p.slot===side),'wins',1);recordQuestProgress(world?.players?.find(p=>p.slot===side),'onlineWins',1);matchVictoryReward=Math.floor(Math.random()*11)+10;S.wallet+=matchVictoryReward;S.wins++;S.resources[S.attr]+=10;}
  else if(result==='lose')S.losses++;
  save();renderAll();showResult(result);recordResult(result);
 }
@@ -895,14 +943,14 @@ function evaluateMatchEnd(){
 }
 function eliminateForMovingDuringEvent(p){
  if(!p||p.hp<=0)return;
- p.hp=0;p.damageFlash=.8;p.input={up:false,down:false,left:false,right:false};
+ p.hp=0;p.damageFlash=.8;p.input={up:false,down:false,left:false,right:false};removePlayerStation(p);
  $('combatLog').textContent=p.nick+' · 환경 경보 중 이동하여 즉시 탈락!';
  evaluateMatchEnd();
 }
 function showResult(result){
  const isWin=result==='win',isLose=result==='lose';
  const title=isWin?'VICTORY':isLose?'DEFEAT':'DRAW';
- const message=isWin?(battleMode==='cpu'?'연습 대전에서 승리했어! 속성 연구 에너지를 획득했어.':`대전에서 승리했어! 승리 에너지 ${matchVictoryReward}개와 속성 연구 에너지 10을 획득했어.`):isLose?'이번 대전에서 패배했어. 살아남은 플레이어를 선택해 관전할 수 있어.':'이번 대전은 무승부야.';
+ const message=isWin?(battleMode==='cpu'?'연습 대전에서 승리했어! 승리 에너지 5개와 속성 연구 에너지 1개를 획득했어.':`대전에서 승리했어! 승리 에너지 ${matchVictoryReward}개와 속성 연구 에너지 10을 획득했어.`):isLose?'이번 대전에서 패배했어. 살아남은 플레이어를 선택해 관전할 수 있어.':'이번 대전은 무승부야.';
  $('resultEyebrow').textContent='SCIENCE ARENA · MATCH RESULT';
  $('resultTitle').textContent=title;
  $('resultTitle').className='battleResultTitle '+(isWin?'victory':isLose?'defeat':'draw');
@@ -1167,7 +1215,7 @@ function init(){
  $('tutorialSkip').onclick=()=>finishTutorial();
  $('startBtn').onclick=begin;
  $('nickname').addEventListener('input',()=>{$('adminHint').textContent=$('nickname').value.trim()==='jjj'?'관리자 계정은 관리자 비밀번호로 입장해.':' ';});
- $('topBag').onclick=openBag;$('openBag').onclick=openBag;$('openGacha').onclick=showGacha;
+ $('topBag').onclick=openBag;$('openBag').onclick=openBag;$('openGacha').onclick=showGacha;$('dailyQuestBtn').onclick=openDailyQuests;
  $('bagBack').onclick=()=>{show(adminToken?'adminView':'home');renderAll()};
  $('gachaBack').onclick=()=>{show('home');renderAll()};
  $('logout').onclick=()=>{if(confirm('현재 기기에서 닉네임을 로그아웃할까?')){endTelemetrySession();adminToken=null;normalStateBackup=null;try{localStorage.removeItem(LAST_PROFILE_KEY)}catch(e){}S=DEFAULTS();selectedStarter='chem';$('nickname').value='';show('welcome');renderStarter();renderAll();}};
