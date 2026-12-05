@@ -425,6 +425,22 @@ function playGameSfx(kind){
   playTone(294,.24,'triangle',.13,.08);
   playTone(587,.26,'sine',.12,.19);
   playTone(1175,.32,'triangle',.1,.31);
+ }else if(kind==='gachaOne'){
+  playTone(440,.07,'sine',.055);
+  playTone(587,.09,'triangle',.065,.075);
+  playTone(784,.16,'sine',.085,.16);
+ }else if(kind==='gachaTen'){
+  // 10회 뽑기 전용: 짧은 롤링 후 상승하는 팡파르
+  [392,494,587,659,784].forEach((f,i)=>playTone(f,.16,'triangle',.075,i*.085));
+  playTone(523,.38,'sine',.095,.48);
+  playTone(659,.4,'triangle',.09,.51);
+  playTone(784,.48,'sine',.10,.54);
+  playTone(1047,.58,'triangle',.085,.62);
+ }else if(kind==='pulse'){
+  // 에너지 구슬 수집 시 짧고 맑은 효과음
+  playTone(660,.09,'sine',.075);
+  playTone(880,.12,'triangle',.08,.075);
+  playTone(1175,.18,'sine',.075,.15);
  }else if(kind==='killerBlack'){
   playTone(48,.48,'sawtooth',.2);
   playTone(73,.38,'sine',.16,.08);
@@ -727,7 +743,7 @@ function begin(){
 }
 function upgrade(attr){const lvl=Number(S.levels[attr]||0),cost=lvl===0?100:250;if(lvl>=2||resourceCount(attr)<cost)return;S.resources[attr]-=cost;S.levels[attr]=lvl+1;save();renderAll();$('roomStatus').textContent=`${ATTR[attr].name} 캐릭터가 ${charTier(attr)} 단계로 성장했어.`;}
 function chooseRandomTier(){const r=Math.random();return r<TIER.basic.weight?'basic':r<TIER.basic.weight+TIER.advanced.weight?'advanced':'expert'}
-function draw(count){if(S.wallet<count*10){alert('승리 에너지가 부족해. 대전에서 이기고 다시 도전해 봐.');return;}S.wallet-=count*10;let results=[];for(let i=0;i<count;i++){let card=null;const rareRoll=Math.random();if(rareRoll<0.0005)card=CARD_BY_ID.killer_singularity;else if(rareRoll<0.001)card=CARD_BY_ID.killer_zero_crash;else{const tier=chooseRandomTier(),attr=ORDER[Math.floor(Math.random()*ORDER.length)],choices=CARDS.filter(c=>c.attr===attr&&c.tier===tier);card=choices[Math.floor(Math.random()*choices.length)];}if(S.inventory.includes(card.id)){if(card.tier==='killer'){S.wallet+=100;results.push(`🌌 ${card.name} 중복 → 승리 에너지 100 보상`);}else{const gain=card.tier==='basic'?4:card.tier==='advanced'?8:14;S.resources[card.attr]+=gain;results.push(`${ATTR[card.attr].icon} ${card.name} 중복 → ${gain} ${ATTR[card.attr].energy}`);}}else{S.inventory.push(card.id);const equipAttr=card.attr==='all'?S.attr:card.attr;if(!S.equipped[equipAttr])S.equipped[equipAttr]=card.id;results.push(`${card.attr==='all'?'🌌':ATTR[card.attr].icon} ${card.name} 획득 (${TIER[card.tier].name})`);}}if(count===10)S.wallet+=10;S.draws+=count;save();renderAll();let out=results.map((r,i)=>`${i+1}. ${r}`).join('<br>');$('drawLog').innerHTML=out;$('gachaResult').innerHTML=out;catalog();renderBag();}
+function draw(count){if(S.wallet<count*10){alert('승리 에너지가 부족해. 대전에서 이기고 다시 도전해 봐.');return;}playGameSfx(count===10?'gachaTen':'gachaOne');S.wallet-=count*10;let results=[];for(let i=0;i<count;i++){let card=null;const rareRoll=Math.random();if(rareRoll<0.0005)card=CARD_BY_ID.killer_singularity;else if(rareRoll<0.001)card=CARD_BY_ID.killer_zero_crash;else{const tier=chooseRandomTier(),attr=ORDER[Math.floor(Math.random()*ORDER.length)],choices=CARDS.filter(c=>c.attr===attr&&c.tier===tier);card=choices[Math.floor(Math.random()*choices.length)];}if(S.inventory.includes(card.id)){if(card.tier==='killer'){S.wallet+=100;results.push(`🌌 ${card.name} 중복 → 승리 에너지 100 보상`);}else{const gain=card.tier==='basic'?4:card.tier==='advanced'?8:14;S.resources[card.attr]+=gain;results.push(`${ATTR[card.attr].icon} ${card.name} 중복 → ${gain} ${ATTR[card.attr].energy}`);}}else{S.inventory.push(card.id);const equipAttr=card.attr==='all'?S.attr:card.attr;if(!S.equipped[equipAttr])S.equipped[equipAttr]=card.id;results.push(`${card.attr==='all'?'🌌':ATTR[card.attr].icon} ${card.name} 획득 (${TIER[card.tier].name})`);}}if(count===10)S.wallet+=10;S.draws+=count;save();renderAll();let out=results.map((r,i)=>`${i+1}. ${r}`).join('<br>');$('drawLog').innerHTML=out;$('gachaResult').innerHTML=out;catalog();renderBag();}
 function openBag(){currentTab='all';renderBag();show('bagView')}
 function renderBag(){const tabs=[['all','전체'],...ORDER.map(a=>[a,a+''])];$('bagTabs').innerHTML=tabs.map(([id,n])=>`<button class="tab ${currentTab===id?'active':''}" data-btab="${id}">${id==='all'?'전체':ATTR[id].name}</button>`).join('');document.querySelectorAll('[data-btab]').forEach(b=>b.onclick=()=>{currentTab=b.dataset.btab;renderBag()});let cards=S.inventory.map(id=>CARD_BY_ID[id]).filter(Boolean).filter(c=>currentTab==='all'||c.attr==='all'||c.attr===currentTab);$('bagCount').textContent=`보유 ${cards.length}개 · 전 속성 공용 카드는 각 속성 탭에서도 장착할 수 있어.`;$('bagItems').innerHTML=cards.length?cards.map(card=>cardMarkup(card,true,currentTab==='all'?S.attr:currentTab)).join(''):'<div class="notice">아직 보유한 기술 카드가 없어. 로비에서 뽑기를 이용해 봐.</div>';document.querySelectorAll('#bagItems [data-equip]').forEach(b=>b.onclick=()=>{const c=CARD_BY_ID[b.dataset.equip];if(!c)return;const targetAttr=c.attr==='all'?(currentTab==='all'?S.attr:currentTab):c.attr;S.attr=targetAttr;S.equipped[targetAttr]=c.id;if(!adminToken)save();if(room.mode==='client'&&conn?.open)conn.send({type:'profileUpdate',profile:profileData()});renderAll();renderBag()});}
 function cardMarkup(c,owned=false,contextAttr=S.attr){const equipped=c.attr==='all'?S.equipped[contextAttr]===c.id:S.equipped[c.attr]===c.id,attrLabel=c.attr==='all'?'🌌 전 속성 공용':`${ATTR[c.attr].icon} ${ATTR[c.attr].name}`,specialClass=c.id==='killer_singularity'?'killer-blackhole':c.id==='killer_zero_crash'?'killer-rainbow':'',classes=`weaponCard ${owned?'owned':''} ${equipped?'equipped':''} tier-${c.tier} attr-${c.attr} ${specialClass}`;return `<article class="${classes}" style="--attr-color:${ATTR[c.attr]?.color||c.color||'#c084fc'}"><div class="row between"><span class="tag">${attrLabel}</span><span class="tierBadge">${TIER[c.tier].name}</span></div><div class="wname">${c.name}</div><div class="wdesc">${c.desc}</div><div class="row between"><span class="tiny muted">재사용 ${cooldown(c).toFixed(1)}초</span>${owned?`<button class="btn small" data-equip="${c.id}" ${equipped?'disabled':''}>${equipped?'장착 중':'장착'}</button>`:''}</div></article>`}
@@ -1118,6 +1134,7 @@ function collectPulse(p){
  const radius=115+(p.tier||0)*14;let got=0;
  for(let i=world.orbs.length-1;i>=0;i--){const o=world.orbs[i];if(Math.hypot(p.x-o.x,p.y-o.y)<=radius){p.score+=1;p.energy+=1;world.orbs.splice(i,1);got++;}}
  p.pulseCD=4.2-(p.tier||0)*.35;
+ if(got>0)playGameSfx('pulse');
  $('combatLog').textContent=got?`${p.nick} 수집 펄스! 에너지 구슬 ${got}개 획득 · 점수 +${got}`:'수집 펄스 발생! 범위 안에 에너지 구슬이 없어.';
 }
 function spawnOrbNear(p){for(let i=0;i<2;i++){let a=Math.random()*6.28,d=40+Math.random()*35;world.orbs.push({x:clamp(p.x+Math.cos(a)*d,35,world.width-35),y:clamp(p.y+Math.sin(a)*d,35,world.height-35),phase:0});}}
