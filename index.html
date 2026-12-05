@@ -12,8 +12,8 @@
 .actBtn.teleport{background:linear-gradient(115deg,#86efac,#7dd3fc);color:#062033;border:0;box-shadow:0 5px 18px #40c99b33}.actBtn.teleport:disabled{opacity:.48;filter:saturate(.6)}
 @media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:14px 10px 45px}.top{padding:0 9px;height:auto;min-height:60px}.topright .chip:nth-child(2){display:none}.panel{padding:14px}.battleControls{justify-content:center}.actBtn{padding:12px 13px;min-width:65px}.heroTitle{font-size:42px}}
 
-.splashScreen{position:relative;width:100vw;height:100svh;min-height:520px;margin:-24px calc(50% - 50vw) -64px;padding:0;overflow:hidden;background:#070d21;display:grid;place-items:center;border:0;border-radius:0}
-.splashArt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.splashScreen{position:fixed;inset:0;z-index:1000;width:100vw;height:100vh;height:100dvh;min-height:0;margin:0;padding:0;overflow:hidden;background:#070d21;display:grid;place-items:center;border:0;border-radius:0}
+.splashArt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;background:#070d21}
 .splashVignette{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,8,24,.08),rgba(3,8,24,.05) 55%,rgba(3,8,24,.38))}
 .splashActionCover{position:absolute;left:50%;top:69.5%;transform:translate(-50%,-50%);width:min(38vw,540px);height:clamp(74px,13vh,116px);display:grid;place-items:center;padding:12px 22px;border-radius:999px;background:rgba(7,14,39,.97);box-shadow:0 0 28px rgba(69,190,255,.13);border:1px solid rgba(111,184,255,.18)}
 .splashLoading{width:min(100%,390px);text-align:center}
@@ -30,7 +30,7 @@
 .tutorialBody{font-size:13px;line-height:1.55;color:#d6e5ff;margin:0}
 .tutorialActions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
 .tutorialActions button{white-space:nowrap}
-@media(max-width:760px){.splashScreen{margin:-14px calc(50% - 50vw) -45px;height:100svh;min-height:500px}.splashActionCover{width:76vw;height:104px;top:70%}.tutorialPanel{align-items:flex-start;padding:12px}.tutorialActions{width:100%}.tutorialActions button{flex:1}}
+@media(max-width:760px){.splashScreen{height:100vh;height:100dvh;min-height:0;margin:0}.splashActionCover{width:76vw;height:104px;top:70%}.tutorialPanel{align-items:flex-start;padding:12px}.tutorialActions{width:100%}.tutorialActions button{flex:1}}
 
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 
@@ -842,7 +842,42 @@ function adminLoginPrompt(){alert('GitHub Pages 공개 버전에서는 관리자
 function renderAdmin(){$('adminWeapon').innerHTML=CARDS.map(c=>`<option value="${c.id}">${ATTR[c.attr].name} · ${TIER[c.tier].name} · ${c.name}</option>`).join('');const preview=$('adminPreview');preview.innerHTML=CARDS.map(c=>cardMarkup(c,true)).join('');preview.querySelectorAll('[data-equip]').forEach(b=>b.onclick=()=>{const c=CARD_BY_ID[b.dataset.equip];if(!c||!adminToken)return;S.attr=c.attr;S.equipped[c.attr]=c.id;renderAll();renderAdmin();});loadRecords();}
 async function loadRecords(){const count=(()=>{try{return JSON.parse(localStorage.getItem('scienceArena.v2.localRecords')||'[]').length}catch{return 0}})();$('recordState').textContent=`이 기기에 저장된 최근 경기 기록 ${count}건 · 서버 통합 기록은 전체 서버 버전에서 제공돼.`;try{$('recordRows').innerHTML=JSON.parse(localStorage.getItem('scienceArena.v2.localRecords')||'[]').slice().reverse().map(x=>`<tr><td>${escapeHtml(new Date(x.createdAt).toLocaleString('ko-KR'))}</td><td>${escapeHtml(x.nick||'')}</td><td>${escapeHtml(x.mode||'')}</td><td>${escapeHtml(ATTR[x.attr]?.name||x.attr||'')}</td><td>${escapeHtml(x.result||'')}</td></tr>`).join('');}catch{$('recordRows').innerHTML='';}}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function init(){load();renderStarter();if(S.nick){selectedStarter=S.attr;$('nickname').value=S.nick;}renderAll();startSplashLoading();$('splashStart').onclick=()=>{const top=document.querySelector('.top');if(top)top.classList.remove('hidden');show('welcome');};$('tutorialPrev').onclick=()=>{tutorialStepIndex=Math.max(0,tutorialStepIndex-1);renderTutorialStep();};$('tutorialNext').onclick=()=>{if(tutorialStepIndex>=TUTORIAL_STEPS.length-1)finishTutorial();else{tutorialStepIndex++;renderTutorialStep();}};$('tutorialSkip').onclick=()=>finishTutorial();$('startBtn').onclick=begin;$('nickname').addEventListener('input',()=>{$('adminHint').textContent=$('nickname').value.trim()==='jjj'?'관리자 계정은 관리자 비밀번호로 입장해.':' ';});$('topBag').onclick=openBag;$('openBag').onclick=openBag;$('openGacha').onclick=showGacha;$('bagBack').onclick=()=>{show(adminToken?'adminView':'home');renderAll()};$('gachaBack').onclick=()=>{show('home');renderAll()};$('logout').onclick=()=>{if(confirm('현재 기기에서 닉네임을 로그아웃할까?')){adminToken=null;normalStateBackup=null;try{localStorage.removeItem(LAST_PROFILE_KEY)}catch(e){}S=DEFAULTS();selectedStarter='chem';$('nickname').value='';show('welcome');renderStarter();renderAll();}};$('drawOne').onclick=$('drawOne2').onclick=()=>draw(1);$('drawTen').onclick=$('drawTen2').onclick=()=>draw(10);$('createRoom').onclick=createRoom;$('joinRoom').onclick=joinRoom;$('startOnline').onclick=startOnline;$('copyRoom').onclick=copyRoom;$('leaveRoom').onclick=()=>{disconnectRoom();};$('solo').onclick=()=>startMatch('cpu');$('modalClose').onclick=closeModal;$('adminExit').onclick=()=>{adminToken=null;if(normalStateBackup){S=normalStateBackup;normalStateBackup=null;renderAll();show(S.nick?'home':'welcome');}else show('welcome');};$('adminBag').onclick=openBag;$('adminTest').onclick=()=>{const card=CARD_BY_ID[$('adminWeapon').value];if(card){closeModal();startMatch('cpu',null,card);}};$('refreshRecords').onclick=loadRecords;bindControls();renderRoom();catalog();}
+function init(){
+ const splash=$('splashScreen'),top=document.querySelector('.top');
+ document.querySelectorAll('main>section').forEach(section=>section.classList.add('hidden'));
+ splash.classList.remove('hidden');
+ if(top)top.classList.add('hidden');
+ $('splashStart').onclick=()=>{if(top)top.classList.remove('hidden');show('welcome');};
+ startSplashLoading();
+
+ try{
+  load();renderStarter();
+  if(S.nick){selectedStarter=S.attr;$('nickname').value=S.nick;}
+  renderAll();
+ }catch(error){
+  console.error('SCIENCE ARENA startup error:',error);
+  $('splashLoading').classList.add('hidden');
+  $('splashStart').classList.remove('hidden');
+  $('splashStart').textContent='PRESS TO OPEN';
+ }
+
+ $('tutorialPrev').onclick=()=>{tutorialStepIndex=Math.max(0,tutorialStepIndex-1);renderTutorialStep();};
+ $('tutorialNext').onclick=()=>{if(tutorialStepIndex>=TUTORIAL_STEPS.length-1)finishTutorial();else{tutorialStepIndex++;renderTutorialStep();}};
+ $('tutorialSkip').onclick=()=>finishTutorial();
+ $('startBtn').onclick=begin;
+ $('nickname').addEventListener('input',()=>{$('adminHint').textContent=$('nickname').value.trim()==='jjj'?'관리자 계정은 관리자 비밀번호로 입장해.':' ';});
+ $('topBag').onclick=openBag;$('openBag').onclick=openBag;$('openGacha').onclick=showGacha;
+ $('bagBack').onclick=()=>{show(adminToken?'adminView':'home');renderAll()};
+ $('gachaBack').onclick=()=>{show('home');renderAll()};
+ $('logout').onclick=()=>{if(confirm('현재 기기에서 닉네임을 로그아웃할까?')){adminToken=null;normalStateBackup=null;try{localStorage.removeItem(LAST_PROFILE_KEY)}catch(e){}S=DEFAULTS();selectedStarter='chem';$('nickname').value='';show('welcome');renderStarter();renderAll();}};
+ $('drawOne').onclick=$('drawOne2').onclick=()=>draw(1);$('drawTen').onclick=$('drawTen2').onclick=()=>draw(10);
+ $('createRoom').onclick=createRoom;$('joinRoom').onclick=joinRoom;$('startOnline').onclick=startOnline;$('copyRoom').onclick=copyRoom;$('leaveRoom').onclick=()=>{disconnectRoom();};
+ $('solo').onclick=()=>startMatch('cpu');$('modalClose').onclick=closeModal;
+ $('adminExit').onclick=()=>{adminToken=null;if(normalStateBackup){S=normalStateBackup;normalStateBackup=null;renderAll();show(S.nick?'home':'welcome');}else show('welcome');};
+ $('adminBag').onclick=openBag;$('adminTest').onclick=()=>{const card=CARD_BY_ID[$('adminWeapon').value];if(card){closeModal();startMatch('cpu',null,card);}};
+ $('refreshRecords').onclick=loadRecords;bindControls();
+ try{renderRoom();catalog();}catch(error){console.error('SCIENCE ARENA lobby init error:',error);}
+}
 init();
 })();
 
