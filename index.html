@@ -383,6 +383,16 @@
 @media(max-width:520px){.challengeOptions{grid-template-columns:1fr}}
 @media(max-width:420px){.loginRewardDays{gap:6px}.loginRewardTile{min-height:105px;padding:8px 4px}.loginRewardText{font-size:10px}}
 .skillGuide{white-space:pre-line;line-height:1.6;border-width:1px;transition:box-shadow .2s,border-color .2s}.killer-equipped-flash{animation:killerEquipImpact 1.35s ease-out both;z-index:2;position:relative}@keyframes killerEquipImpact{0%{transform:scale(.96);filter:brightness(1);box-shadow:0 0 0 0 rgba(205,170,255,0)}22%{transform:scale(1.045);filter:brightness(1.8);box-shadow:0 0 0 5px rgba(205,170,255,.55),0 0 55px rgba(177,130,255,.9)}58%{transform:scale(1.015);filter:brightness(1.28);box-shadow:0 0 0 2px rgba(255,255,255,.35),0 0 30px rgba(177,130,255,.65)}100%{transform:scale(1);filter:brightness(1);box-shadow:0 0 14px rgba(177,130,255,.35)}}
+
+/* Final intro sizing overrides (after legacy intro rules) */
+.introSceneCaption{font-size:clamp(30px,9.4vw,140px);letter-spacing:.1em}
+.introCosmicScene.is-ready .introSceneCaption{font-size:clamp(30px,9.4vw,140px)}
+@media(max-width:760px){
+ .introCosmicBody{width:clamp(142px,46vw,260px)}
+ .introOrbit{width:88vw;height:50vw}
+ .introSceneCaption{font-size:clamp(29px,9.1vw,72px);letter-spacing:.055em}
+ .introCosmicScene.is-ready .introSceneCaption{font-size:clamp(29px,9.1vw,72px)}
+}
 </style>
 <script async src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 
