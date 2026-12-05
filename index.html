@@ -171,6 +171,7 @@
 .battleResultScreen{position:fixed;inset:0;z-index:45;display:grid;place-items:center;padding:18px;background:rgba(3,6,16,.86);backdrop-filter:blur(8px)}.battleResultScreen.hidden{display:none!important}.battleResultPanel{width:min(520px,100%);padding:clamp(22px,5vw,42px);text-align:center;border:1px solid rgba(167,190,224,.32);border-radius:24px;background:linear-gradient(145deg,rgba(18,30,54,.98),rgba(7,13,27,.98));box-shadow:0 24px 90px rgba(0,0,0,.6)}.battleResultTitle{margin:8px 0 12px;font-size:clamp(58px,13vw,112px);font-weight:1000;line-height:.98;letter-spacing:-.055em;text-shadow:0 0 22px currentColor,0 0 55px currentColor;animation:resultReveal .7s cubic-bezier(.16,.8,.25,1) both}.battleResultTitle.defeat{color:#ff405d}.battleResultTitle.victory{color:#ffd64a}.battleResultTitle.draw{color:#9edcff}.battleResultMessage{margin:0 auto 20px;max-width:420px;color:#d7e3fa;font-size:14px;line-height:1.65}.battleResultActions{display:flex;justify-content:center;gap:10px}.battleResultActions .btn{min-width:120px;padding:12px 20px;font-size:14px}@keyframes resultReveal{0%{opacity:0;transform:scale(.55) translateY(18px);filter:blur(8px)}65%{opacity:1;transform:scale(1.06);filter:blur(0)}100%{transform:scale(1)}}body.spectator-view .battleMoveOverlay,body.spectator-view .battleArenaSide .battleControls{display:none!important}body.spectator-view .battleArenaSide{pointer-events:none!important}
 
 .loginRewardBanner{position:fixed;inset:0;z-index:38;display:grid;place-items:center;padding:14px;background:rgba(3,8,20,.78);backdrop-filter:blur(7px)}.loginRewardBanner.hidden{display:none!important}.loginRewardBox{width:min(720px,100%);max-height:92dvh;overflow:auto;padding:clamp(15px,3vw,25px);border:1px solid #52698e;border-radius:22px;background:linear-gradient(145deg,#172847,#0b1427);box-shadow:0 24px 90px #000b}.loginRewardDays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:14px}.loginRewardTile{position:relative;min-height:110px;padding:10px 7px;text-align:center;border:1px solid #34496b;border-radius:13px;background:#0b172b}.loginRewardTile.current{border:2px solid #ffd166;box-shadow:0 0 15px #ffd16644}.loginRewardTile.done{border-color:#60dba0;background:#102b2a}.loginRewardDay{font-size:10px;font-weight:950;color:#a9bbd7;letter-spacing:.08em}.loginRewardIcon{font-size:25px;margin:6px 0}.loginRewardText{font-size:11px;font-weight:850;line-height:1.35}.loginRewardMystery{height:43px;width:43px;margin:4px auto 6px;display:grid;place-items:center;border-radius:11px;font-size:29px;font-weight:1000;color:#fff;background:linear-gradient(145deg,#42266c,#241642);border:2px solid #bd8aff;box-shadow:0 0 13px #a855f755}.loginRewardMystery.expert{background:linear-gradient(145deg,#642536,#311323);border-color:#ff566b;box-shadow:0 0 13px #ff405d55}.dailyQuestRow{padding:11px;border:1px solid #304665;border-radius:12px;background:#0b172a}.dailyQuestBar{height:7px;overflow:hidden;border-radius:9px;background:#293b57}.dailyQuestBar>i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#62e1d5,#7daaff)}.dailyQuestRow .btn{white-space:nowrap}@media(max-width:420px){.loginRewardDays{gap:6px}.loginRewardTile{min-height:105px;padding:8px 4px}.loginRewardText{font-size:10px}}
+.skillGuide{white-space:pre-line;line-height:1.6;border-width:1px;transition:box-shadow .2s,border-color .2s}.killer-equipped-flash{animation:killerEquipImpact 1.35s ease-out both;z-index:2;position:relative}@keyframes killerEquipImpact{0%{transform:scale(.96);filter:brightness(1);box-shadow:0 0 0 0 rgba(205,170,255,0)}22%{transform:scale(1.045);filter:brightness(1.8);box-shadow:0 0 0 5px rgba(205,170,255,.55),0 0 55px rgba(177,130,255,.9)}58%{transform:scale(1.015);filter:brightness(1.28);box-shadow:0 0 0 2px rgba(255,255,255,.35),0 0 30px rgba(177,130,255,.65)}100%{transform:scale(1);filter:brightness(1);box-shadow:0 0 14px rgba(177,130,255,.35)}}
 </style>
 <script async src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 
@@ -244,7 +245,7 @@
    </div>
    <aside class="battleArenaSide" aria-label="게임 조작 및 전투 정보">
     <div class="battleControls"><div class="battleActions"><button class="actBtn" id="pulseBtn">수집 펄스<br><small>SPACE</small></button><button class="actBtn" id="skillBtn">속성 능력<br><small>Q</small></button><button class="actBtn attack" id="attackActionBtn">공격<br><small>재사용 7초</small></button><button class="actBtn teleport" id="stationBtn">관측소 이동<br><small>속성 관측소</small></button></div></div>
-    <div class="battleInfo section"><div class="arenaLog" id="combatLog">경쟁 준비 중</div><div class="notice" id="scienceTip">속성 상성 설명</div></div>
+    <div class="battleInfo section"><div class="notice skillGuide" id="skillPanelHelp">장착한 기술 카드의 설명이 이곳에 표시돼.</div><div class="arenaLog" id="combatLog">경쟁 준비 중</div><div class="notice" id="scienceTip">속성 상성 설명</div></div>
    </aside>
   </div>
 </section>
@@ -261,17 +262,17 @@ const $ = id => document.getElementById(id);
 
 let audioContext=null,audioMaster=null,musicTimer=null,musicScene='',musicStep=0,audioEnabled=true,audioUnlocked=false;
 let localAttackFXAudioActive=false,localTeleportFXAudioActive=false,localAbsorbFXAudioActive=false;
+let pendingGameSfx=[];
 function ensureAudio(){
  const AudioCtor=window.AudioContext||window.webkitAudioContext;
  if(!AudioCtor)return null;
  try{
   if(!audioContext){
-   audioContext=new AudioCtor({latencyHint:'interactive'});
+   try{audioContext=new AudioCtor({latencyHint:'interactive'});}catch(error){audioContext=new AudioCtor();}
    audioMaster=audioContext.createGain();
-   audioMaster.gain.value=audioEnabled?.72:0;
+   audioMaster.gain.value=audioEnabled?.86:0;
    audioMaster.connect(audioContext.destination);
   }
-  if(audioContext.state==='suspended')audioContext.resume().then(()=>{audioUnlocked=audioContext.state==='running';}).catch(()=>{});
   if(audioContext.state==='running')audioUnlocked=true;
   return audioContext;
  }catch(error){console.warn('Audio unavailable:',error);return null;}
@@ -391,7 +392,8 @@ function setSceneMusic(scene){
  startSceneMusic(scene);
 }
 function playGameSfx(kind){
- if(!audioEnabled||!audioUnlocked)return;
+ if(!audioEnabled)return;
+ if(!audioUnlocked){if(pendingGameSfx.length<12)pendingGameSfx.push(kind);return;}
  if(kind==='boot'){
   playTone(392,.17,'sine',.12);
   playTone(587,.2,'triangle',.105,.14);
@@ -441,13 +443,21 @@ function playGameSfx(kind){
   playTone(660,.09,'sine',.075);
   playTone(880,.12,'triangle',.08,.075);
   playTone(1175,.18,'sine',.075,.15);
+ }else if(kind==='killerEquip'){
+  playPercussion('kick',0,.19);
+  playTone(110,.34,'sawtooth',.17);
+  playTone(220,.3,'triangle',.15,.12);
+  playTone(440,.36,'sine',.16,.25);
+  playTone(880,.48,'triangle',.14,.39);
  }else if(kind==='killerBlack'){
-  playTone(48,.48,'sawtooth',.2);
-  playTone(73,.38,'sine',.16,.08);
-  playTone(146,.4,'triangle',.13,.22);
-  playTone(55,.55,'sawtooth',.18,.36);
+  playPercussion('kick',0,.22);
+  playTone(42,.62,'sawtooth',.22);
+  playTone(62,.54,'sawtooth',.18,.12);
+  playTone(110,.48,'triangle',.17,.28);
+  playTone(220,.42,'sine',.13,.46);
  }else if(kind==='killerRainbow'){
-  [523,659,784,988,1175].forEach((f,i)=>playTone(f,.3,'triangle',.13,i*.055));
+  playPercussion('kick',0,.18);
+  [392,523,659,784,988,1175,1568].forEach((f,i)=>playTone(f,.42,'triangle',.15,i*.052));
  }
 }
 function unlockAudioFromGesture(scene){
@@ -463,11 +473,13 @@ function unlockAudioFromGesture(scene){
  return Promise.resolve(resumePromise).then(()=>{
   audioUnlocked=ctx.state==='running';
   if(!audioUnlocked)return false;
-  if(audioMaster)audioMaster.gain.setTargetAtTime(audioEnabled?.72:0,ctx.currentTime,.035);
+  if(audioMaster)audioMaster.gain.setTargetAtTime(audioEnabled?.86:0,ctx.currentTime,.035);
   const hint=$('splashAudioHint');if(hint&&activeView==='splashScreen')hint.textContent='♪ 로딩 사운드 재생 중';
   const button=$('audioToggle');if(button){button.textContent=audioEnabled?'♪ 소리 켜짐':'♪ 소리 꺼짐';button.setAttribute('aria-pressed',String(audioEnabled));}
   if(audioEnabled){
    playGameSfx('boot');
+   const queued=pendingGameSfx.splice(0,12);
+   queued.forEach((kind,index)=>setTimeout(()=>playGameSfx(kind),index*85));
    const chosenScene=scene||(activeView==='battleView'?'battle':activeView==='splashScreen'?'loading':'lobby');
    if(musicTimer)clearInterval(musicTimer);
    musicTimer=null;musicScene='';
@@ -517,8 +529,8 @@ const CARD_SEEDS = {
 const CARDS=[];
 for(const attr of ORDER){for(const tier of ['basic','advanced','expert']){CARD_SEEDS[attr][tier].forEach((s,i)=>CARDS.push({id:`${attr}_${tier}_${i}`,attr,tier,name:s[0],desc:s[1],kind:s[2],damage:0}));}}
 CARDS.push(
- {id:'killer_singularity',attr:'all',tier:'killer',name:'블랙홀 임팩트',desc:'가장 가까운 상대 한 명을 블랙홀 중심으로 끌어당기고 HP 35%와 수집 에너지 절반을 흡수한다. 자신은 HP 15를 회복한다.',kind:'killer_blackhole',damage:0,color:'#a78bfa'},
- {id:'killer_zero_crash',attr:'all',tier:'killer',name:'프리즘 오버드라이브',desc:'환상적인 무지개 충격파가 모든 상대에게 HP 35% 피해를 주고, 자신은 HP 35 회복과 보호막·이동 가속 효과를 얻는다.',kind:'killer_rainbow',damage:0,color:'#ff72d2'}
+ {id:'killer_singularity',attr:'all',tier:'killer',name:'블랙홀 임팩트',desc:'주변 280 범위의 모든 상대를 특이점으로 끌어당기며 48 피해를 준다. 가장 가까운 상대의 에너지 60%를 흡수하고 자신은 HP 25 회복과 3초 보호막을 얻는다.',kind:'killer_blackhole',damage:0,color:'#a78bfa'},
+ {id:'killer_zero_crash',attr:'all',tier:'killer',name:'프리즘 오버드라이브',desc:'전장 전체에 프리즘 충격파를 방출해 모든 상대에게 45 피해를 준다. 자신은 HP 50 회복과 6.5초 보호막·강화 가속을 얻는다.',kind:'killer_rainbow',damage:0,color:'#ff72d2'}
 );
 const CARD_BY_ID = Object.fromEntries(CARDS.map(c=>[c.id,c]));
 const DEFAULTS = () => ({version:2,nick:'',wallet:100,attr:'chem',levels:{chem:0,phys:0,earth:0,bio:0},resources:{chem:0,phys:0,earth:0,bio:0},inventory:[],equipped:{chem:null,phys:null,earth:null,bio:null},wins:0,losses:0,draws:0,tutorialCompleted:false,loginStreak:0,loginLastDate:'',loginClaimedDate:'',dailyQuestState:null});
@@ -745,7 +757,7 @@ function upgrade(attr){const lvl=Number(S.levels[attr]||0),cost=lvl===0?100:250;
 function chooseRandomTier(){const r=Math.random();return r<TIER.basic.weight?'basic':r<TIER.basic.weight+TIER.advanced.weight?'advanced':'expert'}
 function draw(count){if(S.wallet<count*10){alert('승리 에너지가 부족해. 대전에서 이기고 다시 도전해 봐.');return;}playGameSfx(count===10?'gachaTen':'gachaOne');S.wallet-=count*10;let results=[];for(let i=0;i<count;i++){let card=null;const rareRoll=Math.random();if(rareRoll<0.0005)card=CARD_BY_ID.killer_singularity;else if(rareRoll<0.001)card=CARD_BY_ID.killer_zero_crash;else{const tier=chooseRandomTier(),attr=ORDER[Math.floor(Math.random()*ORDER.length)],choices=CARDS.filter(c=>c.attr===attr&&c.tier===tier);card=choices[Math.floor(Math.random()*choices.length)];}if(S.inventory.includes(card.id)){if(card.tier==='killer'){S.wallet+=100;results.push(`🌌 ${card.name} 중복 → 승리 에너지 100 보상`);}else{const gain=card.tier==='basic'?4:card.tier==='advanced'?8:14;S.resources[card.attr]+=gain;results.push(`${ATTR[card.attr].icon} ${card.name} 중복 → ${gain} ${ATTR[card.attr].energy}`);}}else{S.inventory.push(card.id);const equipAttr=card.attr==='all'?S.attr:card.attr;if(!S.equipped[equipAttr])S.equipped[equipAttr]=card.id;results.push(`${card.attr==='all'?'🌌':ATTR[card.attr].icon} ${card.name} 획득 (${TIER[card.tier].name})`);}}if(count===10)S.wallet+=10;S.draws+=count;save();renderAll();let out=results.map((r,i)=>`${i+1}. ${r}`).join('<br>');$('drawLog').innerHTML=out;$('gachaResult').innerHTML=out;catalog();renderBag();}
 function openBag(){currentTab='all';renderBag();show('bagView')}
-function renderBag(){const tabs=[['all','전체'],...ORDER.map(a=>[a,a+''])];$('bagTabs').innerHTML=tabs.map(([id,n])=>`<button class="tab ${currentTab===id?'active':''}" data-btab="${id}">${id==='all'?'전체':ATTR[id].name}</button>`).join('');document.querySelectorAll('[data-btab]').forEach(b=>b.onclick=()=>{currentTab=b.dataset.btab;renderBag()});let cards=S.inventory.map(id=>CARD_BY_ID[id]).filter(Boolean).filter(c=>currentTab==='all'||c.attr==='all'||c.attr===currentTab);$('bagCount').textContent=`보유 ${cards.length}개 · 전 속성 공용 카드는 각 속성 탭에서도 장착할 수 있어.`;$('bagItems').innerHTML=cards.length?cards.map(card=>cardMarkup(card,true,currentTab==='all'?S.attr:currentTab)).join(''):'<div class="notice">아직 보유한 기술 카드가 없어. 로비에서 뽑기를 이용해 봐.</div>';document.querySelectorAll('#bagItems [data-equip]').forEach(b=>b.onclick=()=>{const c=CARD_BY_ID[b.dataset.equip];if(!c)return;const targetAttr=c.attr==='all'?(currentTab==='all'?S.attr:currentTab):c.attr;S.attr=targetAttr;S.equipped[targetAttr]=c.id;if(!adminToken)save();if(room.mode==='client'&&conn?.open)conn.send({type:'profileUpdate',profile:profileData()});renderAll();renderBag()});}
+function renderBag(){const tabs=[['all','전체'],...ORDER.map(a=>[a,a+''])];$('bagTabs').innerHTML=tabs.map(([id,n])=>`<button class="tab ${currentTab===id?'active':''}" data-btab="${id}">${id==='all'?'전체':ATTR[id].name}</button>`).join('');document.querySelectorAll('[data-btab]').forEach(b=>b.onclick=()=>{currentTab=b.dataset.btab;renderBag()});let cards=S.inventory.map(id=>CARD_BY_ID[id]).filter(Boolean).filter(c=>currentTab==='all'||c.attr==='all'||c.attr===currentTab);$('bagCount').textContent=`보유 ${cards.length}개 · 전 속성 공용 카드는 각 속성 탭에서도 장착할 수 있어.`;$('bagItems').innerHTML=cards.length?cards.map(card=>cardMarkup(card,true,currentTab==='all'?S.attr:currentTab)).join(''):'<div class="notice">아직 보유한 기술 카드가 없어. 로비에서 뽑기를 이용해 봐.</div>';document.querySelectorAll('#bagItems [data-equip]').forEach(b=>b.onclick=()=>{const c=CARD_BY_ID[b.dataset.equip];if(!c)return;const targetAttr=c.attr==='all'?(currentTab==='all'?S.attr:currentTab):c.attr;S.attr=targetAttr;S.equipped[targetAttr]=c.id;if(!adminToken)save();if(room.mode==='client'&&conn?.open)conn.send({type:'profileUpdate',profile:profileData()});renderAll();renderBag();if(c.tier==='killer'){playGameSfx('killerEquip');const cardEl=document.querySelector('#bagItems [data-equip="'+c.id+'"]')?.closest('.weaponCard');if(cardEl)cardEl.classList.add('killer-equipped-flash');}});}
 function cardMarkup(c,owned=false,contextAttr=S.attr){const equipped=c.attr==='all'?S.equipped[contextAttr]===c.id:S.equipped[c.attr]===c.id,attrLabel=c.attr==='all'?'🌌 전 속성 공용':`${ATTR[c.attr].icon} ${ATTR[c.attr].name}`,specialClass=c.id==='killer_singularity'?'killer-blackhole':c.id==='killer_zero_crash'?'killer-rainbow':'',classes=`weaponCard ${owned?'owned':''} ${equipped?'equipped':''} tier-${c.tier} attr-${c.attr} ${specialClass}`;return `<article class="${classes}" style="--attr-color:${ATTR[c.attr]?.color||c.color||'#c084fc'}"><div class="row between"><span class="tag">${attrLabel}</span><span class="tierBadge">${TIER[c.tier].name}</span></div><div class="wname">${c.name}</div><div class="wdesc">${c.desc}</div><div class="row between"><span class="tiny muted">재사용 ${cooldown(c).toFixed(1)}초</span>${owned?`<button class="btn small" data-equip="${c.id}" ${equipped?'disabled':''}>${equipped?'장착 중':'장착'}</button>`:''}</div></article>`}
 function cooldown(c){return c.tier==='killer'?36:Math.max(4.5,9.2-TIER[c.tier].n*1.4)}
 function catalog(){if(!$('catalog'))return;$('catalog').innerHTML=CARDS.map(c=>cardMarkup(c,S.inventory.includes(c.id))).join('')}
@@ -931,7 +943,7 @@ function startOnline(){
 function copyRoom(){if(room.code)navigator.clipboard?.writeText(room.code).then(()=>setRoomStatus('방 코드를 복사했어.')).catch(()=>alert('방 코드: '+room.code));}
 function equippedFor(attr){const id=S.equipped[attr];return CARD_BY_ID[id]||null}
 function getProfileForBattle(){const c=equippedFor(S.attr);return {nick:S.nick,attr:S.attr,tier:S.levels[S.attr]||0,cardId:c?c.id:null};}
-function createPlayer(profile,slot,x,y,isCPU=false){let attr=ORDER.includes(profile.attr)?profile.attr:'chem';let card=CARD_BY_ID[profile.cardId]||null;if(card&&card.attr!==attr&&card.attr!=='all')card=null;return {slot,nick:cleanNick(profile.nick)|| (isCPU?'ARENA BOT':'PLAYER'),attr,tier:Math.max(0,Math.min(2,Number(profile.tier)||0)),cardId:card?card.id:null,x,y,vx:0,vy:0,score:0,hp:100,input:{},attackFX:null,boost:0,shield:0,magnet:0,zone:0,sense:0,cooldown:0,teleportCooldown:0,teleportFlash:0,energy:0,isCPU,activeName:'',activeTimer:0,skillNoticeTimer:0,skillMotion:0,skillMotionKind:'',skillMotionColor:ATTR[attr].color,damageFlash:0,resourceFlash:0,healFlash:0,hazardContacts:{}};}
+function createPlayer(profile,slot,x,y,isCPU=false){let attr=ORDER.includes(profile.attr)?profile.attr:'chem';let card=CARD_BY_ID[profile.cardId]||null;if(card&&card.attr!==attr&&card.attr!=='all')card=null;return {slot,nick:cleanNick(profile.nick)|| (isCPU?'ARENA BOT':'PLAYER'),attr,tier:Math.max(0,Math.min(2,Number(profile.tier)||0)),cardId:card?card.id:null,x,y,vx:0,vy:0,score:0,hp:100,input:{},attackFX:null,boost:0,shield:0,magnet:0,zone:0,sense:0,cooldown:0,teleportCooldown:0,teleportFlash:0,energy:0,isCPU,activeName:'',activeTimer:0,skillNoticeTimer:0,skillMotion:0,skillMotionDuration:.9,skillMotionKind:'',skillMotionColor:ATTR[attr].color,damageFlash:0,resourceFlash:0,healFlash:0,hazardContacts:{}};}
 function makeEventSchedule(){
  const picked=[...ENV_EVENTS].sort(()=>Math.random()-.5).slice(0,2);
  const times=[];
@@ -1092,21 +1104,28 @@ function activateSkill(p){
  if(!card)return;
  const tier=Math.max(TIER[card.tier].n,p.tier||0),radius=95+tier*25,duration=3+tier*1.2;
  const kind=card.kind,opponents=world.players.filter(q=>q.slot!==p.slot&&q.hp>0);
- p.activeName=card.name;p.activeTimer=duration;p.skillNoticeTimer=1.6;p.cooldown=cooldown(card);p.skillTier=tier;p.skillMotion=.9;p.skillMotionKind=kind;p.skillMotionColor=ATTR[p.attr].color;
+ const killer=card.tier==='killer',fxDuration=killer?1.9:.9;
+ p.activeName=card.name;p.activeTimer=duration;p.skillNoticeTimer=killer?2.6:1.6;p.cooldown=cooldown(card);p.skillTier=tier;
+ p.skillMotion=fxDuration;p.skillMotionDuration=fxDuration;p.skillMotionKind=kind;p.skillMotionColor=card.color||ATTR[p.attr].color;
  if(kind==='killer_blackhole'){
-  const target=opponents.slice().sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
-  if(target){
-   const dx=target.x-p.x,dy=target.y-p.y,distance=Math.hypot(dx,dy)||1;
-   target.x=clamp(p.x+dx/distance*58,30,world.width-30);
-   target.y=clamp(p.y+dy/distance*58,30,world.height-30);
-   target.hp=Math.max(0,target.hp-35);target.damageFlash=.9;
-   const stolen=Math.floor(Math.max(0,Number(target.energy)||0)*.5);
-   target.energy=Math.max(0,(Number(target.energy)||0)-stolen);p.energy+=stolen;
+  const targets=opponents.map(q=>({player:q,distance:Math.hypot(q.x-p.x,q.y-p.y)})).filter(v=>v.distance<=280);
+  targets.forEach(({player:q,distance})=>{
+   const dx=q.x-p.x,dy=q.y-p.y,d=distance||1;
+   q.x=clamp(p.x+dx/d*54,30,world.width-30);
+   q.y=clamp(p.y+dy/d*54,30,world.height-30);
+   q.hp=Math.max(0,q.hp-48);q.damageFlash=1.25;
+  });
+  const nearest=targets.slice().sort((a,b)=>a.distance-b.distance)[0]?.player;
+  if(nearest){
+   const stolen=Math.floor(Math.max(0,Number(nearest.energy)||0)*.6);
+   nearest.energy=Math.max(0,(Number(nearest.energy)||0)-stolen);p.energy+=stolen;
   }
-  p.hp=Math.min(100,p.hp+15);p.healFlash=.55;playGameSfx('killerBlack');
+  p.hp=Math.min(100,p.hp+25);p.healFlash=.9;p.shield=Math.max(p.shield||0,3);
+  playGameSfx('killerBlack');
  }else if(kind==='killer_rainbow'){
-  opponents.forEach(q=>{q.hp=Math.max(0,q.hp-35);q.damageFlash=.85;});
-  p.hp=Math.min(100,p.hp+35);p.healFlash=.65;p.shield=4.5;p.boost=4.5;p.speedFactor=1.42;
+  opponents.forEach(q=>{q.hp=Math.max(0,q.hp-45);q.damageFlash=1.25;});
+  p.hp=Math.min(100,p.hp+50);p.healFlash=1.0;p.shield=Math.max(p.shield||0,6.5);
+  p.boost=Math.max(p.boost||0,6.5);p.speedFactor=1.58;
   playGameSfx('killerRainbow');
  }else{
   // 일반 속성 기술은 기존 규칙대로 상대의 현재 HP를 절반으로 줄인다.
@@ -1123,9 +1142,9 @@ function activateSkill(p){
   if(kind==='spawn'){spawnOrbNear(p);p.boost=duration*.5;p.speedFactor=1.2;}
  }
  const resultText=kind==='killer_blackhole'
-  ? '가장 가까운 상대에게 35 피해 · 에너지 절반 흡수 · HP 15 회복'
+  ? `280 범위 내 ${targets.length}명에게 48 피해 · 특이점 중심으로 흡인 · 최인접 대상 에너지 60% 흡수 · HP 25 회복 · 보호막 3초`
   : kind==='killer_rainbow'
-   ? '모든 상대에게 35 피해 · HP 35 회복 · 보호막과 가속 4.5초'
+   ? '전장 전체 45 피해 · HP 50 회복 · 보호막과 강화 가속 6.5초'
    : '상대의 남은 체력이 50% 감소했어.';
  $('combatLog').textContent=ATTR[p.attr].icon+' '+card.name+' 발동! '+resultText+' '+card.desc;
 }
@@ -1134,7 +1153,7 @@ function collectPulse(p){
  const radius=115+(p.tier||0)*14;let got=0;
  for(let i=world.orbs.length-1;i>=0;i--){const o=world.orbs[i];if(Math.hypot(p.x-o.x,p.y-o.y)<=radius){p.score+=1;p.energy+=1;world.orbs.splice(i,1);got++;}}
  p.pulseCD=4.2-(p.tier||0)*.35;
- if(got>0)playGameSfx('pulse');
+ playGameSfx('pulse');
  $('combatLog').textContent=got?`${p.nick} 수집 펄스! 에너지 구슬 ${got}개 획득 · 점수 +${got}`:'수집 펄스 발생! 범위 안에 에너지 구슬이 없어.';
 }
 function spawnOrbNear(p){for(let i=0;i<2;i++){let a=Math.random()*6.28,d=40+Math.random()*35;world.orbs.push({x:clamp(p.x+Math.cos(a)*d,35,world.width-35),y:clamp(p.y+Math.sin(a)*d,35,world.height-35),phase:0});}}
@@ -1247,6 +1266,9 @@ function renderHud(){
  $('hpMeBar').style.width=clamp(me.hp,0,100)+'%';$('hpFoeBar').style.width=clamp(foe.hp,0,100)+'%';
  $('hpMeWrap').classList.toggle('low',me.hp<=35);$('hpFoeWrap').classList.toggle('low',foe.hp<=35);
  $('energyMe').textContent=me.energy;
+ const skillCard=CARD_BY_ID[me.cardId]||null;
+ const skillHelp=$('skillPanelHelp');
+ if(skillHelp){skillHelp.textContent=skillCard?('⚡ 장착 스킬 · '+skillCard.name+' · 재사용 '+cooldown(skillCard).toFixed(1)+'초\\n'+skillCard.desc):'⚡ 장착한 기술 카드가 없어. 보관함에서 카드를 장착해 줘.';skillHelp.style.borderColor=skillCard&&skillCard.tier==='killer'?(skillCard.id==='killer_singularity'?'#b79bff':'#ff8fe0'):'#344c70';skillHelp.style.boxShadow=skillCard&&skillCard.tier==='killer'?'0 0 18px '+(skillCard.id==='killer_singularity'?'#a78bfa55':'#ff71d955'):'none';}
  $('skillBtn').innerHTML='속성 능력<br><small>'+(me.cooldown>0?me.cooldown.toFixed(1)+'s':'Q')+'</small>';
  $('pulseBtn').innerHTML='수집 펄스<br><small>'+(me.pulseCD>0?me.pulseCD.toFixed(1)+'초 대기':'SPACE')+'</small>';
  $('attackActionBtn').innerHTML='공격<br><small>'+(me.attackCooldown>0?me.attackCooldown.toFixed(1)+'초 대기':'F · 재사용 7초')+'</small>';
@@ -1266,12 +1288,40 @@ function drawArena(){const c=canvas();if(!c||!world)return;const ctx=c.getContex
   ctx.save();ctx.globalAlpha=p.hp>0?1:.28;ctx.translate(p.x,p.y);const col=p.slot===1?'#5fe5f0':'#ff8dad';
   if(p.teleportFlash>0){const t=1-p.teleportFlash/.7;ctx.save();ctx.globalAlpha=Math.max(0,p.teleportFlash/.7);ctx.strokeStyle=ATTR[p.attr].color;ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,28+t*48,0,Math.PI*2);ctx.stroke();ctx.restore();}
   if(p.skillMotion>0){
-   const t=1-p.skillMotion/.9,r=30+t*64;
-   ctx.save();ctx.globalAlpha=Math.max(0,1-t);ctx.strokeStyle=p.skillMotionColor||col;ctx.lineWidth=4*(1-t)+1;
-   ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.stroke();
-   if(p.skillMotionKind==='shield'){ctx.beginPath();ctx.arc(0,0,r*.72,0,Math.PI*2);ctx.stroke();}
-   else if(p.skillMotionKind==='boost'){for(let k=0;k<6;k++){const a=k*Math.PI/3;ctx.beginPath();ctx.moveTo(Math.cos(a)*25,Math.sin(a)*25);ctx.lineTo(Math.cos(a)*(r+12),Math.sin(a)*(r+12));ctx.stroke();}}
-   else{for(let k=0;k<4;k++){const a=k*Math.PI/2+world.tick*2;ctx.beginPath();ctx.arc(Math.cos(a)*r,Math.sin(a)*r,4,0,Math.PI*2);ctx.stroke();}}
+   const duration=p.skillMotionDuration||.9,t=clamp(1-p.skillMotion/duration,0,1),fade=Math.max(0,1-t),r=42+t*108;
+   ctx.save();ctx.globalAlpha=fade;
+   if(p.skillMotionKind==='killer_blackhole'){
+    const core=ctx.createRadialGradient(0,0,3,0,0,r*.62);
+    core.addColorStop(0,'#000');core.addColorStop(.38,'#05040d');core.addColorStop(.68,'#2b1456');core.addColorStop(.88,'rgba(143,99,222,.24)');core.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=core;ctx.beginPath();ctx.arc(0,0,r*.72,0,Math.PI*2);ctx.fill();
+    for(let ring=0;ring<4;ring++){
+     const rr=r*(.56+ring*.19),angle=world.tick*(ring%2?2.4:-1.8)+ring*.75;
+     ctx.save();ctx.rotate(angle);ctx.strokeStyle=ring%2?'#d8c4ff':'#8d6be8';ctx.lineWidth=ring===0?5:2.5;ctx.shadowColor='#9c72ff';ctx.shadowBlur=18;
+     ctx.beginPath();ctx.ellipse(0,0,rr,rr*(.38+ring*.04),0,-Math.PI*.82,Math.PI*.82);ctx.stroke();
+     ctx.restore();
+    }
+    ctx.fillStyle='#020208';ctx.shadowColor='#b78aff';ctx.shadowBlur=25;ctx.beginPath();ctx.arc(0,0,Math.max(12,24+Math.sin(world.tick*9)*4),0,Math.PI*2);ctx.fill();
+    for(let k=0;k<10;k++){
+     const a=world.tick*2.5+k*Math.PI/5,d=r*(.72+(k%3)*.12);
+     ctx.strokeStyle=k%2?'#d9c9ff':'#8e70eb';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(Math.cos(a)*d,Math.sin(a)*d);ctx.lineTo(Math.cos(a+.18)*d*.72,Math.sin(a+.18)*d*.72);ctx.stroke();
+    }
+   }else if(p.skillMotionKind==='killer_rainbow'){
+    for(let ring=0;ring<5;ring++){
+     ctx.save();ctx.rotate(world.tick*(ring%2?-.55:.72)+ring*.18);ctx.strokeStyle='hsl('+(world.tick*95+ring*68)%360+',100%,68%)';ctx.lineWidth=ring===0?7:4;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=20;
+     ctx.beginPath();ctx.arc(0,0,r*(.52+ring*.14),0,Math.PI*2);ctx.stroke();ctx.restore();
+    }
+    for(let k=0;k<18;k++){
+     const a=k*Math.PI/9+world.tick*.8,inner=r*.42,outer=r*(.95+(k%3)*.08);
+     ctx.strokeStyle='hsl('+(k*20+world.tick*75)%360+',100%,74%)';ctx.lineWidth=k%3===0?5:2.5;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=13;
+     ctx.beginPath();ctx.moveTo(Math.cos(a)*inner,Math.sin(a)*inner);ctx.lineTo(Math.cos(a)*outer,Math.sin(a)*outer);ctx.stroke();
+    }
+    ctx.fillStyle='rgba(255,255,255,.17)';ctx.shadowColor='#fff';ctx.shadowBlur=24;ctx.beginPath();ctx.arc(0,0,Math.max(28,r*.28),0,Math.PI*2);ctx.fill();
+   }else{
+    ctx.strokeStyle=p.skillMotionColor||col;ctx.lineWidth=4*(1-t)+1;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.stroke();
+    if(p.skillMotionKind==='shield'){ctx.beginPath();ctx.arc(0,0,r*.72,0,Math.PI*2);ctx.stroke();}
+    else if(p.skillMotionKind==='boost'){for(let k=0;k<6;k++){const a=k*Math.PI/3;ctx.beginPath();ctx.moveTo(Math.cos(a)*25,Math.sin(a)*25);ctx.lineTo(Math.cos(a)*(r+12),Math.sin(a)*(r+12));ctx.stroke();}}
+    else{for(let k=0;k<4;k++){const a=k*Math.PI/2+world.tick*2;ctx.beginPath();ctx.arc(Math.cos(a)*r,Math.sin(a)*r,4,0,Math.PI*2);ctx.stroke();}}
+   }
    ctx.restore();
   }
   ctx.shadowBlur=22;ctx.shadowColor=(p.damageFlash>0||p.resourceFlash>0)?'#ff647c':col;
@@ -1454,7 +1504,7 @@ function init(){
  document.querySelectorAll('main>section').forEach(section=>section.classList.add('hidden'));
  splash.classList.remove('hidden');
  if(top)top.classList.add('hidden');
- $('splashScreen').addEventListener('pointerdown',()=>{unlockAudioFromGesture('loading');},{once:true});
+ document.addEventListener('pointerdown',()=>{if(audioEnabled&&!audioUnlocked)unlockAudioFromGesture(activeView==='battleView'?'battle':activeView==='splashScreen'?'loading':'lobby');},{capture:true,passive:true});
  $('splashScreen').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){unlockAudioFromGesture('loading');}},{once:true});
  $('splashStart').onclick=()=>{unlockAudioFromGesture('lobby');if(top)top.classList.remove('hidden');show('welcome');};
  startSplashLoading();
