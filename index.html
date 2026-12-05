@@ -125,7 +125,7 @@
 }
 
 /* Independent multitouch for movement and action controls. */
-.battleMoveOverlay,.battleMoveOverlay *,#battleView .battleActions,#battleView .actBtn,#battleView .dpad button{touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.battleMoveOverlay,.battleMoveOverlay *,#joystickControl,#joystickBase,#battleView .battleActions,#battleView .actBtn,#battleView .dpad button{touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #battleView .actBtn.pressed{transform:scale(.94);filter:brightness(1.35)}
 @media screen and (orientation:landscape) and (max-height:600px) and (pointer:coarse){
  html,body{width:100%;height:100%;height:100dvh;overflow:hidden}
@@ -497,7 +497,7 @@ const DAILY_QUEST_POOL=[
 let S=DEFAULTS(), selectedStarter='chem', currentTab='all', activeView='splashScreen';
 let peer=null, conn=null, room={mode:null,code:null,isHost:false,connected:false,participants:[],clientSlot:2,ready:false};
 let splashTimer=null,tutorialSession=false,tutorialStepIndex=0;
-let world=null, side=1, battleMode=null, simTimer=null, raf=0, lastFrame=0, localInput={up:false,down:false,left:false,right:false}, pointerInput=null, joystickPointerId=null, joystickTouchId=null, controlMode='joystick', joystickActive=false, matchEnded=false, matchVictoryReward=0, spectatorMode=false, spectatorTarget=null, eliminationShown=false, adminToken=null, adminOverride=null, normalStateBackup=null, telemetryEnabled=false, telemetrySessionOpen=false, telemetrySessionId='', telemetryMatchRecorded=false;
+let world=null, side=1, battleMode=null, simTimer=null, raf=0, lastFrame=0, localInput={up:false,down:false,left:false,right:false}, pointerInput=null, joystickPointerId=null, joystickPointerType=null, joystickTouchId=null, controlMode='joystick', joystickActive=false, matchEnded=false, matchVictoryReward=0, spectatorMode=false, spectatorTarget=null, eliminationShown=false, adminToken=null, adminOverride=null, normalStateBackup=null, telemetryEnabled=false, telemetrySessionOpen=false, telemetrySessionId='', telemetryMatchRecorded=false;
 let launchState={localReady:false,remoteReady:false,countdownStarted:false},countdownInterval=null,countdownTimeout=null;
 const canvas=()=> $('arena');
 function cleanNick(v){return String(v||'').trim().replace(/[<>]/g,'').slice(0,12)}
@@ -886,7 +886,7 @@ function startMatch(mode,opponent=null,cardOverride=null,sharedWorld=null,client
  if(raf)cancelAnimationFrame(raf);
  battleMode=mode;side=mode==='onlineClient'?clientSlot:1;matchEnded=false;matchVictoryReward=0;spectatorMode=false;spectatorTarget=null;eliminationShown=false;document.body.classList.remove('spectator-view');$('resultScreen').classList.add('hidden');$('resultSpectate').classList.add('hidden');telemetryMatchRecorded=false;localAttackFXAudioActive=false;localTeleportFXAudioActive=false;localAbsorbFXAudioActive=false;
  launchState={localReady:false,remoteReady:false,countdownStarted:false};
- localInput={up:false,down:false,left:false,right:false};joystickActive=false;joystickPointerId=null;joystickTouchId=null;
+ localInput={up:false,down:false,left:false,right:false};joystickActive=false;joystickPointerId=null;joystickPointerType=null;joystickTouchId=null;
  const meProfile=cardOverride?{...getProfileForBattle(),attr:ORDER.includes(cardOverride.attr)?cardOverride.attr:S.attr,tier:TIER[cardOverride.tier].n,cardId:cardOverride.id}:getProfileForBattle();
  const foeProfiles=Array.isArray(opponent)?opponent:(opponent?[opponent]:[]);
  const baseForAttr=attr=>({chem:[430,250],phys:[1370,300],earth:[900,900],bio:[900,200]}[attr]||[900,550]);
@@ -1339,17 +1339,25 @@ function bindControls(){
  $('modeDpad').onclick=()=>setControlMode('dpad');
  $('modeJoystick').onclick=()=>setControlMode('joystick');
  const base=$('joystickBase');
- // Mobile touch and desktop pointer input use separate event paths.
- base.addEventListener('touchstart',e=>{
-  if(controlMode!=='joystick'||!world||matchEnded||spectatorMode||joystickActive)return;
+ // Accept both legacy touch events and Pointer Events; touch is preferred when both fire.
+ const joystickSurface=$('joystickControl');
+ const startTouchJoystick=e=>{
+  if(controlMode!=='joystick'||!world||matchEnded||spectatorMode)return;
   const touch=e.changedTouches&&e.changedTouches[0];if(!touch)return;
+  // Android may emit pointerdown before touchstart for the same finger. Switch to
+  // the native touch identifier so later moves are tracked consistently.
+  if(joystickActive){
+   if(joystickPointerId===null||joystickPointerType!=='touch')return;
+   joystickPointerId=null;joystickPointerType=null;
+  }
   if(e.cancelable)e.preventDefault();
-  joystickActive=true;joystickTouchId=touch.identifier;joystickPointerId=null;
+  joystickActive=true;joystickTouchId=touch.identifier;
   moveJoystick(touch.clientX,touch.clientY);
- },{passive:false});
+ };
+ joystickSurface.addEventListener('touchstart',startTouchJoystick,{passive:false});
  const trackJoystickTouch=e=>{
   if(!joystickActive||joystickTouchId===null||controlMode!=='joystick')return;
-  const touches=e.changedTouches;let touch=null;
+  const touches=e.touches||e.changedTouches;let touch=null;
   for(let i=0;i<touches.length;i++){if(touches[i].identifier===joystickTouchId){touch=touches[i];break;}}
   if(!touch)return;
   if(e.cancelable)e.preventDefault();
@@ -1357,20 +1365,21 @@ function bindControls(){
  };
  const stopJoystickTouch=e=>{
   if(!joystickActive||joystickTouchId===null)return;
-  const touches=e.changedTouches;let ended=false;
+  const touches=e.changedTouches||[];let ended=false;
   for(let i=0;i<touches.length;i++){if(touches[i].identifier===joystickTouchId){ended=true;break;}}
   if(!ended)return;
   joystickActive=false;joystickTouchId=null;resetJoystick();
  };
- window.addEventListener('touchmove',trackJoystickTouch,{passive:false,capture:true});
- window.addEventListener('touchend',stopJoystickTouch,{passive:true,capture:true});
- window.addEventListener('touchcancel',stopJoystickTouch,{passive:true,capture:true});
- base.addEventListener('pointerdown',e=>{
-  if(e.pointerType==='touch'||controlMode!=='joystick'||!world||matchEnded||spectatorMode||joystickActive)return;
-  if(e.button!==undefined&&e.button!==0)return;
+ document.addEventListener('touchmove',trackJoystickTouch,{passive:false,capture:true});
+ document.addEventListener('touchend',stopJoystickTouch,{passive:true,capture:true});
+ document.addEventListener('touchcancel',stopJoystickTouch,{passive:true,capture:true});
+ joystickSurface.addEventListener('pointerdown',e=>{
+  if(controlMode!=='joystick'||!world||matchEnded||spectatorMode||joystickActive)return;
+  if(e.pointerType==='mouse'&&e.button!==0)return;
   if(e.cancelable)e.preventDefault();
-  joystickActive=true;joystickPointerId=e.pointerId;joystickTouchId=null;
-  try{base.setPointerCapture(e.pointerId);}catch(error){/* Window-level pointer tracking remains available. */}
+  joystickActive=true;joystickPointerId=e.pointerId;joystickPointerType=e.pointerType||'unknown';joystickTouchId=null;
+  // Capture mouse/pen only. Touch is also tracked through native touch events.
+  if(e.pointerType!=='touch'){try{joystickSurface.setPointerCapture(e.pointerId);}catch(error){/* Document-level tracking remains available. */}}
   moveJoystick(e.clientX,e.clientY);
  },{passive:false});
  const trackJoystickPointer=e=>{
@@ -1380,13 +1389,13 @@ function bindControls(){
  };
  const stopJoystickPointer=e=>{
   if(!joystickActive||joystickPointerId===null||(e?.pointerId!==undefined&&e.pointerId!==joystickPointerId))return;
-  joystickActive=false;joystickPointerId=null;resetJoystick();
+  joystickActive=false;joystickPointerId=null;joystickPointerType=null;resetJoystick();
  };
- window.addEventListener('pointermove',trackJoystickPointer,{passive:false});
- window.addEventListener('pointerup',stopJoystickPointer,{passive:true});
- window.addEventListener('pointercancel',stopJoystickPointer,{passive:true});
- base.addEventListener('lostpointercapture',stopJoystickPointer);
- const releaseJoystickOnBlur=()=>{if(joystickActive){joystickActive=false;joystickPointerId=null;joystickTouchId=null;resetJoystick();}};
+ document.addEventListener('pointermove',trackJoystickPointer,{passive:false,capture:true});
+ document.addEventListener('pointerup',stopJoystickPointer,{passive:true,capture:true});
+ document.addEventListener('pointercancel',stopJoystickPointer,{passive:true,capture:true});
+ joystickSurface.addEventListener('lostpointercapture',stopJoystickPointer);
+ const releaseJoystickOnBlur=()=>{if(joystickActive){joystickActive=false;joystickPointerId=null;joystickPointerType=null;joystickTouchId=null;resetJoystick();}};
  window.addEventListener('blur',releaseJoystickOnBlur);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseJoystickOnBlur();});
  setControlMode(controlMode);
