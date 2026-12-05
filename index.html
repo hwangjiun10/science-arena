@@ -271,7 +271,7 @@
    </aside>
   </div>
 </section>
-<section id="adminView" class="hidden"><div class="row between"><div><div class="eyebrow">ADMIN ITEM ROOM</div><h1 class="heroTitle" style="font-size:34px">관리자 아이템 룸</h1><p class="tiny muted">38종의 기술 카드와 모든 속성 연구 자원을 보유한 테스트 공간이야.</p></div><div class="row"><a class="btn secondary" href="https://science-arena-pulse.lovable.app/admin" target="_blank" rel="noopener noreferrer">📊 전체 이용 통계</a><button class="btn secondary" id="adminBag">🎒 전체 아이템 보관함</button><button class="btn danger" id="adminExit">나가기</button></div></div><div class="panel section"><h2>전체 기술 장비 · 킬러 및 히든 포함</h2><div class="row section"><select id="adminWeapon" class="field" style="max-width:340px"></select><button class="btn" id="adminTest" type="button">선택 카드로 CPU 테스트</button><button class="btn gold" id="adminGrantBigBang" type="button">🌌 히든 빅뱅 지급·장착</button><span class="tag">전체 카드 보유</span></div><div class="grid3 section" id="adminPreview"></div></div><div class="panel section"><div class="row between"><h2>이 기기의 플레이 기록</h2><button class="btn secondary small" id="refreshRecords">새로고침</button></div><p id="recordState" class="tiny muted">최근 기록은 현재 브라우저에만 저장돼.</p><div style="overflow:auto"><table class="adminTable"><thead><tr><th>일시</th><th>플레이어</th><th>모드</th><th>속성</th><th>결과</th></tr></thead><tbody id="recordRows"></tbody></table></div></div></section>
+<section id="adminView" class="hidden"><div class="row between"><div><div class="eyebrow">ADMIN ITEM ROOM</div><h1 class="heroTitle" style="font-size:34px">관리자 아이템 룸</h1><p class="tiny muted">38종의 기술 카드와 모든 속성 연구 자원을 보유한 테스트 공간이야.</p></div><div class="row"><a class="btn secondary" href="https://science-arena-pulse.lovable.app/admin" target="_blank" rel="noopener noreferrer">📊 전체 이용 통계</a><button class="btn secondary" id="adminBag">🎒 전체 아이템 보관함</button><button class="btn danger" id="adminExit">나가기</button></div></div><div class="panel section"><h2>전체 기술 장비 · 킬러 및 히든 포함</h2><div class="row section"><select id="adminWeapon" class="field" style="max-width:340px"></select><button class="btn" id="adminTest" type="button">선택 카드로 CPU 테스트</button><button class="btn gold" id="adminGrantBigBang" type="button">🌌 히든 빅뱅 지급·장착</button><span class="tag">전체 카드 보유</span></div><div class="grid3 section" id="adminPreview"></div><div id="adminFusionWorkbench" class="section hidden"></div></div><div class="panel section"><div class="row between"><h2>이 기기의 플레이 기록</h2><button class="btn secondary small" id="refreshRecords">새로고침</button></div><p id="recordState" class="tiny muted">최근 기록은 현재 브라우저에만 저장돼.</p><div style="overflow:auto"><table class="adminTable"><thead><tr><th>일시</th><th>플레이어</th><th>모드</th><th>속성</th><th>결과</th></tr></thead><tbody id="recordRows"></tbody></table></div></div></section>
 </main>
 <div id="loginRewardBanner" class="loginRewardBanner hidden" role="dialog" aria-modal="true"><div class="loginRewardBox" id="loginRewardContent"></div></div>
 <div id="resultScreen" class="battleResultScreen hidden" role="dialog" aria-modal="true" aria-live="assertive"><div class="battleResultPanel"><div class="eyebrow" id="resultEyebrow">MATCH RESULT</div><h1 id="resultTitle" class="battleResultTitle">DEFEAT</h1><p id="resultMessage" class="battleResultMessage"></p><div class="battleResultActions"><button class="btn danger" id="resultExit" type="button">나가기</button><button class="btn gold hidden" id="resultSpectate" type="button">관전</button></div></div></div>
@@ -810,11 +810,11 @@ function renderBag(){
  renderFusionWorkbench();
 }
 function hasUnfusedKillerPair(){return S.inventory.includes('killer_singularity')&&S.inventory.includes('killer_zero_crash')&&!S.inventory.includes('killer_bigbang');}
-function renderFusionWorkbench(){
- const root=$('fusionWorkbench');if(!root)return;
+function renderFusionWorkbench(rootId='fusionWorkbench',dropHint='아래 보관함에서 두 카드 배너를 직접 드래그해 서로 겹치게 놓기'){
+ const root=$(rootId);if(!root)return;
  if(!hasUnfusedKillerPair()){root.innerHTML='';root.classList.add('hidden');return;}
  root.classList.remove('hidden');
- root.innerHTML=`<div class="fusion-workbench"><div class="fusion-heading"><span class="fusion-kicker">SECRET REACTION · UNKNOWN COSMIC STATE</span><h3>두 킬러 배너를 합성할 수 있어</h3><p>보관함의 <b>블랙홀</b> 또는 <b>뉴트론스타</b> 카드 배너를 서로 위로 드래그해 겹쳐 봐. 합체하면 두 재료가 사라지고 숨겨진 빅뱅 배너가 생성돼.</p></div><div class="fusion-recipe"><div class="fusion-chip fusion-chip-blackhole">◉ BLACK HOLE <small>암흑에너지</small></div><span class="fusion-plus">+</span><div class="fusion-chip fusion-chip-neutron">✦ NEUTRON STAR <small>중성자에너지</small></div><span class="fusion-equals">→</span><div class="fusion-chip fusion-chip-result">✧ BIG BANG <small>시공간 융합</small></div></div><div class="fusion-drop-hint">아래 보관함에서 두 카드 배너를 직접 드래그해 서로 겹치게 놓기</div></div>`;
+ root.innerHTML=`<div class="fusion-workbench"><div class="fusion-heading"><span class="fusion-kicker">SECRET REACTION · UNKNOWN COSMIC STATE</span><h3>두 킬러 배너를 합성할 수 있어</h3><p>블랙홀과 뉴트론스타 카드 배너를 서로 위로 드래그해 겹쳐 봐. 합체하면 두 재료가 사라지고 숨겨진 빅뱅 배너가 생성돼.</p></div><div class="fusion-recipe"><div class="fusion-chip fusion-chip-blackhole">◉ BLACK HOLE <small>암흑에너지</small></div><span class="fusion-plus">+</span><div class="fusion-chip fusion-chip-neutron">✦ NEUTRON STAR <small>중성자에너지</small></div><span class="fusion-equals">→</span><div class="fusion-chip fusion-chip-result">✧ BIG BANG <small>시공간 융합</small></div></div><div class="fusion-drop-hint">${dropHint}</div></div>`;
 }
 let fusionDragState=null;
 function initFusionDrag(){
@@ -823,7 +823,7 @@ function initFusionDrag(){
  document.addEventListener('pointerdown',event=>{
   const target=event.target;
   if(!(target instanceof Element)||target.closest('button,[data-equip]'))return;
-  const card=target.closest('#bagItems [data-fuse-card]');
+  const card=target.closest('#bagItems [data-fuse-card], #adminPreview [data-fuse-card]');
   if(!card||!hasUnfusedKillerPair()||event.button!==0)return;
   const id=card.dataset.fuseCard;
   if(!['killer_singularity','killer_zero_crash'].includes(id))return;
@@ -842,7 +842,7 @@ function initFusionDrag(){
   if(!fusionDragState||event.pointerId!==fusionDragState.pointerId)return;
   const state=fusionDragState;fusionDragState=null;
   const drop=allowMerge?document.elementFromPoint(event.clientX,event.clientY):null;
-  const targetCard=drop instanceof Element?drop.closest('#bagItems [data-fuse-card]'):null;
+  const targetCard=drop instanceof Element?drop.closest('#bagItems [data-fuse-card], #adminPreview [data-fuse-card]'):null;
   state.source?.classList.remove('fusion-dragging');state.ghost?.remove();
   if(targetCard&&targetCard.dataset.fuseCard!==state.id&&hasUnfusedKillerPair())fuseKillerCards();
  };
@@ -859,7 +859,7 @@ function fuseKillerCards(){
  if(!adminToken)save();
  if(room.mode==='client'&&conn?.open)conn.send({type:'profileUpdate',profile:profileData()});
  playGameSfx('bigBang');
- renderAll();renderBag();catalog();
+ renderAll();renderBag();catalog();if(adminToken)renderAdmin();
  $('combatLog')&&($('combatLog').textContent='🌌 블랙홀과 뉴트론스타가 융합했다! 히든 카드 빅뱅을 획득했어.');
 }function cardMarkup(c,owned=false,contextAttr=S.attr){
  const equipped=c.attr==='all'?S.equipped[contextAttr]===c.id:S.equipped[c.attr]===c.id;
@@ -1272,7 +1272,7 @@ function activateSkill(p){
  const radius=115+(p.tier||0)*14;let got=0;
  for(let i=world.orbs.length-1;i>=0;i--){const o=world.orbs[i];if(Math.hypot(p.x-o.x,p.y-o.y)<=radius){p.score+=1;p.energy+=1;world.orbs.splice(i,1);got++;}}
  p.pulseCD=4.2-(p.tier||0)*.35;
- playGameSfx('pulse');
+ if(got>0)playGameSfx('pulse');
  $('combatLog').textContent=got?`${p.nick} 수집 펄스! 에너지 구슬 ${got}개 획득 · 점수 +${got}`:'수집 펄스 발생! 범위 안에 에너지 구슬이 없어.';
 }
 function spawnOrbNear(p){for(let i=0;i<2;i++){let a=Math.random()*6.28,d=40+Math.random()*35;world.orbs.push({x:clamp(p.x+Math.cos(a)*d,35,world.width-35),y:clamp(p.y+Math.sin(a)*d,35,world.height-35),phase:0});}}
@@ -1320,7 +1320,12 @@ function stepWorld(dt){
   }
  }
  for(const p of world.players.filter(p=>p.hp>0)){
-  for(let i=world.orbs.length-1;i>=0;i--){const o=world.orbs[i];if(Math.hypot(p.x-o.x,p.y-o.y)<(p.sense>0?40:25)){p.score+=1;p.energy+=1;world.orbs.splice(i,1);$('combatLog').textContent=p.nick+' 에너지 구슬 획득! 점수 +1';}}
+  let acquired=0;
+  for(let i=world.orbs.length-1;i>=0;i--){const o=world.orbs[i];if(Math.hypot(p.x-o.x,p.y-o.y)<(p.sense>0?40:25)){p.score+=1;p.energy+=1;world.orbs.splice(i,1);acquired++;}}
+  if(acquired){
+   if(p.slot===side)playGameSfx('pulse');
+   $('combatLog').textContent=p.nick+' 에너지 구슬 '+acquired+'개 획득! 점수 +'+acquired;
+  }
  }
  for(const st of world.stations){
   const near=world.players.filter(p=>p.hp>0&&Math.hypot(p.x-st.x,p.y-st.y)<(p.zone>0?92:66));
@@ -1665,6 +1670,12 @@ function renderAdmin(){
  $('adminWeapon').innerHTML=adminCards.map(c=>`<option value="${c.id}">${c.attr==='all'?'🌌 전 속성 공용':ATTR[c.attr].name} · ${TIER[c.tier].name} · ${c.name}</option>`).join('');
  const preview=$('adminPreview');
  preview.innerHTML=adminCards.map(adminCardMarkup).join('');
+ if(hasUnfusedKillerPair()){
+  ['killer_singularity','killer_zero_crash'].forEach(id=>{
+   const article=preview.querySelector('button[data-admin-equip="'+id+'"]')?.closest('.weaponCard');
+   if(article){article.dataset.fuseCard=id;article.classList.add('fusion-source');article.setAttribute('aria-label',id==='killer_singularity'?'드래그 가능한 블랙홀 배너':'드래그 가능한 뉴트론스타 배너');}
+  });
+ }
  if(preview.dataset.adminEquipBound!=='1'){
   preview.dataset.adminEquipBound='1';
   preview.addEventListener('click',event=>{
@@ -1674,6 +1685,7 @@ function renderAdmin(){
    event.preventDefault();event.stopPropagation();adminEquipCard(button.dataset.adminEquip);
   });
  }
+ renderFusionWorkbench('adminFusionWorkbench','관리자방의 카드 목록에서 블랙홀과 뉴트론스타 배너를 서로 드래그해 겹쳐 봐.');
  loadRecords();
 }
 async function loadRecords(){const count=(()=>{try{return JSON.parse(localStorage.getItem('scienceArena.v2.localRecords')||'[]').length}catch{return 0}})();$('recordState').textContent=`이 기기에 저장된 최근 경기 기록 ${count}건 · 서버 통합 기록은 전체 서버 버전에서 제공돼.`;try{$('recordRows').innerHTML=JSON.parse(localStorage.getItem('scienceArena.v2.localRecords')||'[]').slice().reverse().map(x=>`<tr><td>${escapeHtml(new Date(x.createdAt).toLocaleString('ko-KR'))}</td><td>${escapeHtml(x.nick||'')}</td><td>${escapeHtml(x.mode||'')}</td><td>${escapeHtml(ATTR[x.attr]?.name||x.attr||'')}</td><td>${escapeHtml(x.result||'')}</td></tr>`).join('');}catch{$('recordRows').innerHTML='';}}
