@@ -903,6 +903,15 @@ function startMatch(mode,opponent=null,cardOverride=null,sharedWorld=null,client
  $('combatLog').textContent='대전 준비 중';
  $('scienceTip').textContent='16점 선취 또는 90초 종료 시 1등이 승리해. HP가 0이면 탈락해. 환경 경보는 무작위로 두 번 발생하고, 보호 속성이 아닌 캐릭터는 5초 동안 움직이면 즉시 탈락해.';
  show('battleView');if(window.matchMedia&&window.matchMedia('(orientation: landscape) and (max-height: 600px) and (pointer: coarse)').matches)setControlMode('joystick');$('countdownOverlay').classList.add('hidden');$('eventOverlay').classList.add('hidden');$('tutorialPanel').classList.add('hidden');sendTelemetry('match_start',{mode,attribute:meProfile.attr});
+ // Restore the original published CPU practice flow: begin the simulation immediately.
+ // Keep the newer briefing/countdown flow for online matches only.
+ if(mode==='cpu'){
+  closeModal();
+  startSimulation();
+  $('combatLog').textContent='대전 시작! 에너지 구슬을 모으고 관측소를 활용해.';
+  if(tutorialSession)renderTutorialStep();
+  return;
+ }
  startRenderOnly();showMatchBriefing();
 }
 const TUTORIAL_STEPS=[
