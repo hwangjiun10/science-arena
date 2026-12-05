@@ -52,6 +52,60 @@
 .splashPercent{display:block;margin-top:7px;font-size:12px;font-weight:900;color:#c9dcff;font-variant-numeric:tabular-nums}.splashAudioHint{margin-top:5px;font-size:10px;font-weight:800;color:#a9d8ff;text-align:center;letter-spacing:.02em}
 .splashStart{width:min(100%,390px);min-height:58px;border:2px solid #9be8ff;border-radius:999px;background:linear-gradient(110deg,#14274b,#1b2454);color:#fff;font-size:clamp(16px,2.2vw,23px);font-weight:1000;letter-spacing:.05em;box-shadow:0 0 24px #58d5ff55,inset 0 0 18px #82aaff20}
 .splashStart:active{transform:scale(.98)}
+
+/* Five-second black-hole / neutron-star collision intro */
+.introCosmicScene{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none;isolation:isolate}
+#splashScreen .splashActionCover{z-index:4}
+.introOrbit{position:absolute;left:50%;top:39%;width:min(58vw,650px);height:min(34vw,340px);border:1px solid rgba(117,207,255,.28);border-radius:50%;opacity:0;transform:translate(-50%,-50%) rotate(-18deg);box-shadow:0 0 28px rgba(75,169,255,.12),inset 0 0 24px rgba(75,169,255,.08)}
+.introOrbit::after{content:"";position:absolute;inset:12% 7%;border:1px dashed rgba(181,133,255,.28);border-radius:50%;transform:rotate(38deg)}
+.introCosmicBody{position:absolute;left:50%;top:39%;width:clamp(108px,20vw,220px);aspect-ratio:1;opacity:0;will-change:transform,opacity}
+.introBlackHoleHalo{position:absolute;inset:2%;border:2px solid rgba(255,174,105,.68);border-radius:50%;filter:blur(2px);box-shadow:0 0 23px 8px rgba(255,114,59,.38),inset 0 0 20px rgba(255,151,79,.25)}
+.introBlackHoleDisk{position:absolute;inset:13%;border:9px solid transparent;border-top-color:#fff0bc;border-right-color:#ff8b45;border-bottom-color:#e34f93;border-left-color:#ffb84a;border-radius:50%;transform:rotate(-23deg) scaleY(.58);box-shadow:0 0 15px 3px rgba(255,135,67,.72),inset 0 0 10px rgba(255,202,119,.35)}
+.introBlackHoleCore{position:absolute;inset:30%;border-radius:50%;background:radial-gradient(circle,#000 0 62%,#050711 75%,rgba(2,5,14,.45) 100%);box-shadow:0 0 0 5px rgba(4,7,17,.8),0 0 22px 10px rgba(0,0,0,.95)}
+.introNeutronRay{position:absolute;inset:-24%;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 8deg,rgba(99,207,255,.72) 11deg,transparent 16deg,transparent 42deg,rgba(174,128,255,.6) 46deg,transparent 51deg,transparent 82deg,rgba(99,207,255,.65) 86deg,transparent 92deg,transparent 128deg,rgba(174,128,255,.6) 132deg,transparent 138deg,transparent 170deg,rgba(99,207,255,.72) 174deg,transparent 180deg,transparent 218deg,rgba(174,128,255,.6) 222deg,transparent 228deg,transparent 260deg,rgba(99,207,255,.65) 264deg,transparent 270deg,transparent 308deg,rgba(174,128,255,.6) 312deg,transparent 318deg,transparent 350deg,rgba(99,207,255,.72) 354deg,transparent 360deg);filter:blur(2px);opacity:.8}
+.introNeutronBand{position:absolute;inset:12%;border:4px solid rgba(185,248,255,.88);border-radius:50%;transform:rotate(58deg) scaleY(.48);box-shadow:0 0 14px 4px rgba(78,190,255,.65)}
+.introNeutronCore{position:absolute;inset:27%;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 0 7%,#d5fcff 16%,#70dcff 38%,#4387ff 66%,#805cff 82%,#39228e 100%);box-shadow:0 0 24px 12px rgba(67,170,255,.9),0 0 62px 24px rgba(103,92,255,.42)}
+.introImpact{position:absolute;left:50%;top:39%;width:min(88vw,820px);aspect-ratio:1;border-radius:50%;opacity:0;transform:translate(-50%,-50%) scale(.05);background:radial-gradient(circle,#fff 0 2%,#d9fcff 5%,rgba(104,210,255,.9) 10%,rgba(119,112,255,.54) 24%,rgba(255,129,91,.2) 43%,transparent 68%);filter:blur(2px);mix-blend-mode:screen}
+.introShockwave{position:absolute;left:50%;top:39%;width:min(35vw,300px);aspect-ratio:1;border:3px solid rgba(208,250,255,.95);border-radius:50%;opacity:0;transform:translate(-50%,-50%) scale(.1);box-shadow:0 0 26px rgba(103,215,255,.85),inset 0 0 22px rgba(119,166,255,.4)}
+.introParticle{position:absolute;left:50%;top:39%;width:9px;height:9px;border-radius:50%;opacity:0;background:radial-gradient(circle,#fff 0 18%,#7ee7ff 42%,#8b71ff 75%,transparent 100%);box-shadow:0 0 13px 4px rgba(104,214,255,.8)}
+.introSceneCaption{position:absolute;left:50%;top:17%;width:90%;transform:translateX(-50%);text-align:center;color:#eafaff;font-size:clamp(12px,2vw,20px);font-weight:1000;letter-spacing:.2em;text-shadow:0 0 9px #54cfff,0 0 22px #7c6bff;opacity:0}
+.introCosmicScene.is-running .introOrbit{animation:introOrbitShow 5s ease-out both}
+.introCosmicScene.is-running .introBlackHole{animation:introBlackHoleTravel 5s cubic-bezier(.2,.72,.12,1) both}
+.introCosmicScene.is-running .introNeutronStar{animation:introNeutronTravel 5s cubic-bezier(.2,.72,.12,1) both}
+.introCosmicScene.is-running .introBlackHoleDisk{animation:introDiskSpin 1.05s linear infinite}
+.introCosmicScene.is-running .introNeutronCore{animation:introStarPulse .55s ease-in-out infinite alternate}
+.introCosmicScene.is-running .introImpact{animation:introExplosion 5s ease-out both}
+.introCosmicScene.is-running .introShockwave{animation:introShockwave 5s ease-out both}
+.introCosmicScene.is-running .introParticle{animation:introParticleBurst 1.22s cubic-bezier(.12,.72,.2,1) 3.78s both}
+.introCosmicScene.is-running .introSceneCaption{animation:introCaption 5s ease both}
+@keyframes introBlackHoleTravel{
+ 0%{opacity:0;transform:translate(calc(-50% - 32vw),-50%) scale(.52) rotate(-42deg)}
+ 8%{opacity:1}
+ 28%{opacity:1;transform:translate(calc(-50% - 9vw),-50%) scale(1) rotate(0deg)}
+ 46%{transform:translate(-50%,calc(-50% - 10vh)) scale(1.04) rotate(105deg)}
+ 64%{transform:translate(calc(-50% + 8vw),-50%) scale(.94) rotate(205deg)}
+ 76%{opacity:1;transform:translate(-50%,-50%) scale(.13) rotate(290deg)}
+ 82%,100%{opacity:0;transform:translate(-50%,-50%) scale(.05) rotate(330deg)}
+}
+@keyframes introNeutronTravel{
+ 0%{opacity:0;transform:translate(calc(-50% + 32vw),-50%) scale(.52) rotate(42deg)}
+ 8%{opacity:1}
+ 28%{opacity:1;transform:translate(calc(-50% + 9vw),-50%) scale(1) rotate(0deg)}
+ 46%{transform:translate(-50%,calc(-50% + 10vh)) scale(1.04) rotate(-105deg)}
+ 64%{transform:translate(calc(-50% - 8vw),-50%) scale(.94) rotate(-205deg)}
+ 76%{opacity:1;transform:translate(-50%,-50%) scale(.13) rotate(-290deg)}
+ 82%,100%{opacity:0;transform:translate(-50%,-50%) scale(.05) rotate(-330deg)}
+}
+@keyframes introOrbitShow{0%,12%{opacity:0;transform:translate(-50%,-50%) rotate(-18deg) scale(.55)}28%,64%{opacity:.72;transform:translate(-50%,-50%) rotate(26deg) scale(1)}78%,100%{opacity:0;transform:translate(-50%,-50%) rotate(75deg) scale(1.3)}}
+@keyframes introDiskSpin{to{transform:rotate(337deg) scaleY(.58)}}
+@keyframes introStarPulse{from{filter:brightness(1);transform:scale(.96)}to{filter:brightness(1.55);transform:scale(1.06)}}
+@keyframes introExplosion{0%,74%{opacity:0;transform:translate(-50%,-50%) scale(.05)}78%{opacity:1;transform:translate(-50%,-50%) scale(.48)}84%{opacity:.88;transform:translate(-50%,-50%) scale(1.05)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.25)}}
+@keyframes introShockwave{0%,75%{opacity:0;transform:translate(-50%,-50%) scale(.1)}79%{opacity:.95;transform:translate(-50%,-50%) scale(.45)}100%{opacity:0;transform:translate(-50%,-50%) scale(3.1)}}
+@keyframes introParticleBurst{0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--angle)) translateX(0) scale(.2)}12%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--angle)) translateX(34vw) scale(.12)}}
+@keyframes introCaption{0%,5%{opacity:0;letter-spacing:.38em}15%,65%{opacity:1;letter-spacing:.2em}76%,100%{opacity:0;letter-spacing:.32em}}
+@media(max-width:760px){.introCosmicBody{width:clamp(104px,30vw,158px)}.introOrbit{width:76vw;height:44vw}.introSceneCaption{top:20%;letter-spacing:.12em}.introImpact{width:110vw}}
+@media(prefers-reduced-motion:reduce){.introCosmicScene.is-running *{animation-duration:5s!important}}
+
 .tutorialPanel{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:12px 0;padding:15px 17px;border:1px solid #72ddeb;background:linear-gradient(120deg,#132847,#192044);border-radius:15px;box-shadow:0 8px 24px #0004}
 .tutorialText{flex:1;min-width:220px}
 .tutorialStep{font-size:10px;font-weight:1000;letter-spacing:.13em;color:var(--cyan);margin-bottom:5px}
@@ -227,6 +281,23 @@
 <section id="splashScreen" class="splashScreen" aria-label="SCIENCE ARENA 시작 화면">
  <picture class="splashPicture"><source media="(orientation: portrait)" srcset="assets/science-arena-intro-portrait.svg"><img class="splashArt" src="assets/science-arena-intro-hq.svg" alt="Science Arena 시작 화면"></picture>
  <div class="splashVignette"></div>
+ <div class="introCosmicScene" id="introCosmicScene" aria-hidden="true">
+  <div class="introOrbit"></div>
+  <div class="introBlackHole introCosmicBody">
+   <div class="introBlackHoleHalo"></div><div class="introBlackHoleDisk"></div><div class="introBlackHoleCore"></div>
+  </div>
+  <div class="introNeutronStar introCosmicBody">
+   <div class="introNeutronRay"></div><div class="introNeutronBand"></div><div class="introNeutronCore"></div>
+  </div>
+  <div class="introImpact"></div><div class="introShockwave"></div>
+  <i class="introParticle" style="--angle:0deg"></i><i class="introParticle" style="--angle:30deg"></i>
+  <i class="introParticle" style="--angle:60deg"></i><i class="introParticle" style="--angle:90deg"></i>
+  <i class="introParticle" style="--angle:120deg"></i><i class="introParticle" style="--angle:150deg"></i>
+  <i class="introParticle" style="--angle:180deg"></i><i class="introParticle" style="--angle:210deg"></i>
+  <i class="introParticle" style="--angle:240deg"></i><i class="introParticle" style="--angle:270deg"></i>
+  <i class="introParticle" style="--angle:300deg"></i><i class="introParticle" style="--angle:330deg"></i>
+  <div class="introSceneCaption">BLACK HOLE × NEUTRON STAR</div>
+ </div>
  <div class="splashActionCover">
   <div id="splashLoading" class="splashLoading">
    <div class="splashLoadingLabel">SCIENCE ARENA INITIALIZING</div>
@@ -1254,6 +1325,7 @@ const TUTORIAL_STEPS=[
  {title:'환경 경보와 승리 조건',body:'경기는 무작위 환경 이벤트가 두 번 발생해. 2초 전 경보가 나오고, 발생 후 5초 동안 보호 속성만 자유롭게 움직일 수 있어. 나머지 속성은 정지해야 해. 16점을 먼저 얻거나 90초 후 점수가 높은 쪽이 이기며, 체력이 0이면 탈락해.'}
 ];
 function startSplashLoading(){
+ const introScene=$('introCosmicScene');if(introScene){introScene.classList.remove('is-running');void introScene.offsetWidth;introScene.classList.add('is-running');}
  const top=document.querySelector('.top');if(top)top.classList.add('hidden');
  const loading=$('splashLoading'),start=$('splashStart'),bar=$('splashProgress'),percent=$('splashPercent');
  if(splashTimer)clearInterval(splashTimer);
@@ -1268,6 +1340,7 @@ function startSplashLoading(){
   if(elapsed>=total){
    clearInterval(splashTimer);splashTimer=null;
    if(loading)loading.classList.add('hidden');
+   if(introScene)introScene.classList.remove('is-running');
    if(start)start.classList.remove('hidden');
   }
  },50);
