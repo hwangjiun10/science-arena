@@ -2,7 +2,16 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090d1b"><title>SCIENCE ARENA — Integrated Science Battle</title>
+<meta name="theme-color" content="#090d1b">
+<meta name="application-name" content="SCIENCE ARENA">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SCIENCE ARENA">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./assets/science-arena-icon.svg">
+<link rel="apple-touch-icon" sizes="192x192" href="./assets/science-arena-192.png">
+<title>SCIENCE ARENA — Integrated Science Battle</title>
 <!-- Match rules: exactly two randomly scheduled five-second science events. -->
 <link rel="preconnect" href="https://unpkg.com"><link rel="preconnect" href="https://0.peerjs.com">
 <style>
@@ -2838,5 +2847,12 @@ function init(){
 init();
 })();
 
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+  });
+}
 </script>
 </body></html>
