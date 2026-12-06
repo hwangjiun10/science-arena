@@ -1,12 +1,11 @@
-const CACHE_NAME = "science-arena-pwa-v1";
+const CACHE_NAME = "science-arena-pwa-v2";
 const APP_ROOT = self.registration.scope;
 const INDEX_URL = new URL("index.html", APP_ROOT).href;
 const SHELL_URLS = [
   INDEX_URL,
   new URL("manifest.webmanifest", APP_ROOT).href,
-  new URL("assets/science-arena-icon.svg", APP_ROOT).href,
-  new URL("assets/science-arena-192.png", APP_ROOT).href,
-  new URL("assets/science-arena-512.png", APP_ROOT).href
+  new URL("assets/science-arena-bigbang.svg", APP_ROOT).href,
+  new URL("assets/science-arena-bigbang-192.png", APP_ROOT).href,
 ];
 
 self.addEventListener("install", event => {
@@ -55,9 +54,9 @@ self.addEventListener("fetch", event => {
 
   const isAppAsset =
     url.href === new URL("manifest.webmanifest", APP_ROOT).href ||
-    url.href === new URL("assets/science-arena-icon.svg", APP_ROOT).href ||
-    url.href === new URL("assets/science-arena-192.png", APP_ROOT).href ||
-    url.href === new URL("assets/science-arena-512.png", APP_ROOT).href;
+    url.href === new URL("assets/science-arena-bigbang.svg", APP_ROOT).href ||
+    url.href === new URL("assets/science-arena-bigbang-192.png", APP_ROOT).href ||
+    false;
 
   if (isAppAsset) {
     event.respondWith((async () => {
