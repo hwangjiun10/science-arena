@@ -502,6 +502,64 @@ body.lobby-active.lobby-tier-expert::after{background:conic-gradient(from 20deg 
 .promotionResource.stage-basic::before,.promotionResource.stage-advanced::before,.promotionResource.stage-expert::before,.promotionResource.stage-basic::after,.promotionResource.stage-advanced::after,.promotionResource.stage-expert::after{content:none;display:none;animation:none}
 @media(prefers-reduced-motion:reduce){.attributeStageBanner,.attributeStageBanner::before,.attributeStageBanner::after{animation:none!important}}
 
+
+/* Full attribute-upgrade panels use the same tier-banner treatment as the reference image. */
+.attributeUpgradeCard{
+ position:relative;isolation:isolate;overflow:hidden;
+ min-height:170px;padding:20px;
+ border:1px solid #34506f;
+ transition:background .3s,border-color .3s,box-shadow .3s;
+}
+.attributeUpgradeCard>.row,.attributeUpgradeCard>.meter{position:relative;z-index:2}
+.attributeUpgradeCard.stage-basic{
+ --upgrade-accent:#68dfff;
+ background:linear-gradient(145deg,rgba(13,40,67,.98),rgba(8,20,39,.98));
+ border-color:#4aaed7;
+ box-shadow:0 0 12px rgba(78,190,235,.2),inset 0 0 18px rgba(73,187,231,.08);
+}
+.attributeUpgradeCard.stage-advanced{
+ --upgrade-accent:#bd92ff;
+ background:linear-gradient(145deg,rgba(54,31,91,.98),rgba(23,14,48,.98));
+ border-color:#a77aff;
+ animation:upgradePanelPurplePulse 2.5s ease-in-out infinite;
+}
+.attributeUpgradeCard.stage-expert{
+ --upgrade-accent:#ff637f;
+ background:linear-gradient(145deg,rgba(79,22,43,.98),rgba(34,10,28,.98));
+ border:2px solid #ff647f;
+ animation:upgradePanelRedPulse 1.8s ease-in-out infinite;
+}
+.attributeUpgradeCard.stage-advanced::before,.attributeUpgradeCard.stage-expert::before{
+ content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;padding:2px;
+ background:conic-gradient(from 0deg,transparent 0 58%,var(--upgrade-accent) 70%,#fff 78%,var(--upgrade-accent) 88%,transparent 100%);
+ -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+ -webkit-mask-composite:xor;mask-composite:exclude;
+ animation:upgradePanelBorderFlow 2.6s linear infinite;
+}
+.attributeUpgradeCard.stage-advanced::after,.attributeUpgradeCard.stage-expert::after{
+ content:"";position:absolute;z-index:1;top:-28%;bottom:-28%;left:-48%;width:40%;
+ pointer-events:none;transform:skewX(-18deg);
+ background:linear-gradient(100deg,transparent,rgba(255,255,255,.04),rgba(255,255,255,.2),rgba(255,255,255,.05),transparent);
+ animation:upgradePanelShine 3.2s ease-in-out infinite;
+}
+.attributeUpgradeCard.stage-expert::before{
+ inset:-1px;padding:3px;
+ background:conic-gradient(from 0deg,transparent 0 56%,#ff405f 69%,#fff 78%,#ff9aa9 86%,transparent 97%);
+ animation:upgradePanelBorderFlow 2.1s linear infinite;
+}
+.attributeUpgradeCard.stage-expert::after{
+ left:-48%;width:38%;
+ background:linear-gradient(100deg,transparent,rgba(255,95,126,.05),rgba(255,205,215,.38),rgba(255,75,111,.18),transparent);
+ animation:upgradePanelShine 2.7s ease-in-out infinite;
+}
+.attributeUpgradeCard.stage-advanced b{color:#eadbff}
+.attributeUpgradeCard.stage-expert b{color:#ffd0d9}
+@keyframes upgradePanelBorderFlow{to{transform:rotate(360deg)}}
+@keyframes upgradePanelShine{0%,12%{left:-48%;opacity:0}28%{opacity:1}82%,100%{left:118%;opacity:0}}
+@keyframes upgradePanelPurplePulse{0%,100%{box-shadow:0 0 9px rgba(181,138,255,.25),inset 0 0 12px rgba(181,138,255,.06)}50%{box-shadow:0 0 24px rgba(181,138,255,.62),inset 0 0 22px rgba(181,138,255,.15)}}
+@keyframes upgradePanelRedPulse{0%,100%{box-shadow:0 0 10px rgba(255,69,96,.32),inset 0 0 12px rgba(255,48,68,.08)}50%{box-shadow:0 0 28px rgba(255,69,96,.78),inset 0 0 24px rgba(255,48,68,.2)}}
+@media(prefers-reduced-motion:reduce){.attributeUpgradeCard,.attributeUpgradeCard::before,.attributeUpgradeCard::after{animation:none!important}}
+
 </style>
 <script async src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 
@@ -1370,7 +1428,8 @@ function renderProfile(){
   const disabled=lvl>=2||(!p.active&&!(p.failed&&energy>target));
   const label=lvl>=2?'최고 단계':p.failed&&energy>target?'재도전':p.active?(p.started?'진행 현황':'승급전 시작'):'에너지 모으기';
   const pct=p.active?(p.phase==='quiz'?Math.round(p.quizIndex/req.questions*100):Math.round(p.winStreak/req.wins*100)):progress;
-  return `<div class="card section"><div class="row between"><div class="row"><b>${ATTR[x].icon} ${ATTR[x].name}</b>${attributeStageMarkup(x)}</div><span class="tiny muted">${energy} ${ATTR[x].energy}</span></div><div class="meter section"><i style="width:${pct}%"></i></div><div class="row between section"><span class="tiny muted">${status}</span><button class="btn small" data-upgrade="${x}" ${disabled?'disabled':''}>${label}</button></div></div>`;
+  const stageClass=lvl===0?'stage-basic':lvl===1?'stage-advanced':'stage-expert';
+  return `<div class="card section attributeUpgradeCard ${stageClass}"><div class="row between"><div class="row"><b>${ATTR[x].icon} ${ATTR[x].name}</b>${attributeStageMarkup(x)}</div><span class="tiny muted">${energy} ${ATTR[x].energy}</span></div><div class="meter section"><i style="width:${pct}%"></i></div><div class="row between section"><span class="tiny muted">${status}</span><button class="btn small" data-upgrade="${x}" ${disabled?'disabled':''}>${label}</button></div></div>`;
  }).join('');
  document.querySelectorAll('[data-upgrade]').forEach(b=>b.onclick=()=>upgrade(b.dataset.upgrade));
 }
