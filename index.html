@@ -417,6 +417,34 @@ body.lobby-active main.wrap{position:relative;z-index:1}
 .promotionQuizChoice{width:100%;text-align:left;white-space:normal;line-height:1.55}
 .promotionQuizQuestion{margin:12px 0 8px;line-height:1.5}
 @media(prefers-reduced-motion:reduce){body.lobby-active::before,body.lobby-active::after{animation:none}}
+
+/* Tier-coded research banners: purple for advanced, crimson for expert */
+.promotionResource{position:relative;isolation:isolate;overflow:hidden;min-height:112px;border:1px solid #34506f;transition:background .3s,border-color .3s}
+.promotionResource.stage-basic{--promo-accent:#68dfff;background:linear-gradient(145deg,rgba(13,32,58,.96),rgba(8,19,39,.96));border-color:#3d7198}
+.promotionResource.stage-advanced{--promo-accent:#b58aff;background:linear-gradient(145deg,rgba(46,27,82,.97),rgba(20,14,45,.97));border-color:#a77aff;animation:promotionBorderPulsePurple 2.5s ease-in-out infinite}
+.promotionResource.stage-expert{--promo-accent:#ff637f;background:linear-gradient(145deg,rgba(79,22,43,.97),rgba(34,10,28,.97));border-color:#ff647f;animation:promotionBorderPulseRed 2.2s ease-in-out infinite}
+.promotionResource.stage-advanced::before,.promotionResource.stage-expert::before{
+ content:"";position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:inherit;padding:2px;
+ background:conic-gradient(from 0deg,transparent 0 69%,var(--promo-accent) 80%,#fff 87%,var(--promo-accent) 94%,transparent 100%);
+ -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+ -webkit-mask-composite:xor;mask-composite:exclude;
+ animation:promotionBorderWave 3.1s linear infinite;
+}
+.promotionResource>*{position:relative;z-index:1}
+.promotionResource.stage-advanced b{color:#e2d2ff}
+.promotionResource.stage-expert b{color:#ffd0d9}
+@keyframes promotionBorderWave{to{transform:rotate(360deg)}}
+@keyframes promotionBorderPulsePurple{0%,100%{box-shadow:0 0 8px rgba(181,138,255,.24),inset 0 0 10px rgba(181,138,255,.04)}50%{box-shadow:0 0 23px rgba(181,138,255,.62),inset 0 0 20px rgba(181,138,255,.14)}}
+@keyframes promotionBorderPulseRed{0%,100%{box-shadow:0 0 9px rgba(255,99,127,.24),inset 0 0 10px rgba(255,99,127,.04)}50%{box-shadow:0 0 26px rgba(255,99,127,.66),inset 0 0 21px rgba(255,99,127,.16)}}
+
+/* The lobby's nebula palette follows the selected attribute's current stage. */
+body.lobby-active.lobby-tier-basic{background:radial-gradient(ellipse at 14% 18%,rgba(36,125,206,.3),transparent 37%),radial-gradient(ellipse at 84% 72%,rgba(47,92,169,.2),transparent 38%),radial-gradient(ellipse at 50% -12%,#1e4677 0,transparent 48%),#050b1a}
+body.lobby-active.lobby-tier-advanced{background:radial-gradient(ellipse at 14% 18%,rgba(135,76,220,.34),transparent 38%),radial-gradient(ellipse at 84% 72%,rgba(182,62,183,.22),transparent 40%),radial-gradient(ellipse at 50% -12%,#42266f 0,transparent 48%),#09051b}
+body.lobby-active.lobby-tier-expert{background:radial-gradient(ellipse at 14% 18%,rgba(219,54,91,.34),transparent 38%),radial-gradient(ellipse at 84% 72%,rgba(160,38,71,.25),transparent 40%),radial-gradient(ellipse at 50% -12%,#70253b 0,transparent 48%),#12050e}
+body.lobby-active.lobby-tier-basic::after{background:conic-gradient(from 20deg at 50% 50%,transparent 0 18%,rgba(53,160,255,.5) 24%,transparent 34% 48%,rgba(84,112,255,.28) 57%,transparent 70% 82%,rgba(52,220,226,.34) 90%,transparent 100%)}
+body.lobby-active.lobby-tier-advanced::after{background:conic-gradient(from 20deg at 50% 50%,transparent 0 18%,rgba(170,104,255,.55) 24%,transparent 34% 48%,rgba(230,94,237,.36) 57%,transparent 70% 82%,rgba(117,93,255,.38) 90%,transparent 100%)}
+body.lobby-active.lobby-tier-expert::after{background:conic-gradient(from 20deg at 50% 50%,transparent 0 18%,rgba(255,77,111,.58) 24%,transparent 34% 48%,rgba(255,128,87,.4) 57%,transparent 70% 82%,rgba(185,50,100,.42) 90%,transparent 100%)}
+@media(prefers-reduced-motion:reduce){.promotionResource.stage-advanced,.promotionResource.stage-expert,.promotionResource.stage-advanced::before,.promotionResource.stage-expert::before{animation:none}}
 </style>
 <script async src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 
@@ -1053,7 +1081,7 @@ function loadPlayerProfile(nick){
  S.nick=nick;
  save();
 }
-function show(id){if(id==='adminView'&&adminToken!=='local-admin')id='welcome';document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');activeView=id;document.body.classList.toggle('battle-active',id==='battleView');document.body.classList.toggle('lobby-active',id==='home');if(id==='battleView')adaptLandscapeControls();setSceneMusic(id==='battleView'?'battle':'lobby');}
+function show(id){if(id==='adminView'&&adminToken!=='local-admin')id='welcome';document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');activeView=id;document.body.classList.toggle('battle-active',id==='battleView');document.body.classList.toggle('lobby-active',id==='home');syncLobbyTierTheme();if(id==='battleView')adaptLandscapeControls();setSceneMusic(id==='battleView'?'battle':'lobby');}
 function modal(html){$('modalBody').innerHTML=html;$('modal').classList.remove('hidden')}
 function closeModal(){$('modal').classList.add('hidden');$('modalClose').style.display=''}
 function resourceCount(attr){return Number(S.resources[attr]||0)}
@@ -1222,6 +1250,11 @@ function upgrade(attr){
  openPromotionIntro(attr);
 }
 function charTier(attr){return ['기본','응용','심화'][Math.min(2,Number(S.levels[attr]||0))]}
+function syncLobbyTierTheme(){
+ const level=Math.max(0,Math.min(2,Number(S.levels?.[S.attr]||0)));
+ document.body.classList.remove('lobby-tier-basic','lobby-tier-advanced','lobby-tier-expert');
+ document.body.classList.add(level===0?'lobby-tier-basic':level===1?'lobby-tier-advanced':'lobby-tier-expert');
+}
 function currentCard(attr=S.attr){const id=S.equipped[attr];return (id&&CARD_BY_ID[id])||null}
 function profileData(){const c=currentCard();return {nick:S.nick,attr:S.attr,tier:S.levels[S.attr]||0,cardId:c?c.id:null}}
 function renderTop(){$('walletTop').textContent=S.wallet;$('classTop').textContent=S.nick?`${ATTR[S.attr].icon} ${ATTR[S.attr].name}`:'미등록'}
@@ -1241,7 +1274,8 @@ document.querySelectorAll('[data-upgrade]').forEach(b=>b.onclick=()=>upgrade(b.d
 }
 function renderResources(){
  $('resources').innerHTML=ORDER.map(attr=>{
-  const req=promotionRequirement(attr),p=promotionState(attr),energy=resourceCount(attr);
+  const req=promotionRequirement(attr),p=promotionState(attr),energy=resourceCount(attr),level=Math.max(0,Math.min(2,Number(S.levels[attr]||0)));
+  const stageClass=level===0?'stage-basic':level===1?'stage-advanced':'stage-expert';
   let body='';
   if(!req){
    body='<div class="tiny muted">최고 단계 · 심화</div><b style="color:'+ATTR[attr].resourceColor+'">'+energy+' '+ATTR[attr].energy+'</b><div class="tiny muted section">모든 단계 효과 적용 중</div>';
@@ -1266,12 +1300,12 @@ function renderResources(){
     '<div class="meter section"><i style="width:'+percent+'%"></i></div>'+
     '<div class="tiny muted section">'+req.label+' 승급 기준 '+(req.energy+1)+' 이상'+(p.lastFailure?' · '+escapeHtml(p.lastFailure):'')+'</div>';
   }
-  return '<div class="resource promotionResource">'+ATTR[attr].icon+' '+ATTR[attr].name+body+'</div>';
+  return '<div class="resource promotionResource '+stageClass+'">'+ATTR[attr].icon+' '+ATTR[attr].name+body+'</div>';
  }).join('');
  document.querySelectorAll('[data-resource-promotion]').forEach(button=>button.onclick=()=>upgrade(button.dataset.resourcePromotion));
 }
 let deferPromotionQuizPopup=false;
-function renderAll(){syncPromotionAvailability();renderTop();renderProfile();renderResources();if(!deferPromotionQuizPopup)maybeShowPromotionQuiz();}
+function renderAll(){syncPromotionAvailability();syncLobbyTierTheme();renderTop();renderProfile();renderResources();if(!deferPromotionQuizPopup)maybeShowPromotionQuiz();}
 
 function getKstDateKey(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const v=t=>p.find(x=>x.type===t)?.value||'';return v('year')+'-'+v('month')+'-'+v('day');}
 function ensureDailyQuestState(){const today=getKstDateKey(),old=S.dailyQuestState;if(old&&old.date===today&&Array.isArray(old.ids)&&old.ids.length===5)return old;let seed=0;for(const ch of String(S.nick||'player')+'|'+today)seed=(Math.imul(seed,31)+ch.charCodeAt(0))>>>0;const pool=DAILY_QUEST_POOL.slice(),ids=[];while(ids.length<5&&pool.length){seed=(Math.imul(seed,1664525)+1013904223)>>>0;ids.push(pool.splice(seed%pool.length,1)[0].id);}S.dailyQuestState={date:today,ids,progress:{},claimed:[]};save();return S.dailyQuestState;}
