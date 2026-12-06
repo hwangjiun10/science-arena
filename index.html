@@ -356,7 +356,7 @@
  body.battle-active .countdownOverlay{z-index:18}
 }
 
-.battleResultScreen{position:fixed;inset:0;z-index:45;display:grid;place-items:center;padding:18px;background:rgba(3,6,16,.86);backdrop-filter:blur(8px)}.battleResultScreen.hidden{display:none!important}.battleResultPanel{width:min(520px,100%);padding:clamp(22px,5vw,42px);text-align:center;border:1px solid rgba(167,190,224,.32);border-radius:24px;background:linear-gradient(145deg,rgba(18,30,54,.98),rgba(7,13,27,.98));box-shadow:0 24px 90px rgba(0,0,0,.6)}.battleResultTitle{margin:8px 0 12px;font-size:clamp(58px,13vw,112px);font-weight:1000;line-height:.98;letter-spacing:-.055em;text-shadow:0 0 22px currentColor,0 0 55px currentColor;animation:resultReveal .7s cubic-bezier(.16,.8,.25,1) both}.battleResultTitle.defeat{color:#ff405d}.battleResultTitle.victory{color:#ffd64a}.battleResultTitle.draw{color:#9edcff}.battleResultMessage{margin:0 auto 20px;max-width:420px;color:#d7e3fa;font-size:14px;line-height:1.65}.battleResultActions{display:flex;justify-content:center;gap:10px}.battleResultActions .btn{min-width:120px;padding:12px 20px;font-size:14px}@keyframes resultReveal{0%{opacity:0;transform:scale(.55) translateY(18px);filter:blur(8px)}65%{opacity:1;transform:scale(1.06);filter:blur(0)}100%{transform:scale(1)}}body.spectator-view .battleMoveOverlay,body.spectator-view .battleArenaSide .battleControls{display:none!important}body.spectator-view .battleArenaSide{pointer-events:none!important}
+.battleResultScreen{position:fixed;inset:0;z-index:45;display:grid;place-items:center;padding:18px;background:rgba(3,6,16,.86);backdrop-filter:blur(8px)}.battleResultScreen.hidden{display:none!important}.battleResultPanel{width:min(520px,100%);padding:clamp(22px,5vw,42px);text-align:center;border:1px solid rgba(167,190,224,.32);border-radius:24px;background:linear-gradient(145deg,rgba(18,30,54,.98),rgba(7,13,27,.98));box-shadow:0 24px 90px rgba(0,0,0,.6)}.battleResultTitle{margin:8px 0 12px;font-size:clamp(58px,13vw,112px);font-weight:1000;line-height:.98;letter-spacing:-.055em;text-shadow:0 0 22px currentColor,0 0 55px currentColor;animation:resultReveal .7s cubic-bezier(.16,.8,.25,1) both}.battleResultTitle.defeat{color:#ff405d}.battleResultTitle.victory{color:#ffd64a}.battleResultTitle.draw{color:#9edcff}.battleResultMessage{margin:0 auto 20px;max-width:420px;color:#d7e3fa;font-size:14px;line-height:1.65}.battleResultActions{display:flex;justify-content:center;gap:10px}.battleResultActions .btn{min-width:120px;padding:12px 20px;font-size:14px}@keyframes resultReveal{0%{opacity:0;transform:scale(.55) translateY(18px);filter:blur(8px)}65%{opacity:1;transform:scale(1.06);filter:blur(0)}100%{transform:scale(1)}}body.spectator-view .battleMoveOverlay,body.spectator-view .battleArenaSide .battleControls{display:none!important}body.spectator-view .battleArenaSide{pointer-events:none!important}.resultSpectateOptions{display:grid;gap:8px;margin-top:16px;text-align:left}.resultSpectateOptions .spectateChoice{width:100%;padding:11px 13px;border:1px solid #53698d;border-radius:12px;background:#0b172b;color:#edf4ff;text-align:left;font-weight:850}.resultSpectateOptions .spectateChoice:active{transform:scale(.99);border-color:#ffd166}.resultSpectateOptions .spectateHint{margin:0 0 3px;color:#b8c8e3;font-size:12px;text-align:center}
 
 .loginRewardBanner{position:fixed;inset:0;z-index:38;display:grid;place-items:center;padding:14px;background:rgba(3,8,20,.78);backdrop-filter:blur(7px)}.loginRewardBanner.hidden{display:none!important}.loginRewardBox{width:min(720px,100%);max-height:92dvh;overflow:auto;padding:clamp(15px,3vw,25px);border:1px solid #52698e;border-radius:22px;background:linear-gradient(145deg,#172847,#0b1427);box-shadow:0 24px 90px #000b}.loginRewardDays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:14px}.loginRewardTile{position:relative;min-height:110px;padding:10px 7px;text-align:center;border:1px solid #34496b;border-radius:13px;background:#0b172b}.loginRewardTile.current{border:2px solid #ffd166;box-shadow:0 0 15px #ffd16644}.loginRewardTile.done{border-color:#60dba0;background:#102b2a}.loginRewardDay{font-size:10px;font-weight:950;color:#a9bbd7;letter-spacing:.08em}.loginRewardIcon{font-size:25px;margin:6px 0}.loginRewardText{font-size:11px;font-weight:850;line-height:1.35}.loginRewardMystery{height:43px;width:43px;margin:4px auto 6px;display:grid;place-items:center;border-radius:11px;font-size:29px;font-weight:1000;color:#fff;background:linear-gradient(145deg,#42266c,#241642);border:2px solid #bd8aff;box-shadow:0 0 13px #a855f755}.loginRewardMystery.expert{background:linear-gradient(145deg,#642536,#311323);border-color:#ff566b;box-shadow:0 0 13px #ff405d55}.dailyQuestRow{padding:11px;border:1px solid #304665;border-radius:12px;background:#0b172a}.dailyQuestBar{height:7px;overflow:hidden;border-radius:9px;background:#293b57}.dailyQuestBar>i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#62e1d5,#7daaff)}.dailyQuestRow .btn{white-space:nowrap}
 .challengeBtn{background:linear-gradient(110deg,#7654d8,#3e88d5);border:1px solid #a9a2ff;color:#fff;box-shadow:0 0 15px #7057db55;font-weight:1000;letter-spacing:.025em}
@@ -655,7 +655,7 @@ body.lobby-active.lobby-tier-expert::after{background:conic-gradient(from 20deg 
 <section id="adminView" class="hidden"><div class="row between"><div><div class="eyebrow">ADMIN ITEM ROOM</div><h1 class="heroTitle" style="font-size:34px">관리자 아이템 룸</h1><p class="tiny muted">38종의 기술 카드와 모든 속성 연구 자원을 보유한 테스트 공간이야.</p></div><div class="row"><a class="btn secondary" href="https://science-arena-pulse.lovable.app/admin" target="_blank" rel="noopener noreferrer">📊 전체 이용 통계</a><button class="btn secondary" id="adminBag">🎒 전체 아이템 보관함</button><button class="btn danger" id="adminExit">나가기</button></div></div><div class="panel section"><h2>전체 기술 장비 · 킬러 및 히든 포함</h2><div class="row section"><select id="adminWeapon" class="field" style="max-width:340px"></select><button class="btn" id="adminTest" type="button">선택 카드로 CPU 테스트</button><button class="btn gold" id="adminGrantBigBang" type="button">🌌 히든 빅뱅 지급·장착</button><span class="tag">전체 카드 보유</span></div><div class="grid3 section" id="adminPreview"></div><div id="adminFusionWorkbench" class="section hidden"></div></div><div class="panel section"><div class="row between"><h2>이 기기의 플레이 기록</h2><button class="btn secondary small" id="refreshRecords">새로고침</button></div><p id="recordState" class="tiny muted">최근 기록은 현재 브라우저에만 저장돼.</p><div style="overflow:auto"><table class="adminTable"><thead><tr><th>일시</th><th>플레이어</th><th>모드</th><th>속성</th><th>결과</th></tr></thead><tbody id="recordRows"></tbody></table></div></div></section>
 </main>
 <div id="loginRewardBanner" class="loginRewardBanner hidden" role="dialog" aria-modal="true"><div class="loginRewardBox" id="loginRewardContent"></div></div>
-<div id="resultScreen" class="battleResultScreen hidden" role="dialog" aria-modal="true" aria-live="assertive"><div class="battleResultPanel"><div class="eyebrow" id="resultEyebrow">MATCH RESULT</div><h1 id="resultTitle" class="battleResultTitle">DEFEAT</h1><p id="resultMessage" class="battleResultMessage"></p><div class="battleResultActions"><button class="btn danger" id="resultExit" type="button">나가기</button><button class="btn gold hidden" id="resultSpectate" type="button">관전</button></div></div></div>
+<div id="resultScreen" class="battleResultScreen hidden" role="dialog" aria-modal="true" aria-live="assertive"><div class="battleResultPanel"><div class="eyebrow" id="resultEyebrow">MATCH RESULT</div><h1 id="resultTitle" class="battleResultTitle">DEFEAT</h1><p id="resultMessage" class="battleResultMessage"></p><div class="battleResultActions"><button class="btn danger" id="resultExit" type="button">나가기</button><button class="btn gold hidden" id="resultSpectate" type="button">관전</button></div><div id="resultSpectateOptions" class="resultSpectateOptions hidden"></div></div></div>
 <div class="modal hidden" id="modal"><div class="modalbox"><button class="close" id="modalClose">✕</button><div id="modalBody"></div></div></div>
 <script>
 'use strict';
@@ -1050,7 +1050,7 @@ const DAILY_QUEST_POOL=[
 let S=DEFAULTS(), selectedStarter='chem', currentTab='all', activeView='splashScreen';
 let peer=null, conn=null, room={mode:null,code:null,isHost:false,connected:false,participants:[],clientSlot:2,ready:false};
 let splashTimer=null,tutorialSession=false,tutorialStepIndex=0;
-let world=null, side=1, battleMode=null, simTimer=null, raf=0, lastFrame=0, localInput={up:false,down:false,left:false,right:false}, pointerInput=null, joystickPointerId=null, joystickTouchId=null, joystickSource=null, controlMode='joystick', joystickActive=false, matchEnded=false, matchVictoryReward=0, spectatorMode=false, spectatorTarget=null, eliminationShown=false, adminToken=null, adminOverride=null, normalStateBackup=null, telemetryEnabled=false, telemetrySessionOpen=false, telemetrySessionId='', telemetryMatchRecorded=false;
+let world=null, side=1, battleMode=null, simTimer=null, raf=0, lastFrame=0, localInput={up:false,down:false,left:false,right:false}, pointerInput=null, joystickPointerId=null, joystickTouchId=null, joystickSource=null, controlMode='joystick', joystickActive=false, matchEnded=false, matchVictoryReward=0, spectatorMode=false, spectatorTarget=null, eliminationShown=false, battleExitRequested=false, adminToken=null, adminOverride=null, normalStateBackup=null, telemetryEnabled=false, telemetrySessionOpen=false, telemetrySessionId='', telemetryMatchRecorded=false;
 let launchState={localReady:false,remoteReady:false,countdownStarted:false},countdownInterval=null,countdownTimeout=null;
 const canvas=()=> $('arena');
 function cleanNick(v){return String(v||'').trim().replace(/[<>]/g,'').slice(0,12)}
@@ -1861,7 +1861,7 @@ function startMatch(mode,opponent=null,cardOverride=null,sharedWorld=null,client
  if(countdownInterval)clearInterval(countdownInterval);
  if(countdownTimeout)clearTimeout(countdownTimeout);
  if(raf)cancelAnimationFrame(raf);
- battleMode=mode;side=mode==='onlineClient'?clientSlot:1;matchEnded=false;matchVictoryReward=0;telemetryMatchRecorded=false;
+ battleMode=mode;side=mode==='onlineClient'?clientSlot:1;matchEnded=false;matchVictoryReward=0;telemetryMatchRecorded=false;spectatorMode=false;spectatorTarget=null;eliminationShown=false;battleExitRequested=false;document.body.classList.remove('spectator-view');$('resultScreen').classList.add('hidden');$('resultSpectateOptions').classList.add('hidden');
  launchState={localReady:false,remoteReady:false,countdownStarted:false};
  localInput={up:false,down:false,left:false,right:false};
  const overrideAttr=cardOverride?(cardOverride.attr==='all'?S.attr:cardOverride.attr):S.attr;
@@ -1991,7 +1991,7 @@ function spawnOrb(){if(!world||world.orbs.length>=18)return;let x=70+Math.random
 function startSimulation(){if(simTimer)clearInterval(simTimer);lastFrame=performance.now();simTimer=setInterval(()=>{const now=performance.now(),dt=Math.min(.05,(now-lastFrame)/1000);lastFrame=now;if(battleMode==='onlineHost'||battleMode==='cpu')stepWorld(dt);},20);if(raf)cancelAnimationFrame(raf);drawLoop();}
 function startRenderOnly(){if(simTimer)clearInterval(simTimer);if(raf)cancelAnimationFrame(raf);drawLoop();}
 function drawLoop(){drawArena();if(!matchEnded)raf=requestAnimationFrame(drawLoop);}
-function setInput(name,val){if(!world||matchEnded)return;if(battleMode==='onlineClient'){if(name==='skill'||name==='attack'||name==='pulse'||name==='teleport'){conn?.send({type:'action',action:name});return;}localInput[name]=val;conn?.send({type:'input',input:{...localInput}});return;}const p=world.players.find(x=>x.slot===side)||world.players[0];if(name==='skill'){activateSkill(p);return;}if(name==='attack'){attackPlayer(p);return;}if(name==='pulse'){collectPulse(p);return;}if(name==='teleport'){teleportToStation(p);return;}p.input[name]=val;}
+function setInput(name,val){if(!world||matchEnded||spectatorMode||battleExitRequested)return;if(battleMode==='onlineClient'){if(name==='skill'||name==='attack'||name==='pulse'||name==='teleport'){conn?.send({type:'action',action:name});return;}localInput[name]=val;conn?.send({type:'input',input:{...localInput}});return;}const p=world.players.find(x=>x.slot===side)||world.players[0];if(name==='skill'){activateSkill(p);return;}if(name==='attack'){attackPlayer(p);return;}if(name==='pulse'){collectPulse(p);return;}if(name==='teleport'){teleportToStation(p);return;}p.input[name]=val;}
 function teleportToStation(p){if(!p||!world||(p.teleportCooldown||0)>0)return;if(world.activeEvent&&p.attr!==world.activeEvent.safeAttr){eliminateForMovingDuringEvent(p);return;}const station=world.stations.find(s=>s.attr===p.attr);if(!station){$('combatLog').textContent='현재 속성의 관측소를 찾지 못했어.';return;}p.x=station.x;p.y=station.y;p.teleportCooldown=12;p.teleportFlash=.7;$('combatLog').textContent=ATTR[p.attr].icon+' '+p.nick+' · '+({chem:'중화 관측소',phys:'유도 관측소',earth:'기후 관측소',bio:'유전 관측소'}[p.attr])+'로 순간 이동!';}
 function attackPlayer(p){
  if(!p||!world||p.hp<=0)return;
@@ -2182,7 +2182,7 @@ function finishHost(result,winnerSlot){
  if(battleMode==='onlineHost'){
   (room.participants||[]).forEach(part=>{if(part.conn&&part.conn.open){try{part.conn.send({type:'matchEnd',result:winnerSlot===null?'draw':winnerSlot===part.slot?'win':'lose'});}catch(e){}}});
  }
- showResult(localResult);recordResult(localResult);
+ if(!battleExitRequested)showResult(localResult);recordResult(localResult);
 }
 function finishClient(result){
  if(matchEnded)return;
@@ -2190,7 +2190,7 @@ function finishClient(result){
  recordPromotionMatchResult(result,S.attr);
  if(result==='win'){matchVictoryReward=Math.floor(Math.random()*11)+10;S.wallet+=matchVictoryReward;S.wins++;addResearchEnergy(S.attr,10);}
  else if(result==='lose')S.losses++;
- save();renderAll();showResult(result);recordResult(result);
+ save();renderAll();if(!battleExitRequested)showResult(result);recordResult(result);
 }
 function evaluateMatchEnd(){
  const alive=world.players.filter(p=>p.hp>0);
@@ -2207,12 +2207,84 @@ function eliminateForMovingDuringEvent(p){
  $('combatLog').textContent=p.nick+' · 환경 경보 중 이동하여 즉시 탈락!';
  evaluateMatchEnd();
 }
-function showResult(result){const a=result==='win'?'승리!':result==='draw'?'무승부':'이번 대전은 종료';const msg=result==='win'?(battleMode==='cpu'?'연습장 승리! 승리 에너지는 지급되지 않아. 속성 연구 에너지 1을 받았어.':`친구 대전 승리! 승리 에너지 ${matchVictoryReward}개와 속성 연구 에너지 10을 받았어.`):result==='draw'?'동점이야. 다음 대전에서 승부를 가려 보자.':'아쉽지만 이번에는 점수를 내줬어. 다시 도전해 봐.';modal(`<div class="eyebrow">MATCH RESULT</div><h2 style="font-size:30px">${a}</h2><p>${msg}</p><div class="grid2"><div class="resource"><span class="tiny muted">승리 에너지</span><b>${S.wallet}</b></div><div class="resource"><span class="tiny muted">${ATTR[S.attr].energy}</span><b>${resourceCount(S.attr)}</b></div></div><button class="btn section" id="resultHome" style="width:100%">로비로 돌아가기</button>`);$('resultHome').onclick=()=>{closeModal();world=null;battleMode=null;if(raf)cancelAnimationFrame(raf);if(tutorialSession){tutorialSession=false;$('tutorialPanel').classList.add('hidden');}show('home');renderAll();};}
-function endMatch(reason){if(!world||matchEnded)return;matchEnded=true;if(simTimer)clearInterval(simTimer);if(raf)cancelAnimationFrame(raf);recordResult('abandoned');showResult('draw');}
+function presentBattleResult(result,message,allowSpectate=false){
+ const screen=$('resultScreen'),title=$('resultTitle'),spectate=$('resultSpectate'),options=$('resultSpectateOptions');
+ title.className='battleResultTitle '+(result==='win'?'victory':result==='lose'?'defeat':'draw');
+ title.textContent=result==='win'?'VICTORY':result==='lose'?'DEFEAT':'DRAW';
+ $('resultEyebrow').textContent=result==='win'?'MATCH VICTORY':result==='lose'?'MATCH DEFEAT':'MATCH RESULT';
+ $('resultMessage').textContent=message;
+ options.classList.add('hidden');options.innerHTML='';
+ spectate.classList.toggle('hidden',!allowSpectate);
+ screen.classList.remove('hidden');
+}
+function showPlayerElimination(){
+ eliminationShown=true;
+ const living=world.players.filter(p=>p.hp>0&&p.slot!==side);
+ presentBattleResult('lose','체력이 모두 소진되어 탈락했어. 관전 버튼을 눌러 살아 있는 플레이어를 선택할 수 있어.',living.length>0);
+}
+function showResult(result){
+ const msg=result==='win'
+  ?(battleMode==='cpu'?'연습장 승리! 승리 에너지는 지급되지 않아. 속성 연구 에너지 1을 받았어.':`친구 대전 승리! 승리 에너지 ${matchVictoryReward}개와 속성 연구 에너지 10을 받았어.`)
+  :result==='draw'?'동점이야. 다음 대전에서 승부를 가려 보자.'
+  :'아쉽지만 이번 대전에서 패배했어. 다시 도전해 봐.';
+ presentBattleResult(result,msg,false);
+}
+function openSpectatorChooser(){
+ if(!world||matchEnded)return;
+ const living=world.players.filter(p=>p.hp>0&&p.slot!==side);
+ const options=$('resultSpectateOptions');
+ if(!living.length){$('resultMessage').textContent='현재 관전할 수 있는 생존 플레이어가 없어.';$('resultSpectate').classList.add('hidden');return;}
+ $('resultMessage').textContent='관전할 생존 플레이어를 선택해 줘.';
+ options.innerHTML='<p class="spectateHint">생존 플레이어 목록 · 선택한 플레이어를 따라가</p>'+living.map(p=>'<button type="button" class="spectateChoice" data-spectate-slot="'+p.slot+'">'+ATTR[p.attr].icon+' '+escapeHtml(p.nick)+' · '+ATTR[p.attr].name+' · HP '+Math.ceil(p.hp)+' · '+p.score+'점</button>').join('');
+ options.classList.remove('hidden');
+ options.querySelectorAll('[data-spectate-slot]').forEach(button=>button.onclick=()=>startSpectating(Number(button.dataset.spectateSlot)));
+}
+function startSpectating(slot){
+ if(!world||matchEnded)return;
+ const target=world.players.find(p=>p.slot===slot&&p.hp>0&&p.slot!==side);
+ if(!target){$('resultSpectateOptions').classList.add('hidden');$('resultMessage').textContent='선택한 플레이어가 탈락했어. 다시 선택해 줘.';openSpectatorChooser();return;}
+ spectatorMode=true;spectatorTarget=target.slot;document.body.classList.add('spectator-view');
+ $('resultScreen').classList.add('hidden');
+ $('battleMode').textContent='관전 중 · '+target.nick;
+ $('combatLog').textContent='👁 '+target.nick+' 플레이어를 관전 중이야. 해당 플레이어가 탈락하면 다른 생존자를 자동으로 따라가.';
+ if(!raf)drawLoop();else drawArena();
+}
+function returnFromBattleResult(){
+ $('resultScreen').classList.add('hidden');$('resultSpectateOptions').classList.add('hidden');
+ if(world&&!matchEnded){
+  battleExitRequested=true;spectatorMode=false;spectatorTarget=null;document.body.classList.remove('spectator-view');
+  if(raf){cancelAnimationFrame(raf);raf=0;}
+  show('home');renderAll();return;
+ }
+ closeModal();world=null;battleMode=null;spectatorMode=false;spectatorTarget=null;eliminationShown=false;battleExitRequested=false;document.body.classList.remove('spectator-view');
+ if(raf){cancelAnimationFrame(raf);raf=0;}
+ if(tutorialSession){tutorialSession=false;$('tutorialPanel').classList.add('hidden');}
+ show('home');renderAll();
+}
+function endMatch(reason){
+ if(!world||matchEnded)return;
+ matchEnded=true;if(simTimer)clearInterval(simTimer);if(raf)cancelAnimationFrame(raf);
+ recordResult('abandoned');showResult('draw');
+}
 function renderHud(){
  if(!world)return;
  renderEventOverlay();
- const me=world.players.find(p=>p.slot===side)||world.players[0],foe=world.players.find(p=>p.slot!==side&&p.hp>0)||world.players.find(p=>p.slot!==side)||me;
+ const me=world.players.find(p=>p.slot===side)||world.players[0];
+ if(spectatorMode){
+  let watched=world.players.find(p=>p.slot===spectatorTarget&&p.hp>0);
+  if(!watched)watched=world.players.find(p=>p.hp>0&&p.slot!==side);
+  if(watched){
+   spectatorTarget=watched.slot;
+   $('battleMode').textContent='관전 중 · '+watched.nick;
+  }else{
+   spectatorMode=false;spectatorTarget=null;document.body.classList.remove('spectator-view');
+  }
+ }
+ if(!spectatorMode&&!battleExitRequested&&!matchEnded&&!eliminationShown&&me.hp<=0){
+  const living=world.players.filter(p=>p.hp>0&&p.slot!==side);
+  if(living.length)showPlayerElimination();
+ }
+ const foe=world.players.find(p=>p.slot!==side&&p.hp>0)||world.players.find(p=>p.slot!==side)||me;
  $('timer').textContent=Math.max(0,Math.ceil(world.time));$('scoreMe').textContent=me.score;$('scoreFoe').textContent=world.players.filter(p=>p.slot!==side).reduce((sum,p)=>sum+p.score,0);$('playerRoster').innerHTML=world.players.map(p=>'<span class="chip" style="border-color:'+ATTR[p.attr].color+';opacity:'+(p.hp>0?1:.48)+'">'+(p.slot===side?'나 · ':'')+ATTR[p.attr].icon+' '+escapeHtml(p.nick)+' · '+p.score+'점 · HP '+Math.ceil(p.hp)+'</span>').join('');
  $('hpMe').textContent=Math.ceil(me.hp);$('hpFoe').textContent=Math.ceil(foe.hp);
  $('hpMeBar').style.width=clamp(me.hp,0,100)+'%';$('hpFoeBar').style.width=clamp(foe.hp,0,100)+'%';
@@ -2255,7 +2327,7 @@ function drawUltimateEffects(ctx){
   ctx.restore();
  }
 }
-function drawArena(){const c=canvas();if(!c||!world)return;const ctx=c.getContext('2d'),W=c.width,H=c.height;ctx.clearRect(0,0,W,H);const me=world.players.find(p=>p.slot===side)||world.players[0];const camX=clamp(me.x-W/2,0,Math.max(0,world.width-W)),camY=clamp(me.y-H/2,0,Math.max(0,world.height-H));const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#10213a');bg.addColorStop(1,'#091323');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);ctx.save();ctx.translate(-camX,-camY);ctx.strokeStyle='rgba(150,190,255,.07)';ctx.lineWidth=1;for(let x=0;x<=world.width;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,world.height);ctx.stroke();}for(let y=0;y<=world.height;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(world.width,y);ctx.stroke();}
+function drawArena(){const c=canvas();if(!c||!world)return;const ctx=c.getContext('2d'),W=c.width,H=c.height;ctx.clearRect(0,0,W,H);const watched=spectatorMode?world.players.find(p=>p.slot===spectatorTarget&&p.hp>0):null;const me=watched||world.players.find(p=>p.slot===side)||world.players[0];const camX=clamp(me.x-W/2,0,Math.max(0,world.width-W)),camY=clamp(me.y-H/2,0,Math.max(0,world.height-H));const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#10213a');bg.addColorStop(1,'#091323');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);ctx.save();ctx.translate(-camX,-camY);ctx.strokeStyle='rgba(150,190,255,.07)';ctx.lineWidth=1;for(let x=0;x<=world.width;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,world.height);ctx.stroke();}for(let y=0;y<=world.height;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(world.width,y);ctx.stroke();}
  ctx.strokeStyle='rgba(116,190,255,.25)';ctx.lineWidth=5;ctx.strokeRect(14,14,world.width-28,world.height-28);
  // Science stations
  world.stations.forEach((s,i)=>{const attrKey=s.attr||ORDER[i]||'chem',stationAttr=ATTR[attrKey],stationLabel={chem:'중화 관측소',phys:'유도 관측소',earth:'기후 관측소',bio:'유전 관측소'}[attrKey]||'관측소';ctx.save();ctx.translate(s.x,s.y);ctx.fillStyle=s.owner===1?'rgba(86,216,240,.19)':s.owner===2?'rgba(255,137,170,.19)':'rgba(170,190,220,.09)';ctx.strokeStyle=stationAttr.color;ctx.lineWidth=3;ctx.shadowColor=stationAttr.color;ctx.shadowBlur=s.owner?14:5;ctx.beginPath();ctx.arc(0,0,49,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='rgba(205,230,255,.3)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,34,0,Math.PI*2);ctx.stroke();ctx.fillStyle=stationAttr.color;ctx.font='20px system-ui';ctx.textAlign='center';ctx.fillText(stationAttr.icon,0,-8);ctx.fillStyle='#eaf4ff';ctx.font='bold 11px system-ui';ctx.fillText(stationLabel,0,14);if(s.progress>0){ctx.fillStyle='#fff';ctx.fillRect(-25,58,50*s.progress/1.3,4);}if((s.siegeTimer||0)>0){ctx.fillStyle='#ff647c';ctx.fillRect(-28,65,56*Math.min(1,s.siegeTimer/5),6);ctx.fillStyle='#fff';ctx.font='bold 11px system-ui';ctx.fillText('위험 '+Math.max(0,5-s.siegeTimer).toFixed(1)+'초',0,83);}ctx.restore();});
@@ -2574,7 +2646,7 @@ function init(){
  $('logout').onclick=()=>{if(confirm('현재 기기에서 닉네임을 로그아웃할까?')){endTelemetrySession();adminToken=null;normalStateBackup=null;try{localStorage.removeItem(LAST_PROFILE_KEY)}catch(e){}S=DEFAULTS();selectedStarter='chem';$('nickname').value='';show('welcome');renderStarter();renderAll();}};
  $('drawOne').onclick=$('drawOne2').onclick=()=>draw(1);$('drawTen').onclick=$('drawTen2').onclick=()=>draw(10);
  $('createRoom').onclick=createRoom;$('joinRoom').onclick=joinRoom;$('startOnline').onclick=startOnline;$('copyRoom').onclick=copyRoom;$('leaveRoom').onclick=()=>{disconnectRoom();};
- $('solo').onclick=()=>startMatch('cpu');$('modalClose').onclick=closeModal;
+ $('solo').onclick=()=>startMatch('cpu');$('modalClose').onclick=closeModal;$('resultExit').onclick=returnFromBattleResult;$('resultSpectate').onclick=openSpectatorChooser;
  $('adminExit').onclick=()=>{adminToken=null;if(normalStateBackup){S=normalStateBackup;normalStateBackup=null;renderAll();show(S.nick?'home':'welcome');}else show('welcome');};
  $('adminBag').onclick=openBag;$('adminGrantBigBang').onclick=grantAdminBigBang;$('adminTest').onclick=()=>{const card=CARD_BY_ID[$('adminWeapon').value];if(card){closeModal();startMatch('cpu',null,card);}};
  $('refreshRecords').onclick=loadRecords;bindControls();
