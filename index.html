@@ -1209,12 +1209,17 @@ function fuseKillerCards(){
  playGameSfx('bigBang');
  renderAll();renderBag();catalog();if(adminToken)renderAdmin();
  $('combatLog')&&($('combatLog').textContent='🌌 블랙홀과 뉴트론스타가 융합했다! 히든 카드 빅뱅을 획득했어.');
-}function cardMarkup(c,owned=false,contextAttr=S.attr){
+}function cardBannerDescription(c){
+ if(c.id==='killer_singularity')return '모든 상대를 끌어당겨 약화시키고, 자신을 회복한다.';
+ if(c.id==='killer_zero_crash')return '중성자 광선으로 모든 상대를 경기장 가장자리로 날려 보낸다.';
+ return c.desc;
+}
+function cardMarkup(c,owned=false,contextAttr=S.attr){
  const equipped=c.attr==='all'?S.equipped[contextAttr]===c.id:S.equipped[c.attr]===c.id;
  const attrLabel=c.attr==='all'?'🌌 전 속성 공용':`${ATTR[c.attr].icon} ${ATTR[c.attr].name}`;
  const specialClass=c.id==='killer_singularity'?'killer-blackhole':c.id==='killer_zero_crash'?'killer-rainbow':c.id==='killer_bigbang'?'killer-bigbang':'';
  const classes=`weaponCard ${owned?'owned':''} ${equipped?'equipped':''} tier-${c.tier} attr-${c.attr} ${specialClass}`;
- return `<article class="${classes}" style="--attr-color:${ATTR[c.attr]?.color||c.color||'#c084fc'}"><div class="row between"><span class="tag">${attrLabel}</span><span class="tierBadge">${TIER[c.tier].name}</span></div><div class="wname">${c.name}</div><div class="wdesc">${c.desc}</div><div class="row between"><span class="tiny muted">재사용 ${cooldown(c).toFixed(1)}초</span>${owned?`<button type="button" class="btn small" data-equip="${c.id}" data-equip-attr="${contextAttr}" ${equipped?'disabled':''}>${equipped?'장착 중':'장착'}</button>`:''}</div></article>`;
+ return `<article class="${classes}" style="--attr-color:${ATTR[c.attr]?.color||c.color||'#c084fc'}"><div class="row between"><span class="tag">${attrLabel}</span><span class="tierBadge">${TIER[c.tier].name}</span></div><div class="wname">${c.name}</div><div class="wdesc">${cardBannerDescription(c)}</div><div class="row between"><span class="tiny muted">재사용 ${cooldown(c).toFixed(1)}초</span>${owned?`<button type="button" class="btn small" data-equip="${c.id}" data-equip-attr="${contextAttr}" ${equipped?'disabled':''}>${equipped?'장착 중':'장착'}</button>`:''}</div></article>`;
 }function cooldown(c){return c.tier==='killer'?25:Math.max(4.5,9.2-TIER[c.tier].n*1.4)}
 function catalog(){if(!$('catalog'))return;$('catalog').innerHTML=CARDS.map(c=>cardMarkup(c,S.inventory.includes(c.id),S.attr)).join('');bindEquipButtons('catalog')}
 function bindEquipButtons(containerId){const root=$(containerId);if(!root||root.dataset.equipListener==='1')return;root.dataset.equipListener='1';root.addEventListener('click',event=>{const target=event.target;if(!(target instanceof Element))return;const button=target.closest('button[data-equip]');if(!button||!root.contains(button)||button.disabled)return;event.preventDefault();equipCardById(button.dataset.equip,button.dataset.equipAttr||S.attr,containerId);});}
@@ -2029,7 +2034,7 @@ function adminCardMarkup(c){
  const specialClass=c.id==='killer_singularity'?'killer-blackhole':c.id==='killer_zero_crash'?'killer-rainbow':c.id==='killer_bigbang'?'killer-bigbang':'';
  const attrLabel=c.attr==='all'?'🌌 전 속성 공용':`${ATTR[c.attr].icon} ${ATTR[c.attr].name}`;
  const equipped=c.attr==='all'?ORDER.every(a=>S.equipped[a]===c.id):S.equipped[c.attr]===c.id;
- return `<article class="weaponCard owned tier-${c.tier} attr-${c.attr} ${specialClass}" style="--attr-color:${c.color||ATTR.chem.color}"><div class="row between"><span class="tag">${attrLabel}</span><span class="tierBadge">${TIER[c.tier].name}</span></div><div class="wname">${c.name}</div><div class="wdesc">${c.desc}</div><div class="row between"><span class="tiny muted">재사용 ${cooldown(c).toFixed(1)}초</span><button type="button" class="btn small" data-admin-equip="${c.id}">${equipped?'전 속성 장착 중 · 다시 적용':'장착'}</button></div></article>`;
+ return `<article class="weaponCard owned tier-${c.tier} attr-${c.attr} ${specialClass}" style="--attr-color:${c.color||ATTR.chem.color}"><div class="row between"><span class="tag">${attrLabel}</span><span class="tierBadge">${TIER[c.tier].name}</span></div><div class="wname">${c.name}</div><div class="wdesc">${cardBannerDescription(c)}</div><div class="row between"><span class="tiny muted">재사용 ${cooldown(c).toFixed(1)}초</span><button type="button" class="btn small" data-admin-equip="${c.id}">${equipped?'전 속성 장착 중 · 다시 적용':'장착'}</button></div></article>`;
 }
 function adminEquipCard(id){
  if(adminToken!=='local-admin')return;
