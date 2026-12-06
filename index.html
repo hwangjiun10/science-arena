@@ -482,6 +482,26 @@ body.lobby-active.lobby-tier-advanced::after{background:conic-gradient(from 20de
 body.lobby-active.lobby-tier-expert::after{background:conic-gradient(from 20deg at 50% 50%,transparent 0 18%,rgba(255,77,111,.58) 24%,transparent 34% 48%,rgba(255,128,87,.4) 57%,transparent 70% 82%,rgba(185,50,100,.42) 90%,transparent 100%)}
 @media(prefers-reduced-motion:reduce){.promotionResource.stage-advanced,.promotionResource.stage-expert,.promotionResource.stage-advanced::before,.promotionResource.stage-expert::before{animation:none}}
 
+
+/* Tier visuals belong to attribute-stage badges, never research-energy panels or skill cards. */
+.attributeStageInline{display:inline-flex;vertical-align:middle;margin-left:5px}
+.attrStageMeta{display:flex!important;align-items:center;gap:8px;margin-top:5px}
+.attributeStageBanner{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:48px;padding:5px 10px;border:1px solid;border-radius:8px;overflow:hidden;isolation:isolate;white-space:nowrap;font-size:10px;font-weight:1000;line-height:1.15;letter-spacing:.02em}
+.attributeStageBanner .stageText{position:relative;z-index:2}
+.attributeStageBanner.stage-basic{color:#c9f4ff;background:linear-gradient(135deg,#123e5b,#10243c);border-color:#58c9ef;box-shadow:0 0 10px rgba(82,202,244,.24),inset 0 0 10px rgba(82,202,244,.12)}
+.attributeStageBanner.stage-advanced{--stage-light:#d8baff;color:#f0e4ff;background:linear-gradient(135deg,#49277b,#21133e);border-color:#b58aff;box-shadow:0 0 12px rgba(181,138,255,.4),inset 0 0 12px rgba(181,138,255,.15);animation:attributeStagePurplePulse 2.3s ease-in-out infinite}
+.attributeStageBanner.stage-expert{--stage-light:#ffb0bd;color:#ffe3e8;background:linear-gradient(135deg,#85243e,#3a1026);border:2px solid #ff647f;box-shadow:0 0 16px rgba(255,69,96,.55),inset 0 0 16px rgba(255,48,68,.2);animation:attributeStageRedPulse 1.75s ease-in-out infinite}
+.attributeStageBanner.stage-advanced::before,.attributeStageBanner.stage-expert::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;padding:1.5px;background:conic-gradient(from 0deg,transparent 0 57%,var(--stage-light) 69%,#fff 78%,var(--stage-light) 87%,transparent 100%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:attributeStageBorderFlow 2.35s linear infinite}
+.attributeStageBanner.stage-advanced::after,.attributeStageBanner.stage-expert::after{content:"";position:absolute;top:-35%;bottom:-35%;left:-65%;z-index:0;width:42%;pointer-events:none;transform:skewX(-18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),rgba(255,255,255,.48),rgba(255,255,255,.08),transparent);animation:attributeStageShine 3s ease-in-out infinite}
+.attributeStageBanner.stage-expert::after{animation-duration:2.2s;background:linear-gradient(90deg,transparent,rgba(255,100,127,.12),rgba(255,235,239,.7),rgba(255,100,127,.2),transparent)}
+@keyframes attributeStageBorderFlow{to{transform:rotate(360deg)}}
+@keyframes attributeStageShine{0%,12%{left:-65%;opacity:0}30%{opacity:1}82%,100%{left:125%;opacity:0}}
+@keyframes attributeStagePurplePulse{0%,100%{box-shadow:0 0 8px rgba(181,138,255,.28),inset 0 0 10px rgba(181,138,255,.08)}50%{box-shadow:0 0 22px rgba(181,138,255,.68),inset 0 0 17px rgba(181,138,255,.2)}}
+@keyframes attributeStageRedPulse{0%,100%{box-shadow:0 0 10px rgba(255,69,96,.38),inset 0 0 12px rgba(255,48,68,.1)}50%{box-shadow:0 0 27px rgba(255,69,96,.82),inset 0 0 22px rgba(255,48,68,.28)}}
+.promotionResource.stage-basic,.promotionResource.stage-advanced,.promotionResource.stage-expert{background:#0b172a;border:1px solid #2b4061;box-shadow:none;animation:none}
+.promotionResource.stage-basic::before,.promotionResource.stage-advanced::before,.promotionResource.stage-expert::before,.promotionResource.stage-basic::after,.promotionResource.stage-advanced::after,.promotionResource.stage-expert::after{content:none;display:none;animation:none}
+@media(prefers-reduced-motion:reduce){.attributeStageBanner,.attributeStageBanner::before,.attributeStageBanner::after{animation:none!important}}
+
 </style>
 <script async src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 
@@ -1332,8 +1352,17 @@ function currentCard(attr=S.attr){const id=S.equipped[attr];return (id&&CARD_BY_
 function profileData(){const c=currentCard();return {nick:S.nick,attr:S.attr,tier:S.levels[S.attr]||0,cardId:c?c.id:null}}
 function renderTop(){$('walletTop').textContent=S.wallet;$('classTop').textContent=S.nick?`${ATTR[S.attr].icon} ${ATTR[S.attr].name}`:'미등록'}
 function renderStarter(){ $('starterChoices').innerHTML=ORDER.map(a=>`<button class="attrChoice ${selectedStarter===a?'active':''}" data-starter="${a}"><span class="attrIcon">${ATTR[a].icon}</span><span><b>${ATTR[a].name}</b><small>${ATTR[a].description}</small></span></button>`).join('');document.querySelectorAll('[data-starter]').forEach(b=>b.onclick=()=>{selectedStarter=b.dataset.starter;renderStarter()}); }
-function renderProfile(){const a=S.attr,card=currentCard();$('hello').textContent=`${S.nick}의 준비실`;$('profile').innerHTML=`<div class="profileHero"><div class="avatar" style="border-color:${ATTR[a].color}">${ATTR[a].icon}</div><div><div class="tiny muted">MAIN SCIENCE CLASS</div><h2 style="margin:2px 0">${ATTR[a].name} · ${charTier(a)} 단계</h2><div class="tiny muted">${ATTR[a].description}</div><div class="tiny section">장착 기술: <b>${card?card.name:'기본 탐사 모드'}</b></div></div></div><div class="grid2 section"><div class="resource"><span class="tiny muted">전적</span><b>${S.wins}승 ${S.losses}패</b></div><div class="resource"><span class="tiny muted">보유 기술 카드</span><b>${S.inventory.length} / 38</b></div></div>`;
- $('classSwitch').innerHTML=ORDER.map(x=>`<button class="attrChoice ${x===a?'active':''}" data-class="${x}"><span class="attrIcon">${ATTR[x].icon}</span><span><b>${ATTR[x].name}</b><small>${charTier(x)} · ${resourceCount(x)} ${ATTR[x].energy}</small></span></button>`).join('');document.querySelectorAll('[data-class]').forEach(b=>b.onclick=()=>{S.attr=b.dataset.class;save();renderAll();if(room.mode==='client'&&conn?.open)conn.send({type:'profileUpdate',profile:profileData()});});
+function attributeStageMarkup(attr){
+ const level=Math.max(0,Math.min(2,Number(S.levels?.[attr]||0)));
+ const stageClass=level===0?'stage-basic':level===1?'stage-advanced':'stage-expert';
+ return `<span class="attributeStageBanner ${stageClass}"><span class="stageText">${charTier(attr)}</span></span>`;
+}
+function renderProfile(){
+ const a=S.attr,card=currentCard();
+ $('hello').textContent=`${S.nick}의 준비실`;
+ $('profile').innerHTML=`<div class="profileHero"><div class="avatar" style="border-color:${ATTR[a].color}">${ATTR[a].icon}</div><div><div class="tiny muted">MAIN SCIENCE CLASS</div><h2 style="margin:2px 0">${ATTR[a].name} <span class="attributeStageInline">${attributeStageMarkup(a)}</span></h2><div class="tiny muted">${ATTR[a].description}</div><div class="tiny section">장착 기술: <b>${card?card.name:'기본 탐사 모드'}</b></div></div></div><div class="grid2 section"><div class="resource"><span class="tiny muted">전적</span><b>${S.wins}승 ${S.losses}패</b></div><div class="resource"><span class="tiny muted">보유 기술 카드</span><b>${S.inventory.length} / 38</b></div></div>`;
+ $('classSwitch').innerHTML=ORDER.map(x=>`<button class="attrChoice ${x===a?'active':''}" data-class="${x}"><span class="attrIcon">${ATTR[x].icon}</span><span><b>${ATTR[x].name}</b><small class="attrStageMeta">${attributeStageMarkup(x)}<span>${resourceCount(x)} ${ATTR[x].energy}</span></small></span></button>`).join('');
+ document.querySelectorAll('[data-class]').forEach(b=>b.onclick=()=>{S.attr=b.dataset.class;save();renderAll();if(room.mode==='client'&&conn?.open)conn.send({type:'profileUpdate',profile:profileData()});});
  $('upgradeList').innerHTML=ORDER.map(x=>{
   const lvl=Number(S.levels[x]||0),req=promotionRequirement(x),p=promotionState(x),energy=resourceCount(x);
   const target=req?req.energy:0,progress=req?Math.min(100,Math.round(energy/(target+1)*100)):100;
@@ -1341,14 +1370,13 @@ function renderProfile(){const a=S.attr,card=currentCard();$('hello').textConten
   const disabled=lvl>=2||(!p.active&&!(p.failed&&energy>target));
   const label=lvl>=2?'최고 단계':p.failed&&energy>target?'재도전':p.active?(p.started?'진행 현황':'승급전 시작'):'에너지 모으기';
   const pct=p.active?(p.phase==='quiz'?Math.round(p.quizIndex/req.questions*100):Math.round(p.winStreak/req.wins*100)):progress;
-  return `<div class="card section"><div class="row between"><b>${ATTR[x].icon} ${ATTR[x].name} · ${charTier(x)}</b><span class="tiny muted">${energy} ${ATTR[x].energy}</span></div><div class="meter section"><i style="width:${pct}%"></i></div><div class="row between section"><span class="tiny muted">${status}</span><button class="btn small" data-upgrade="${x}" ${disabled?'disabled':''}>${label}</button></div></div>`;
-}).join('');
-document.querySelectorAll('[data-upgrade]').forEach(b=>b.onclick=()=>upgrade(b.dataset.upgrade));
+  return `<div class="card section"><div class="row between"><div class="row"><b>${ATTR[x].icon} ${ATTR[x].name}</b>${attributeStageMarkup(x)}</div><span class="tiny muted">${energy} ${ATTR[x].energy}</span></div><div class="meter section"><i style="width:${pct}%"></i></div><div class="row between section"><span class="tiny muted">${status}</span><button class="btn small" data-upgrade="${x}" ${disabled?'disabled':''}>${label}</button></div></div>`;
+ }).join('');
+ document.querySelectorAll('[data-upgrade]').forEach(b=>b.onclick=()=>upgrade(b.dataset.upgrade));
 }
 function renderResources(){
  $('resources').innerHTML=ORDER.map(attr=>{
   const req=promotionRequirement(attr),p=promotionState(attr),energy=resourceCount(attr),level=Math.max(0,Math.min(2,Number(S.levels[attr]||0)));
-  const stageClass=level===0?'stage-basic':level===1?'stage-advanced':'stage-expert';
   let body='';
   if(!req){
    body='<div class="tiny muted">최고 단계 · 심화</div><b style="color:'+ATTR[attr].resourceColor+'">'+energy+' '+ATTR[attr].energy+'</b><div class="tiny muted section">모든 단계 효과 적용 중</div>';
@@ -1373,7 +1401,7 @@ function renderResources(){
     '<div class="meter section"><i style="width:'+percent+'%"></i></div>'+
     '<div class="tiny muted section">'+req.label+' 승급 기준 '+(req.energy+1)+' 이상'+(p.lastFailure?' · '+escapeHtml(p.lastFailure):'')+'</div>';
   }
-  return '<div class="resource promotionResource '+stageClass+'">'+ATTR[attr].icon+' '+ATTR[attr].name+body+'</div>';
+  return '<div class="resource promotionResource">'+ATTR[attr].icon+' '+ATTR[attr].name+body+'</div>';
  }).join('');
  document.querySelectorAll('[data-resource-promotion]').forEach(button=>button.onclick=()=>upgrade(button.dataset.resourcePromotion));
 }
