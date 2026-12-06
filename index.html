@@ -635,6 +635,23 @@ body.lobby-active.lobby-tier-expert::after{background:conic-gradient(from 20deg 
  box-shadow:0 0 10px rgba(255,100,127,.95);
 }
 
+
+/* Small attribute-stage badges: retain tier color glow only. */
+.attributeStageBanner.stage-advanced{
+ box-shadow:0 0 9px rgba(181,138,255,.36),inset 0 0 8px rgba(181,138,255,.12);
+}
+.attributeStageBanner.stage-expert{
+ box-shadow:0 0 11px rgba(255,69,96,.44),inset 0 0 9px rgba(255,48,68,.16);
+}
+.attributeStageBanner.stage-advanced::before,
+.attributeStageBanner.stage-advanced::after,
+.attributeStageBanner.stage-expert::before,
+.attributeStageBanner.stage-expert::after{
+ content:none!important;
+ display:none!important;
+ animation:none!important;
+}
+
 </style>
 <script async src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 
