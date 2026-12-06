@@ -560,6 +560,11 @@ body.lobby-active.lobby-tier-expert::after{background:conic-gradient(from 20deg 
 @keyframes upgradePanelRedPulse{0%,100%{box-shadow:0 0 10px rgba(255,69,96,.32),inset 0 0 12px rgba(255,48,68,.08)}50%{box-shadow:0 0 28px rgba(255,69,96,.78),inset 0 0 24px rgba(255,48,68,.2)}}
 @media(prefers-reduced-motion:reduce){.attributeUpgradeCard,.attributeUpgradeCard::before,.attributeUpgradeCard::after{animation:none!important}}
 
+
+@media (max-width:700px), (pointer:coarse){
+ body.lobby-active::after{filter:blur(34px);opacity:.16;animation-duration:90s}
+ body.lobby-active::before{opacity:.42;animation-duration:48s}
+}
 </style>
 <script async src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 
@@ -623,10 +628,10 @@ body.lobby-active.lobby-tier-expert::after{background:conic-gradient(from 20deg 
    <div class="notice section">무료 PeerJS 신호 서버를 통해 방 연결을 시도해. 공유기·학교 네트워크에 따라 연결이 제한되면 CPU 연습전을 이용하거나 다른 네트워크에서 시도해.</div>
   </div>
  </div>
- <div class="grid2 section"><div class="panel"><h2>기술 카드 연구소</h2><p class="sub tiny">4가지 속성의 기술 카드 38종을 연구하고 수집해 보자.</p><div class="probabilityPanel section"><b>🎲 등급별 출현 확률 (1회 뽑기 기준)</b><div class="probabilityRows"><div><span>기본</span><b>77.922%</b></div><div><span>응용</span><b>17.982%</b></div><div><span>심화</span><b>3.996%</b></div><div class="killerProbability"><span>킬러 · 블랙홀</span><b>0.05%</b></div><div class="killerProbability"><span>킬러 · 뉴트론스타</span><b>0.05%</b></div></div><div class="killerRevealDetails"><div><b>블랙홀</b><span>전 상대 강제 흡인 · 펄스 에너지 소멸 · 상대 이동 속도 10초간 50% 감소 · 자신 체력 +50 · 기본 공격 피해 10초간 2 감소</span></div><div><b>뉴트론스타</b><span>가장자리 4방향 중 무작위 3방향 발사 · 무작위 상대 체력 -50 · 자신 펄스 에너지 +7 · 이동 속도 10초간 50% 증가 · 기본 공격 피해 10초간 2 감소</span></div><p>두 카드 모두 재사용 대기시간 25초 · 전 속성 공용</p></div><p class="tiny muted">총합 100%. 킬러 등급 전체 확률은 0.1%야. 중복 획득 시 킬러 카드는 승리 에너지 100을 돌려줘.</p></div><div class="row"><button class="btn" id="drawOne">1회 뽑기 · 10⚡</button><button class="btn gold" id="drawTen">10회 뽑기 · 100⚡</button></div><div class="feed section" id="drawLog"></div><div class="tiny muted">10회 뽑기 보너스: 승리 에너지 +10</div></div><div class="panel"><h2>속성 연구 에너지</h2><div class="grid2" id="resources"></div><p class="tiny muted section">속성별 연구 에너지는 해당 캐릭터의 단계 업그레이드에만 사용돼. 승리 에너지와는 별도야.</p></div></div>
+ <div class="grid2 section"><div class="panel"><h2>기술 카드 연구소</h2><p class="sub tiny">4가지 속성의 기술 카드 38종을 연구하고 수집해 보자.</p><div class="probabilityPanel section"><b>🎲 등급별 출현 확률 (1회 뽑기 기준)</b><div class="probabilityRows"><div><span>기본</span><b>77.922%</b></div><div><span>응용</span><b>17.982%</b></div><div><span>심화</span><b>3.996%</b></div><div class="killerProbability"><span>킬러 · 블랙홀</span><b>0.05%</b></div><div class="killerProbability"><span>킬러 · 뉴트론스타</span><b>0.05%</b></div></div><div class="killerRevealDetails"><div><b>블랙홀</b><span>전 상대 강제 흡인 · 펄스 에너지 소멸 · 상대 이동 속도 10초간 50% 감소 · 자신 최대 체력의 50% 회복 · 기본 공격 피해 10초간 2 감소</span></div><div><b>뉴트론스타</b><span>가장자리 4방향 중 무작위 3방향 발사 · 무작위 상대 현재 체력 50% 감소 · 자신 펄스 에너지 +5 · 이동 속도 10초간 50% 증가 · 기본 공격 피해 10초간 2 감소</span></div><p>두 카드 모두 재사용 대기시간 25초 · 전 속성 공용</p></div><p class="tiny muted">총합 100%. 킬러 등급 전체 확률은 0.1%야. 중복 획득 시 킬러 카드는 승리 에너지 100을 돌려줘.</p></div><div class="row"><button class="btn" id="drawOne">1회 뽑기 · 10⚡</button><button class="btn gold" id="drawTen">10회 뽑기 · 100⚡</button></div><div class="feed section" id="drawLog"></div><div class="tiny muted">10회 뽑기 보너스: 승리 에너지 +10</div></div><div class="panel"><h2>속성 연구 에너지</h2><div class="grid2" id="resources"></div><p class="tiny muted section">속성별 연구 에너지는 해당 캐릭터의 단계 업그레이드에만 사용돼. 승리 에너지와는 별도야.</p></div></div>
 </section>
 <section id="bagView" class="hidden"><div class="row"><button class="btn secondary" id="bagBack">← 로비</button><h1 class="heroTitle" style="font-size:32px">🎒 아이템 보관함</h1></div><div class="panel section"><div class="tabs" id="bagTabs"></div><div class="tiny muted section" id="bagCount"></div><div id="fusionWorkbench" class="hidden section"></div><div class="grid3 section" id="bagItems"></div></div></section>
-<section id="gachaView" class="hidden"><div class="row"><button class="btn secondary" id="gachaBack">← 로비</button><h1 class="heroTitle" style="font-size:32px">🎲 기술 카드 연구소</h1></div><div class="panel section"><div class="row"><button class="btn" id="drawOne2">1회 뽑기 · 10⚡</button><button class="btn gold" id="drawTen2">10회 뽑기 · 100⚡ (+10⚡)</button></div><div class="probabilityPanel section"><b>🎲 등급별 출현 확률 (뽑기 1회마다 독립 적용)</b><div class="probabilityRows"><div><span>기본 등급</span><b>77.922%</b></div><div><span>응용 등급</span><b>17.982%</b></div><div><span>심화 등급</span><b>3.996%</b></div><div class="killerProbability"><span>킬러 · 블랙홀</span><b>0.05%</b></div><div class="killerProbability"><span>킬러 · 뉴트론스타</span><b>0.05%</b></div></div><div class="killerRevealDetails"><div><b>블랙홀</b><span>전 상대 강제 흡인 · 펄스 에너지 소멸 · 이동 속도 10초간 50% 감소 · 자신 체력 +50 · 기본 공격 피해 10초간 2 감소</span></div><div><b>뉴트론스타</b><span>가장자리 4방향 중 무작위 3방향 발사 · 무작위 상대 체력 -50 · 자신 펄스 에너지 +7 · 이동 속도 10초간 50% 증가 · 기본 공격 피해 10초간 2 감소</span></div><p>두 카드 모두 재사용 대기시간 25초 · 전 속성 공용</p></div><p class="tiny muted">킬러 카드 전체 확률 0.1% · 두 카드는 전 속성 공용이야. 10회 뽑기는 각 회차의 확률이 동일하며, 킬러 카드 1장 이상을 얻을 확률은 약 0.996%야.</p></div><div class="feed section" id="gachaResult"></div><h3 class="section">기술 장비 도감</h3><div class="grid3" id="catalog"></div></div></section>
+<section id="gachaView" class="hidden"><div class="row"><button class="btn secondary" id="gachaBack">← 로비</button><h1 class="heroTitle" style="font-size:32px">🎲 기술 카드 연구소</h1></div><div class="panel section"><div class="row"><button class="btn" id="drawOne2">1회 뽑기 · 10⚡</button><button class="btn gold" id="drawTen2">10회 뽑기 · 100⚡ (+10⚡)</button></div><div class="probabilityPanel section"><b>🎲 등급별 출현 확률 (뽑기 1회마다 독립 적용)</b><div class="probabilityRows"><div><span>기본 등급</span><b>77.922%</b></div><div><span>응용 등급</span><b>17.982%</b></div><div><span>심화 등급</span><b>3.996%</b></div><div class="killerProbability"><span>킬러 · 블랙홀</span><b>0.05%</b></div><div class="killerProbability"><span>킬러 · 뉴트론스타</span><b>0.05%</b></div></div><div class="killerRevealDetails"><div><b>블랙홀</b><span>전 상대 강제 흡인 · 펄스 에너지 소멸 · 이동 속도 10초간 50% 감소 · 자신 최대 체력의 50% 회복 · 기본 공격 피해 10초간 2 감소</span></div><div><b>뉴트론스타</b><span>가장자리 4방향 중 무작위 3방향 발사 · 무작위 상대 현재 체력 50% 감소 · 자신 펄스 에너지 +5 · 이동 속도 10초간 50% 증가 · 기본 공격 피해 10초간 2 감소</span></div><p>두 카드 모두 재사용 대기시간 25초 · 전 속성 공용</p></div><p class="tiny muted">킬러 카드 전체 확률 0.1% · 두 카드는 전 속성 공용이야. 10회 뽑기는 각 회차의 확률이 동일하며, 킬러 카드 1장 이상을 얻을 확률은 약 0.996%야.</p></div><div class="feed section" id="gachaResult"></div><h3 class="section">기술 장비 도감</h3><div class="grid3" id="catalog"></div></div></section>
 <section id="battleView" class="hidden">
  <div class="battleTop"><div><div class="eyebrow">LIVE SCIENCE ARENA</div><b id="battleTitle">1 VS 1 MATCH</b><div class="tiny muted" id="battleMode">대전 중</div></div><div class="statPill">⏱ <b id="timer">90</b>s</div><div class="statPill">🔵 <b id="scoreMe">0</b> 점　|　🔴 <b id="scoreFoe">0</b> 점</div><div class="statPill hpStat" id="hpMeWrap">내 HP <b class="healthNumber" id="hpMe">100</b><span class="hpTrack"><i id="hpMeBar"></i></span></div><div class="statPill hpStat" id="hpFoeWrap">상대 HP <b class="healthNumber" id="hpFoe">100</b><span class="hpTrack"><i id="hpFoeBar"></i></span></div><div class="statPill resourceStat">⚡ 자원 <b id="energyMe">0</b></div><button class="btn secondary small" id="quitBattle">나가기</button></div>
  <div id="stationWarning" class="stationWarning hidden" role="alert" aria-live="assertive"><span class="warningIcon">⚠️</span><div><span id="stationWarningText">내 거점이 점령당하고 있어!</span><small>거점으로 이동해 상대의 점령을 저지해!</small></div></div>
@@ -930,6 +935,8 @@ function toggleAudio(){
 const STORAGE_KEY = 'scienceArena.v2.player';
 const ORDER = ['chem','phys','earth','bio'];
 const TIER = {basic:{name:'기본',n:0,weight:0.78},advanced:{name:'응용',n:1,weight:0.18},expert:{name:'심화',n:2,weight:0.04},killer:{name:'킬러',n:3,weight:0}};
+const GACHA_KILLER_TOTAL_RATE=0.001;
+const GACHA_KILLER_EACH_RATE=GACHA_KILLER_TOTAL_RATE/2;
 const ATTR = {
  chem:{name:'화학',icon:'⚗️',color:'#58d8f0',energy:'몰',unit:'mol',resourceColor:'#62dcf4',description:'물질의 성질과 변화 · 산·염기 · 산화·환원'},
  phys:{name:'물리',icon:'🧲',color:'#ffca72',energy:'줄',unit:'J',resourceColor:'#ffc66b',description:'힘과 운동 · 에너지 · 전기와 자기 · 파동'},
@@ -951,12 +958,12 @@ const CARD_SEEDS = {
 const CARDS=[];
 for(const attr of ORDER){for(const tier of ['basic','advanced','expert']){CARD_SEEDS[attr][tier].forEach((s,i)=>CARDS.push({id:`${attr}_${tier}_${i}`,attr,tier,name:s[0],desc:s[1],kind:s[2],damage:0}));}}
 CARDS.push(
- {id:'killer_singularity',attr:'all',tier:'killer',name:'블랙홀',desc:'거리와 관계없이 모든 상대를 자신 앞으로 끌어당긴다. 끌려온 상대의 펄스 에너지를 전부 소멸시키고 이동 속도를 10초간 50% 감소시킨다. 자신은 체력 50을 회복하고 10초간 기본 공격 피해를 2만큼 덜 받는다. 재사용 대기시간 25초.',kind:'killer_blackhole',damage:0,color:'#a78bfa'},
- {id:'killer_zero_crash',attr:'all',tier:'killer',name:'뉴트론스타',desc:'하늘색 중성자 광선으로 모든 상대 캐릭터를 경기장 가장자리 4방향 중 무작위로 고른 3곳에 넉백 배치한다. 2인 대전에서는 상대 1명을 4방향 중 무작위 1곳으로 보낸다. 무작위 상대 1명의 체력을 50 감소시킨다. 자신은 펄스 에너지 7을 얻고 이동 속도가 10초간 50% 증가하며 10초간 기본 공격 피해를 2만큼 덜 받는다. 재사용 대기시간 25초.',kind:'killer_neutronstar',damage:0,color:'#77dcff'}
+ {id:'killer_singularity',attr:'all',tier:'killer',name:'블랙홀',desc:'거리와 관계없이 모든 상대를 자신 앞으로 끌어당긴다. 끌려온 상대의 펄스 에너지를 전부 소멸시키고 이동 속도를 10초간 50% 감소시킨다. 자신은 최대 체력의 50%를 회복하고 10초간 기본 공격 피해를 2만큼 덜 받는다. 재사용 대기시간 25초.',kind:'killer_blackhole',damage:0,color:'#a78bfa'},
+ {id:'killer_zero_crash',attr:'all',tier:'killer',name:'뉴트론스타',desc:'하늘색 중성자 광선으로 모든 상대 캐릭터를 경기장 가장자리 4방향 중 무작위로 고른 3곳에 넉백 배치한다. 2인 대전에서는 상대 1명을 4방향 중 무작위 1곳으로 보낸다. 무작위 상대 1명의 현재 체력을 50% 감소시킨다. 자신은 펄스 에너지 5를 얻고 이동 속도가 10초간 50% 증가하며 10초간 기본 공격 피해를 2만큼 덜 받는다. 재사용 대기시간 25초.',kind:'killer_neutronstar',damage:0,color:'#77dcff'}
 );
 const CARD_BY_ID = Object.fromEntries(CARDS.map(c=>[c.id,c]));
 // Secret fusion result: not included in CARDS, so it is never listed in the gacha catalog.
-CARD_BY_ID.killer_bigbang={id:'killer_bigbang',attr:'all',tier:'killer',name:'빅뱅',desc:'블랙홀과 뉴트론스타의 능력을 동시에 발동한다. 전 상대를 끌어당겨 펄스 에너지를 소멸시키고 10초간 이동 속도를 50% 낮춘다. 이후 중성자 광선으로 상대 전원을 무작위 가장자리 3곳에 넉백 배치하고 무작위 상대 1명에게 50 피해를 준다. 자신은 체력 50 회복, 펄스 에너지 7 획득, 이동 속도 10초간 50% 증가, 10초간 기본 공격 피해 2 감소 효과를 얻는다. 재사용 대기시간 25초.',kind:'killer_bigbang',damage:0,color:'#b8dfff'};
+CARD_BY_ID.killer_bigbang={id:'killer_bigbang',attr:'all',tier:'killer',name:'빅뱅',desc:'블랙홀과 뉴트론스타의 능력을 동시에 발동한다. 전 상대를 끌어당겨 펄스 에너지를 소멸시키고 10초간 이동 속도를 50% 낮춘다. 이후 중성자 광선으로 상대 전원을 무작위 가장자리 3곳에 넉백 배치하고 무작위 상대 1명의 현재 체력을 50% 감소시킨다. 자신은 최대 체력의 50% 회복, 펄스 에너지 5 획득, 이동 속도 10초간 50% 증가, 10초간 기본 공격 피해 2 감소 효과를 얻는다. 재사용 대기시간 25초.',kind:'killer_bigbang',damage:0,color:'#b8dfff'};
 function createPromotionState(){
  const state={};
  for(const attr of ORDER)state[attr]={active:false,started:false,failed:false,phase:'wins',tier:0,winStreak:0,quizIds:[],quizIndex:0,quizCorrect:0,lastFailure:''};
@@ -1050,7 +1057,7 @@ const DAILY_QUEST_POOL=[
 let S=DEFAULTS(), selectedStarter='chem', currentTab='all', activeView='splashScreen';
 let peer=null, conn=null, room={mode:null,code:null,isHost:false,connected:false,participants:[],clientSlot:2,ready:false};
 let splashTimer=null,tutorialSession=false,tutorialStepIndex=0;
-let world=null, side=1, battleMode=null, simTimer=null, raf=0, lastFrame=0, localInput={up:false,down:false,left:false,right:false}, pointerInput=null, joystickPointerId=null, joystickTouchId=null, joystickSource=null, controlMode='joystick', joystickActive=false, matchEnded=false, matchVictoryReward=0, spectatorMode=false, spectatorTarget=null, eliminationShown=false, battleExitRequested=false, adminToken=null, adminOverride=null, normalStateBackup=null, telemetryEnabled=false, telemetrySessionOpen=false, telemetrySessionId='', telemetryMatchRecorded=false;
+let world=null, side=1, battleMode=null, simTimer=null, raf=0, lastFrame=0, lastDrawAt=0, hudRenderTimer=0, arenaBackgroundCanvas=null, arenaBackgroundWidth=0, arenaBackgroundHeight=0, localInput={up:false,down:false,left:false,right:false}, pointerInput=null, joystickPointerId=null, joystickTouchId=null, joystickSource=null, controlMode='joystick', joystickActive=false, matchEnded=false, matchVictoryReward=0, spectatorMode=false, spectatorTarget=null, eliminationShown=false, battleExitRequested=false, adminToken=null, adminOverride=null, normalStateBackup=null, telemetryEnabled=false, telemetrySessionOpen=false, telemetrySessionId='', telemetryMatchRecorded=false;
 let launchState={localReady:false,remoteReady:false,countdownStarted:false},countdownInterval=null,countdownTimeout=null;
 const canvas=()=> $('arena');
 function cleanNick(v){return String(v||'').trim().replace(/[<>]/g,'').slice(0,12)}
@@ -1581,7 +1588,7 @@ function begin(){
 }
 function upgrade(attr){const req=promotionRequirement(attr);if(!req)return;const p=promotionState(attr);if(p.failed){retryPromotion(attr);return;}openPromotionIntro(attr);}
 function chooseRandomTier(){const r=Math.random();return r<TIER.basic.weight?'basic':r<TIER.basic.weight+TIER.advanced.weight?'advanced':'expert'}
-function draw(count){if(S.wallet<count*10){alert('승리 에너지가 부족해. 대전에서 이기고 다시 도전해 봐.');return;}playGameSfx(count===10?'gachaTen':'gachaOne');S.wallet-=count*10;let results=[];for(let i=0;i<count;i++){let card=null;const rareRoll=Math.random();if(rareRoll<0.0005)card=CARD_BY_ID.killer_singularity;else if(rareRoll<0.001)card=CARD_BY_ID.killer_zero_crash;else{const tier=chooseRandomTier(),attr=ORDER[Math.floor(Math.random()*ORDER.length)],choices=CARDS.filter(c=>c.attr===attr&&c.tier===tier);card=choices[Math.floor(Math.random()*choices.length)];}if(S.inventory.includes(card.id)){if(card.tier==='killer'){S.wallet+=100;results.push(`🌌 ${card.name} 중복 → 승리 에너지 100 보상`);}else{const gain=card.tier==='basic'?4:card.tier==='advanced'?8:14;addResearchEnergy(card.attr,gain);results.push(`${ATTR[card.attr].icon} ${card.name} 중복 → ${gain} ${ATTR[card.attr].energy}`);}}else{S.inventory.push(card.id);const equipAttr=card.attr==='all'?S.attr:card.attr;if(!S.equipped[equipAttr])S.equipped[equipAttr]=card.id;results.push(`${card.attr==='all'?'🌌':ATTR[card.attr].icon} ${card.name} 획득 (${TIER[card.tier].name})`);}}if(count===10)S.wallet+=10;S.draws+=count;save();renderAll();let out=results.map((r,i)=>`${i+1}. ${r}`).join('<br>');$('drawLog').innerHTML=out;$('gachaResult').innerHTML=out;catalog();renderBag();}
+function draw(count){if(S.wallet<count*10){alert('승리 에너지가 부족해. 대전에서 이기고 다시 도전해 봐.');return;}playGameSfx(count===10?'gachaTen':'gachaOne');S.wallet-=count*10;let results=[];for(let i=0;i<count;i++){let card=null;const rareRoll=Math.random();if(rareRoll<GACHA_KILLER_EACH_RATE)card=CARD_BY_ID.killer_singularity;else if(rareRoll<GACHA_KILLER_TOTAL_RATE)card=CARD_BY_ID.killer_zero_crash;else{const tier=chooseRandomTier(),attr=ORDER[Math.floor(Math.random()*ORDER.length)],choices=CARDS.filter(c=>c.attr===attr&&c.tier===tier);card=choices[Math.floor(Math.random()*choices.length)];}if(S.inventory.includes(card.id)){if(card.tier==='killer'){S.wallet+=100;results.push(`🌌 ${card.name} 중복 → 승리 에너지 100 보상`);}else{const gain=card.tier==='basic'?4:card.tier==='advanced'?8:14;addResearchEnergy(card.attr,gain);results.push(`${ATTR[card.attr].icon} ${card.name} 중복 → ${gain} ${ATTR[card.attr].energy}`);}}else{S.inventory.push(card.id);const equipAttr=card.attr==='all'?S.attr:card.attr;if(!S.equipped[equipAttr])S.equipped[equipAttr]=card.id;results.push(`${card.attr==='all'?'🌌':ATTR[card.attr].icon} ${card.name} 획득 (${TIER[card.tier].name})`);}}if(count===10)S.wallet+=10;S.draws+=count;save();renderAll();let out=results.map((r,i)=>`${i+1}. ${r}`).join('<br>');$('drawLog').innerHTML=out;$('gachaResult').innerHTML=out;catalog();renderBag();}
 function openBag(){currentTab='all';renderBag();show('bagView')}
 function renderBag(){
  const tabs=[['all','전체'],...ORDER.map(a=>[a,a+''])];
@@ -1814,7 +1821,15 @@ function handlePeerData(m,isHost,c){
  if(m.type==='readiness'&&!isHost){launchState.remoteReady=!!m.hostReady;updateBriefingStatus();return;}
  if(m.type==='matchStart'&&!isHost){startMatch('onlineClient',null,null,m.world,m.slot);return;}
  if(m.type==='countdown'&&!isHost&&battleMode==='onlineClient'){if(launchState.localReady)beginMatchCountdown();return;}
- if(m.type==='state'&&!isHost&&battleMode==='onlineClient'){world=m.world;renderHud();if(spectatorMode)drawArena();return;}
+ if(m.type==='state'&&!isHost&&battleMode==='onlineClient'){
+  const previousLocal=world?.players?.find(p=>p.slot===side);
+  const incomingLocal=m.world?.players?.find(p=>p.slot===side);
+  const previousEnergy=Number(previousLocal?.energy)||0;
+  const incomingEnergy=Number(incomingLocal?.energy)||0;
+  world=m.world;
+  if(incomingEnergy>previousEnergy)playGameSfx('pulse');
+  renderHud();return;
+ }
  if(m.type==='input'&&isHost&&world&&battleMode==='onlineHost'){
   const p=world.players.find(x=>x.slot===c.playerSlot);if(p&&m.input&&typeof m.input==='object'){p.input={...p.input,up:m.input.up===true,down:m.input.down===true,left:m.input.left===true,right:m.input.right===true};}return;
  }
@@ -1877,7 +1892,7 @@ function startMatch(mode,opponent=null,cardOverride=null,sharedWorld=null,client
  if(countdownInterval)clearInterval(countdownInterval);
  if(countdownTimeout)clearTimeout(countdownTimeout);
  if(raf)cancelAnimationFrame(raf);
- battleMode=mode;side=mode==='onlineClient'?clientSlot:1;matchEnded=false;matchVictoryReward=0;telemetryMatchRecorded=false;spectatorMode=false;spectatorTarget=null;eliminationShown=false;battleExitRequested=false;document.body.classList.remove('spectator-view');$('resultScreen').classList.add('hidden');$('resultSpectateOptions').classList.add('hidden');
+ battleMode=mode;side=mode==='onlineClient'?clientSlot:1;matchEnded=false;matchVictoryReward=0;telemetryMatchRecorded=false;lastDrawAt=0;hudRenderTimer=0;spectatorMode=false;spectatorTarget=null;eliminationShown=false;battleExitRequested=false;document.body.classList.remove('spectator-view');$('resultScreen').classList.add('hidden');$('resultSpectateOptions').classList.add('hidden');
  launchState={localReady:false,remoteReady:false,countdownStarted:false};
  localInput={up:false,down:false,left:false,right:false};
  const overrideAttr=cardOverride?(cardOverride.attr==='all'?S.attr:cardOverride.attr):S.attr;
@@ -2004,9 +2019,9 @@ function beginMatchCountdown(){
  },1000);
 }
 function spawnOrb(){if(!world||world.orbs.length>=18)return;let x=70+Math.random()*(world.width-140),y=70+Math.random()*(world.height-140);for(let i=0;i<world.stations.length;i++){const s=world.stations[i];if(Math.hypot(x-s.x,y-s.y)<95){x=70+Math.random()*(world.width-140);y=70+Math.random()*(world.height-140);}}world.orbs.push({x,y,phase:Math.random()*6.28});}
-function startSimulation(){if(simTimer)clearInterval(simTimer);lastFrame=performance.now();simTimer=setInterval(()=>{const now=performance.now(),dt=Math.min(.05,(now-lastFrame)/1000);lastFrame=now;if(battleMode==='onlineHost'||battleMode==='cpu')stepWorld(dt);},20);if(raf)cancelAnimationFrame(raf);drawLoop();}
-function startRenderOnly(){if(simTimer)clearInterval(simTimer);if(raf)cancelAnimationFrame(raf);drawLoop();}
-function drawLoop(){drawArena();if(!matchEnded)raf=requestAnimationFrame(drawLoop);}
+function startSimulation(){if(simTimer)clearInterval(simTimer);lastFrame=performance.now();lastDrawAt=0;hudRenderTimer=0;simTimer=setInterval(()=>{const now=performance.now(),dt=Math.min(.05,(now-lastFrame)/1000);lastFrame=now;if(battleMode==='onlineHost'||battleMode==='cpu')stepWorld(dt);},20);if(raf)cancelAnimationFrame(raf);drawLoop();}
+function startRenderOnly(){if(simTimer)clearInterval(simTimer);if(raf)cancelAnimationFrame(raf);lastDrawAt=0;drawLoop();}
+function drawLoop(timestamp=performance.now()){if(timestamp-lastDrawAt>=1000/30){lastDrawAt=timestamp;drawArena();}if(!matchEnded)raf=requestAnimationFrame(drawLoop);}
 function setInput(name,val){if(!world||matchEnded||spectatorMode||battleExitRequested)return;if(battleMode==='onlineClient'){if(name==='skill'||name==='attack'||name==='pulse'||name==='teleport'){conn?.send({type:'action',action:name});return;}localInput[name]=val;conn?.send({type:'input',input:{...localInput}});return;}const p=world.players.find(x=>x.slot===side)||world.players[0];if(name==='skill'){activateSkill(p);return;}if(name==='attack'){attackPlayer(p);return;}if(name==='pulse'){collectPulse(p);return;}if(name==='teleport'){teleportToStation(p);return;}p.input[name]=val;}
 function teleportToStation(p){if(!p||!world||(p.teleportCooldown||0)>0)return;if(world.activeEvent&&p.attr!==world.activeEvent.safeAttr){eliminateForMovingDuringEvent(p);return;}const station=world.stations.find(s=>s.attr===p.attr);if(!station){$('combatLog').textContent='현재 속성의 관측소를 찾지 못했어.';return;}p.x=station.x;p.y=station.y;p.teleportCooldown=12;p.teleportFlash=.7;$('combatLog').textContent=ATTR[p.attr].icon+' '+p.nick+' · '+({chem:'중화 관측소',phys:'유도 관측소',earth:'기후 관측소',bio:'유전 관측소'}[p.attr])+'로 순간 이동!';}
 function attackPlayer(p){
@@ -2029,9 +2044,10 @@ function applyBlackholeEffect(p,opponents){
   const toX=clamp(p.x+Math.cos(angle)*58,30,world.width-30),toY=clamp(p.y+Math.sin(angle)*58,30,world.height-30);
   addUltimateEffect({type:'blackhole-pull',fromX:q.x,fromY:q.y,toX,toY,age:0,duration:1.05});
   q.killerPull={fromX:q.x,fromY:q.y,toX,toY,elapsed:0,duration:.88};
-  q.killerSlowTimer=Math.max(q.killerSlowTimer||0,10);q.energy=0;q.damageFlash=1.4;pulled++;
+  q.killerSlowTimer=Math.max(q.killerSlowTimer||0,10);q.damageFlash=1.4;pulled++;
  });
- p.hp=Math.min(100,p.hp+50);p.healFlash=1.2;p.attackGuardTimer=Math.max(p.attackGuardTimer||0,10);
+ world.players.forEach(player=>{player.energy=0;});
+ p.hp=Math.min(100,p.hp+100*0.5);p.healFlash=1.2;p.attackGuardTimer=Math.max(p.attackGuardTimer||0,10);
  return pulled;
 }
 function launchNeutronStar(p,opponents){
@@ -2058,8 +2074,9 @@ function launchNeutronStar(p,opponents){
   placements.push({nick:q.nick,edge:edge.edge});
  });
  const target=opponents.length?opponents[Math.floor(Math.random()*opponents.length)]:null;
- if(target){target.hp=Math.max(0,target.hp-50);target.damageFlash=1.7;}
- p.energy=(Number(p.energy)||0)+7;p.boost=Math.max(p.boost||0,10);p.speedFactor=1.5;p.attackGuardTimer=Math.max(p.attackGuardTimer||0,10);
+ if(target){target.hp=Math.max(0,target.hp*(1-0.5));target.damageFlash=1.7;}
+ p.energy=(Number(p.energy)||0)+5;
+ if(p.slot===side)playGameSfx('pulse');p.boost=Math.max(p.boost||0,10);p.speedFactor=1.5;p.attackGuardTimer=Math.max(p.attackGuardTimer||0,10);
  return {target,edges:launched.map(x=>x.edge),displaced:placements.length,placements};
 }
 function activateSkill(p){
@@ -2086,11 +2103,11 @@ function activateSkill(p){
   if(kind==='spawn'){spawnOrbNear(p);p.boost=duration*.5;p.speedFactor=1.2;}
  }
  const resultText=kind==='killer_blackhole'
-  ? `전장 어디에 있든 상대 ${blackholeTargetCount}명 전원 흡인 · 상대 펄스 에너지 전부 소멸 · 이동 속도 10초간 50% 감소 · 자신 체력 +50 · 기본 공격 피해 10초간 2 감소`
+  ? `전장 어디에 있든 상대 ${blackholeTargetCount}명 전원 흡인 · 상대 펄스 에너지 전부 소멸 · 이동 속도 10초간 50% 감소 · 자신 최대 체력의 50% 회복 · 기본 공격 피해 10초간 2 감소`
   : kind==='killer_neutronstar'
-   ? `상대 전원 ${neutronResult?.displaced||0}명 광선 넉백 · ${neutronResult?.displaced===1?'4방향 중 무작위 1곳':'4방향 중 무작위 3곳'} 배치 · 중성자 광선 3방향 발사 · 무작위 상대 ${neutronResult?.target?neutronResult.target.nick+' 체력 -50':'없음'} · 자신 펄스 에너지 +7 · 이동 속도 10초간 50% 증가 · 기본 공격 피해 10초간 2 감소`
+   ? `상대 전원 ${neutronResult?.displaced||0}명 광선 넉백 · ${neutronResult?.displaced===1?'4방향 중 무작위 1곳':'4방향 중 무작위 3곳'} 배치 · 중성자 광선 3방향 발사 · 무작위 상대 ${neutronResult?.target?neutronResult.target.nick+' 현재 체력 50% 감소':'없음'} · 자신 펄스 에너지 +5 · 이동 속도 10초간 50% 증가 · 기본 공격 피해 10초간 2 감소`
    : kind==='killer_bigbang'
-    ? `블랙홀 흡인 ${blackholeTargetCount}명 · 상대 펄스 에너지 전부 소멸 · 이동 속도 10초간 50% 감소 · 중성자 광선으로 상대 전원 ${neutronResult?.displaced||0}명 넉백 배치 · 무작위 상대 ${neutronResult?.target?neutronResult.target.nick+' 체력 -50':'없음'} · 자신 체력 +50 · 펄스 에너지 +7 · 이동 속도 10초간 50% 증가 · 기본 공격 피해 10초간 2 감소`
+    ? `블랙홀 흡인 ${blackholeTargetCount}명 · 상대 펄스 에너지 전부 소멸 · 이동 속도 10초간 50% 감소 · 중성자 광선으로 상대 전원 ${neutronResult?.displaced||0}명 넉백 배치 · 무작위 상대 ${neutronResult?.target?neutronResult.target.nick+' 현재 체력 50% 감소':'없음'} · 자신 최대 체력의 50% 회복 · 펄스 에너지 +5 · 이동 속도 10초간 50% 증가 · 기본 공격 피해 10초간 2 감소`
     : '상대의 남은 체력이 50% 감소했어.';
  $('combatLog').textContent=(kind==='killer_bigbang'?'🌌 ':ATTR[p.attr].icon+' ')+card.name+' 발동! '+resultText;
 }function collectPulse(p){
@@ -2098,7 +2115,7 @@ function activateSkill(p){
  const radius=115+(p.tier||0)*14;let got=0;
  for(let i=world.orbs.length-1;i>=0;i--){const o=world.orbs[i];if(Math.hypot(p.x-o.x,p.y-o.y)<=radius){p.score+=1;p.energy+=1;world.orbs.splice(i,1);got++;}}
  p.pulseCD=4.2-(p.tier||0)*.35;
- if(got>0)playGameSfx('pulse');
+ if(got>0&&p.slot===side)playGameSfx('pulse');
  $('combatLog').textContent=got?`${p.nick} 수집 펄스! 에너지 구슬 ${got}개 획득 · 점수 +${got}`:'수집 펄스 발생! 범위 안에 에너지 구슬이 없어.';
 }
 function spawnOrbNear(p){for(let i=0;i<2;i++){let a=Math.random()*6.28,d=40+Math.random()*35;world.orbs.push({x:clamp(p.x+Math.cos(a)*d,35,world.width-35),y:clamp(p.y+Math.sin(a)*d,35,world.height-35),phase:0});}}
@@ -2180,7 +2197,7 @@ function stepWorld(dt){
  if(battleMode==='cpu'){const bot=world.players.find(p=>p.isCPU);if(bot&&bot.hp>0&&bot.cooldown<=0&&Math.random()<.08)activateSkill(bot);}
  if(evaluateMatchEnd())return;
  if(battleMode==='onlineHost'&&room.participants?.length){world.syncTimer=(world.syncTimer||0)+dt;if(world.syncTimer>=.067){world.syncTimer=0;sendToClients({type:'state',world:world});}}
- renderHud();
+ hudRenderTimer+=dt;if(hudRenderTimer>=0.1){hudRenderTimer=0;renderHud();}
 }
 function cpuThink(p,dt){
  if(world.activeEvent&&p.attr!==world.activeEvent.safeAttr){p.input={left:false,right:false,up:false,down:false};return;}
@@ -2345,8 +2362,24 @@ function drawUltimateEffects(ctx){
   ctx.restore();
  }
 }
-function drawArena(){const c=canvas();if(!c||!world)return;const ctx=c.getContext('2d'),W=c.width,H=c.height;ctx.clearRect(0,0,W,H);const watched=spectatorMode?world.players.find(p=>p.slot===spectatorTarget&&p.hp>0):null;const me=watched||world.players.find(p=>p.slot===side)||world.players[0];const camX=clamp(me.x-W/2,0,Math.max(0,world.width-W)),camY=clamp(me.y-H/2,0,Math.max(0,world.height-H));const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#10213a');bg.addColorStop(1,'#091323');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);ctx.save();ctx.translate(-camX,-camY);ctx.strokeStyle='rgba(150,190,255,.07)';ctx.lineWidth=1;for(let x=0;x<=world.width;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,world.height);ctx.stroke();}for(let y=0;y<=world.height;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(world.width,y);ctx.stroke();}
- ctx.strokeStyle='rgba(116,190,255,.25)';ctx.lineWidth=5;ctx.strokeRect(14,14,world.width-28,world.height-28);
+function getArenaBackgroundCanvas(width,height){
+ if(arenaBackgroundCanvas&&arenaBackgroundWidth===width&&arenaBackgroundHeight===height)return arenaBackgroundCanvas;
+ const layer=document.createElement('canvas');layer.width=width;layer.height=height;
+ const ctx=layer.getContext('2d');
+ const gradient=ctx.createLinearGradient(0,0,width,height);
+ gradient.addColorStop(0,'#10213a');gradient.addColorStop(1,'#091323');
+ ctx.fillStyle=gradient;ctx.fillRect(0,0,width,height);
+ ctx.strokeStyle='rgba(150,190,255,.07)';ctx.lineWidth=1;
+ for(let x=0;x<=width;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,height);ctx.stroke();}
+ for(let y=0;y<=height;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(width,y);ctx.stroke();}
+ ctx.strokeStyle='rgba(116,190,255,.25)';ctx.lineWidth=5;ctx.strokeRect(14,14,width-28,height-28);
+ arenaBackgroundCanvas=layer;arenaBackgroundWidth=width;arenaBackgroundHeight=height;
+ return arenaBackgroundCanvas;
+}
+function drawArena(){const c=canvas();if(!c||!world)return;const ctx=c.getContext('2d'),W=c.width,H=c.height;ctx.clearRect(0,0,W,H);const watched=spectatorMode?world.players.find(p=>p.slot===spectatorTarget&&p.hp>0):null;const me=watched||world.players.find(p=>p.slot===side)||world.players[0];const camX=clamp(me.x-W/2,0,Math.max(0,world.width-W)),camY=clamp(me.y-H/2,0,Math.max(0,world.height-H));ctx.fillStyle='#091323';ctx.fillRect(0,0,W,H);
+ const arenaBackground=getArenaBackgroundCanvas(world.width,world.height);
+ ctx.drawImage(arenaBackground,-camX,-camY);
+ ctx.save();ctx.translate(-camX,-camY);
  // Science stations
  world.stations.forEach((s,i)=>{const attrKey=s.attr||ORDER[i]||'chem',stationAttr=ATTR[attrKey],stationLabel={chem:'중화 관측소',phys:'유도 관측소',earth:'기후 관측소',bio:'유전 관측소'}[attrKey]||'관측소';ctx.save();ctx.translate(s.x,s.y);ctx.fillStyle=s.owner===1?'rgba(86,216,240,.19)':s.owner===2?'rgba(255,137,170,.19)':'rgba(170,190,220,.09)';ctx.strokeStyle=stationAttr.color;ctx.lineWidth=3;ctx.shadowColor=stationAttr.color;ctx.shadowBlur=s.owner?14:5;ctx.beginPath();ctx.arc(0,0,49,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='rgba(205,230,255,.3)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,34,0,Math.PI*2);ctx.stroke();ctx.fillStyle=stationAttr.color;ctx.font='20px system-ui';ctx.textAlign='center';ctx.fillText(stationAttr.icon,0,-8);ctx.fillStyle='#eaf4ff';ctx.font='bold 11px system-ui';ctx.fillText(stationLabel,0,14);if(s.progress>0){ctx.fillStyle='#fff';ctx.fillRect(-25,58,50*s.progress/1.3,4);}if((s.siegeTimer||0)>0){ctx.fillStyle='#ff647c';ctx.fillRect(-28,65,56*Math.min(1,s.siegeTimer/5),6);ctx.fillStyle='#fff';ctx.font='bold 11px system-ui';ctx.fillText('위험 '+Math.max(0,5-s.siegeTimer).toFixed(1)+'초',0,83);}ctx.restore();});
  // Environmental hot spots
@@ -2414,7 +2447,7 @@ function drawArena(){const c=canvas();if(!c||!world)return;const ctx=c.getContex
  world.players.forEach(p=>{if(p.attackFX&&p.attackFX.time>0)drawAttackImpact(ctx,p,p.attackFX);});
  const announcer=world.players.filter(p=>(p.skillNoticeTimer||0)>0).sort((a,b)=>b.skillNoticeTimer-a.skillNoticeTimer)[0];
  if(announcer){const message=ATTR[announcer.attr].icon+' '+announcer.nick+' · '+(announcer.activeName||'속성 스킬')+' 발동!';ctx.save();ctx.font='bold 34px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';const boxW=Math.min(W-28,ctx.measureText(message).width+42),boxX=(W-boxW)/2,boxY=54;ctx.fillStyle='rgba(4,10,25,.9)';ctx.fillRect(boxX,boxY,boxW,54);ctx.strokeStyle=ATTR[announcer.attr].color;ctx.lineWidth=3;ctx.strokeRect(boxX,boxY,boxW,54);ctx.shadowColor=ATTR[announcer.attr].color;ctx.shadowBlur=15;ctx.fillStyle='#fff';ctx.fillText(message,W/2,boxY+27);ctx.restore();}
- ctx.fillStyle='rgba(5,10,20,.7)';ctx.fillRect(18,18,170,31);ctx.fillStyle='#dceaff';ctx.font='bold 12px system-ui';ctx.textAlign='left';ctx.fillText('ENERGY ORB  ·  STATION CONTROL',29,38);ctx.restore();drawEnvironmentEffect(ctx,W,H);world.players.filter(p=>p.slot!==side&&p.hp>0).forEach(foe=>{const fx=foe.x-camX,fy=foe.y-camY,margin=42;if(fx<margin||fx>W-margin||fy<margin||fy>H-margin){const cx=W/2,cy=H/2,ang=Math.atan2(fy-cy,fx-cx),dx=Math.cos(ang),dy=Math.sin(ang),tx=dx===0?Infinity:(W/2-margin)/Math.abs(dx),ty=dy===0?Infinity:(H/2-margin)/Math.abs(dy),dist=Math.min(tx,ty),bx=clamp(cx+dx*dist,margin,W-margin),by=clamp(cy+dy*dist,margin,H-margin);ctx.save();ctx.fillStyle='rgba(5,13,28,.94)';ctx.strokeStyle=ATTR[foe.attr].color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(bx,by,25,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.font='22px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(ATTR[foe.attr].icon,bx,by);ctx.restore();}});renderHud();}
+ ctx.fillStyle='rgba(5,10,20,.7)';ctx.fillRect(18,18,170,31);ctx.fillStyle='#dceaff';ctx.font='bold 12px system-ui';ctx.textAlign='left';ctx.fillText('ENERGY ORB  ·  STATION CONTROL',29,38);ctx.restore();drawEnvironmentEffect(ctx,W,H);world.players.filter(p=>p.slot!==side&&p.hp>0).forEach(foe=>{const fx=foe.x-camX,fy=foe.y-camY,margin=42;if(fx<margin||fx>W-margin||fy<margin||fy>H-margin){const cx=W/2,cy=H/2,ang=Math.atan2(fy-cy,fx-cx),dx=Math.cos(ang),dy=Math.sin(ang),tx=dx===0?Infinity:(W/2-margin)/Math.abs(dx),ty=dy===0?Infinity:(H/2-margin)/Math.abs(dy),dist=Math.min(tx,ty),bx=clamp(cx+dx*dist,margin,W-margin),by=clamp(cy+dy*dist,margin,H-margin);ctx.save();ctx.fillStyle='rgba(5,13,28,.94)';ctx.strokeStyle=ATTR[foe.attr].color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(bx,by,25,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.font='22px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(ATTR[foe.attr].icon,bx,by);ctx.restore();}});}
 function drawAttackImpact(ctx,attacker,fx){
  const palette={chem:{main:'#58d8f0',light:'#d8fbff',dark:'#087eaa'},phys:{main:'#ffca72',light:'#fff4c2',dark:'#d36b19'},earth:{main:'#8db3ff',light:'#e2ecff',dark:'#405fba'},bio:{main:'#83e7a8',light:'#e0ffe9',dark:'#22965b'}};
  const colors=palette[fx.attr]||palette.chem,fade=Math.min(1,fx.time/fx.duration),progress=1-fade,end=fx.distance+19;
