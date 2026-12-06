@@ -437,6 +437,39 @@ body.lobby-active main.wrap{position:relative;z-index:1}
 @keyframes promotionBorderPulsePurple{0%,100%{box-shadow:0 0 8px rgba(181,138,255,.24),inset 0 0 10px rgba(181,138,255,.04)}50%{box-shadow:0 0 23px rgba(181,138,255,.62),inset 0 0 20px rgba(181,138,255,.14)}}
 @keyframes promotionBorderPulseRed{0%,100%{box-shadow:0 0 9px rgba(255,99,127,.24),inset 0 0 10px rgba(255,99,127,.04)}50%{box-shadow:0 0 26px rgba(255,99,127,.66),inset 0 0 21px rgba(255,99,127,.16)}}
 
+/* Expert effects belong to the attribute-stage resource banner, not skill cards. */
+.promotionResource.stage-expert{
+ border:2px solid #ff647f;
+ box-shadow:0 0 16px rgba(255,69,96,.48),inset 0 0 22px rgba(255,48,68,.16);
+ animation:promotionBorderPulseRed 1.8s ease-in-out infinite;
+}
+.promotionResource.stage-expert::before{
+ inset:-1px;
+ padding:3px;
+ background:conic-gradient(from 0deg,transparent 0 58%,#ff405f 70%,#fff 78%,#ff8196 85%,transparent 96%);
+ animation:promotionBorderWave 2.1s linear infinite;
+}
+.promotionResource.stage-expert::after{
+ content:"";
+ position:absolute;
+ z-index:0;
+ top:0;
+ bottom:0;
+ left:-48%;
+ width:38%;
+ pointer-events:none;
+ background:linear-gradient(100deg,transparent,rgba(255,95,126,.05),rgba(255,205,215,.34),rgba(255,75,111,.17),transparent);
+ transform:skewX(-18deg);
+ animation:promotionExpertSweep 2.7s ease-in-out infinite;
+}
+.promotionResource.stage-expert>*{position:relative;z-index:1}
+@keyframes promotionExpertSweep{
+ 0%,12%{left:-48%;opacity:0}
+ 28%{opacity:1}
+ 82%,100%{left:118%;opacity:0}
+}
+
+
 /* Lobby nebula unlocks only when all four attributes reach the matching tier. */
 .lobbyThemeProgress{padding:11px 13px;border:1px solid #526b91;border-radius:12px;background:linear-gradient(115deg,#172946,#121a31);color:#dce9ff;font-size:12px;line-height:1.6}.lobbyThemeProgress .row{gap:8px}
 .tierGuideTable{width:100%;border-collapse:collapse;font-size:12px}.tierGuideTable th,.tierGuideTable td{padding:8px 5px;border-bottom:1px solid #34496a;text-align:left}.tierGuideTable th{color:#9eacc9;font-weight:800}.tierGuideTable td{color:#f4f7ff}.tierGuideCard{padding:12px;border:1px solid #3a4d70;border-radius:12px;background:#0c172a;line-height:1.6}.tierGuideCard ul{padding-left:19px;margin:8px 0}.tierGuideCard li{margin:4px 0;font-size:12px}.tierGuideCard p{margin:7px 0 0;font-size:12px}
@@ -449,55 +482,6 @@ body.lobby-active.lobby-tier-advanced::after{background:conic-gradient(from 20de
 body.lobby-active.lobby-tier-expert::after{background:conic-gradient(from 20deg at 50% 50%,transparent 0 18%,rgba(255,77,111,.58) 24%,transparent 34% 48%,rgba(255,128,87,.4) 57%,transparent 70% 82%,rgba(185,50,100,.42) 90%,transparent 100%)}
 @media(prefers-reduced-motion:reduce){.promotionResource.stage-advanced,.promotionResource.stage-expert,.promotionResource.stage-advanced::before,.promotionResource.stage-expert::before{animation:none}}
 
-/* Admin preview: expert banners get the same moving red perimeter and glow as the lobby's expert-tier resource banner. */
-#adminPreview .weaponCard.admin-tier-expert{
- position:relative;
- isolation:isolate;
- overflow:hidden;
- border:2px solid #ff647f;
- background:linear-gradient(145deg,rgba(79,22,43,.98),rgba(34,10,28,.98));
- box-shadow:0 0 13px rgba(255,69,96,.42),inset 0 0 18px rgba(255,48,68,.12);
- animation:adminExpertCardPulse 2s ease-in-out infinite;
-}
-#adminPreview .weaponCard.admin-tier-expert::before{
- content:"";
- position:absolute;
- inset:0;
- z-index:0;
- pointer-events:none;
- border-radius:inherit;
- padding:3px;
- background:conic-gradient(from 0deg,transparent 0 69%,#ff637f 80%,#fff 87%,#ff637f 94%,transparent 100%);
- -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
- -webkit-mask-composite:xor;
- mask-composite:exclude;
- animation:adminExpertBorderWave 2.8s linear infinite;
-}
-#adminPreview .weaponCard.admin-tier-expert::after{
- content:"";
- position:absolute;
- top:7px;
- left:-65%;
- width:65%;
- right:auto;
- height:3px;
- pointer-events:none;
- background:linear-gradient(90deg,transparent,#ff9eae,#fff,#ff4e6b,transparent);
- box-shadow:0 0 14px #ff637f;
- animation:adminExpertLightSweep 2.4s ease-in-out infinite;
-}
-#adminPreview .weaponCard.admin-tier-expert>*{position:relative;z-index:1}
-@keyframes adminExpertBorderWave{to{transform:rotate(360deg)}}
-@keyframes adminExpertCardPulse{
- 0%,100%{box-shadow:0 0 9px rgba(255,99,127,.28),inset 0 0 10px rgba(255,99,127,.06)}
- 50%{box-shadow:0 0 28px rgba(255,69,96,.72),inset 0 0 22px rgba(255,99,127,.2)}
-}
-@keyframes adminExpertLightSweep{0%,15%{transform:translateX(0);opacity:0}35%{opacity:1}85%,100%{transform:translateX(255%);opacity:0}}
-@media(prefers-reduced-motion:reduce){
- #adminPreview .weaponCard.admin-tier-expert,
- #adminPreview .weaponCard.admin-tier-expert::before,
- #adminPreview .weaponCard.admin-tier-expert::after{animation:none}
-}
 </style>
 <script async src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 
@@ -1589,7 +1573,6 @@ function cardMarkup(c,owned=false,contextAttr=S.attr){
  const equipped=c.attr==='all'?S.equipped[contextAttr]===c.id:S.equipped[c.attr]===c.id;
  const attrLabel=c.attr==='all'?'🌌 전 속성 공용':`${ATTR[c.attr].icon} ${ATTR[c.attr].name}`;
  const specialClass=c.id==='killer_singularity'?'killer-blackhole':c.id==='killer_zero_crash'?'killer-rainbow':c.id==='killer_bigbang'?'killer-bigbang':'';
- const adminTierClass=c.tier==='expert'?'admin-tier-expert':'';
  const classes=`weaponCard ${owned?'owned':''} ${equipped?'equipped':''} tier-${c.tier} attr-${c.attr} ${specialClass}`;
  return `<article class="${classes}" style="--attr-color:${ATTR[c.attr]?.color||c.color||'#c084fc'}"><div class="row between"><span class="tag">${attrLabel}</span><span class="tierBadge">${TIER[c.tier].name}</span></div><div class="wname">${c.name}</div><div class="wdesc">${cardBannerDescription(c)}</div><div class="row between"><span class="tiny muted">재사용 ${cooldown(c).toFixed(1)}초</span>${owned?`<button type="button" class="btn small" data-equip="${c.id}" data-equip-attr="${contextAttr}" ${equipped?'disabled':''}>${equipped?'장착 중':'장착'}</button>`:''}</div></article>`;
 }function cooldown(c){return c.tier==='killer'?25:Math.max(4.5,9.2-TIER[c.tier].n*1.4)}
@@ -2406,10 +2389,9 @@ function renderEventOverlay(){
 function adminLoginPrompt(){alert('GitHub Pages 공개 버전에서는 관리자 인증 기능을 사용할 수 없어. 전체 서버 버전에서만 제공돼.');}
 function adminCardMarkup(c){
  const specialClass=c.id==='killer_singularity'?'killer-blackhole':c.id==='killer_zero_crash'?'killer-rainbow':c.id==='killer_bigbang'?'killer-bigbang':'';
- const adminTierClass=c.tier==='expert'?'admin-tier-expert':'';
  const attrLabel=c.attr==='all'?'🌌 전 속성 공용':`${ATTR[c.attr].icon} ${ATTR[c.attr].name}`;
  const equipped=c.attr==='all'?ORDER.every(a=>S.equipped[a]===c.id):S.equipped[c.attr]===c.id;
- return `<article class="weaponCard owned tier-${c.tier} attr-${c.attr} ${adminTierClass} ${specialClass}" style="--attr-color:${c.color||ATTR.chem.color}"><div class="row between"><span class="tag">${attrLabel}</span><span class="tierBadge">${TIER[c.tier].name}</span></div><div class="wname">${c.name}</div><div class="wdesc">${cardBannerDescription(c)}</div><div class="row between"><span class="tiny muted">재사용 ${cooldown(c).toFixed(1)}초</span><button type="button" class="btn small" data-admin-equip="${c.id}">${equipped?'전 속성 장착 중 · 다시 적용':'장착'}</button></div></article>`;
+ return `<article class="weaponCard owned tier-${c.tier} attr-${c.attr} ${specialClass}" style="--attr-color:${c.color||ATTR.chem.color}"><div class="row between"><span class="tag">${attrLabel}</span><span class="tierBadge">${TIER[c.tier].name}</span></div><div class="wname">${c.name}</div><div class="wdesc">${cardBannerDescription(c)}</div><div class="row between"><span class="tiny muted">재사용 ${cooldown(c).toFixed(1)}초</span><button type="button" class="btn small" data-admin-equip="${c.id}">${equipped?'전 속성 장착 중 · 다시 적용':'장착'}</button></div></article>`;
 }
 function adminEquipCard(id){
  if(adminToken!=='local-admin')return;
