@@ -483,26 +483,18 @@ body.lobby-active.lobby-tier-expert::after{background:conic-gradient(from 20deg 
 @media(prefers-reduced-motion:reduce){.promotionResource.stage-advanced,.promotionResource.stage-expert,.promotionResource.stage-advanced::before,.promotionResource.stage-expert::before{animation:none}}
 
 
-/* Tier visuals belong to attribute-stage badges, never research-energy panels or skill cards. */
+/* Simple tier accents for attribute-stage badges: purple for advanced, crimson for expert. */
 .attributeStageInline{display:inline-flex;vertical-align:middle;margin-left:5px}
 .attrStageMeta{display:flex!important;align-items:center;gap:8px;margin-top:5px}
 .attributeStageBanner{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:48px;padding:5px 10px;border:1px solid;border-radius:8px;overflow:hidden;isolation:isolate;white-space:nowrap;font-size:10px;font-weight:1000;line-height:1.15;letter-spacing:.02em}
 .attributeStageBanner .stageText{position:relative;z-index:2}
 .attributeStageBanner.stage-basic{color:#c9f4ff;background:linear-gradient(135deg,#123e5b,#10243c);border-color:#58c9ef;box-shadow:0 0 10px rgba(82,202,244,.24),inset 0 0 10px rgba(82,202,244,.12)}
-.attributeStageBanner.stage-advanced{--stage-light:#d8baff;color:#f0e4ff;background:linear-gradient(135deg,#49277b,#21133e);border-color:#b58aff;box-shadow:0 0 12px rgba(181,138,255,.4),inset 0 0 12px rgba(181,138,255,.15);animation:attributeStagePurplePulse 2.3s ease-in-out infinite}
-.attributeStageBanner.stage-expert{--stage-light:#ffb0bd;color:#ffe3e8;background:linear-gradient(135deg,#85243e,#3a1026);border:2px solid #ff647f;box-shadow:0 0 16px rgba(255,69,96,.55),inset 0 0 16px rgba(255,48,68,.2);animation:attributeStageRedPulse 1.75s ease-in-out infinite}
-.attributeStageBanner.stage-advanced::before,.attributeStageBanner.stage-expert::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;padding:1.5px;background:conic-gradient(from 0deg,transparent 0 57%,var(--stage-light) 69%,#fff 78%,var(--stage-light) 87%,transparent 100%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:attributeStageBorderFlow 2.35s linear infinite}
-.attributeStageBanner.stage-advanced::after,.attributeStageBanner.stage-expert::after{content:"";position:absolute;top:-35%;bottom:-35%;left:-65%;z-index:0;width:42%;pointer-events:none;transform:skewX(-18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),rgba(255,255,255,.48),rgba(255,255,255,.08),transparent);animation:attributeStageShine 3s ease-in-out infinite}
-.attributeStageBanner.stage-expert::after{animation-duration:2.2s;background:linear-gradient(90deg,transparent,rgba(255,100,127,.12),rgba(255,235,239,.7),rgba(255,100,127,.2),transparent)}
-@keyframes attributeStageBorderFlow{to{transform:rotate(360deg)}}
-@keyframes attributeStageShine{0%,12%{left:-65%;opacity:0}30%{opacity:1}82%,100%{left:125%;opacity:0}}
-@keyframes attributeStagePurplePulse{0%,100%{box-shadow:0 0 8px rgba(181,138,255,.28),inset 0 0 10px rgba(181,138,255,.08)}50%{box-shadow:0 0 22px rgba(181,138,255,.68),inset 0 0 17px rgba(181,138,255,.2)}}
-@keyframes attributeStageRedPulse{0%,100%{box-shadow:0 0 10px rgba(255,69,96,.38),inset 0 0 12px rgba(255,48,68,.1)}50%{box-shadow:0 0 27px rgba(255,69,96,.82),inset 0 0 22px rgba(255,48,68,.28)}}
-.promotionResource.stage-basic,.promotionResource.stage-advanced,.promotionResource.stage-expert{background:#0b172a;border:1px solid #2b4061;box-shadow:none;animation:none}
-.promotionResource.stage-basic::before,.promotionResource.stage-advanced::before,.promotionResource.stage-expert::before,.promotionResource.stage-basic::after,.promotionResource.stage-advanced::after,.promotionResource.stage-expert::after{content:none;display:none;animation:none}
-@media(prefers-reduced-motion:reduce){.attributeStageBanner,.attributeStageBanner::before,.attributeStageBanner::after{animation:none!important}}
-
-
+.attributeStageBanner.stage-advanced{--stage-light:#d8baff;color:#f0e4ff;background:linear-gradient(135deg,#49277b,#21133e);border-color:#b58aff;box-shadow:0 0 10px rgba(181,138,255,.3),inset 0 1px 0 rgba(255,255,255,.16),inset 0 -3px 8px rgba(181,138,255,.13)}
+.attributeStageBanner.stage-expert{--stage-light:#ffb0bd;color:#ffe3e8;background:linear-gradient(135deg,#85243e,#3a1026);border:2px solid #ff647f;box-shadow:0 0 13px rgba(255,69,96,.42),inset 0 0 9px rgba(255,48,68,.15),inset 0 1px 0 rgba(255,230,235,.2)}
+.attributeStageBanner.stage-advanced::before{content:"";position:absolute;left:7px;right:7px;top:2px;height:1px;z-index:1;border-radius:999px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(239,225,255,.9),transparent);opacity:.85}
+.attributeStageBanner.stage-advanced::after{content:"";position:absolute;right:5px;bottom:4px;width:4px;height:4px;z-index:1;border-radius:50%;pointer-events:none;background:#d8baff;box-shadow:0 0 6px rgba(216,186,255,.85)}
+.attributeStageBanner.stage-expert::before{content:"";position:absolute;left:5px;right:5px;bottom:2px;height:2px;z-index:1;border-radius:999px;pointer-events:none;background:linear-gradient(90deg,transparent,#ff9eae 25%,#fff0f2 50%,#ff8196 75%,transparent);opacity:.9;box-shadow:0 0 5px rgba(255,100,127,.52)}
+.attributeStageBanner.stage-expert::after{content:"";position:absolute;right:5px;top:4px;width:4px;height:4px;z-index:1;border-radius:50%;pointer-events:none;background:#ffb0bd;box-shadow:0 0 7px rgba(255,100,127,.9)}
 /* Full attribute-upgrade panels use the same tier-banner treatment as the reference image. */
 .attributeUpgradeCard{
  position:relative;isolation:isolate;overflow:hidden;
