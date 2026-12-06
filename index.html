@@ -1856,6 +1856,22 @@ function makeEventSchedule(){
  times.sort((a,b)=>a-b);
  return picked.map((event,i)=>({...event,at:times[i]}));
 }
+const STATION_LAYOUT={
+ chem:{x:430,y:250},phys:{x:1370,y:300},earth:{x:900,y:900},bio:{x:900,y:200}
+};
+function createAttributeStation(attr){
+ const pos=STATION_LAYOUT[attr];
+ if(!pos)return null;
+ return {x:pos.x,y:pos.y,attr,owner:0,progress:0,hold:0,siegeTimer:0};
+}
+function removePlayerStation(player){
+ if(!world||!player)return;
+ world.stations=(world.stations||[]).filter(station=>station.attr!==player.attr);
+}
+function removeEliminatedPlayerStations(){
+ if(!world||!Array.isArray(world.players))return;
+ world.players.filter(player=>player.hp<=0).forEach(removePlayerStation);
+}
 function startMatch(mode,opponent=null,cardOverride=null,sharedWorld=null,clientSlot=2){
  if(simTimer)clearInterval(simTimer);
  if(countdownInterval)clearInterval(countdownInterval);
@@ -1867,14 +1883,14 @@ function startMatch(mode,opponent=null,cardOverride=null,sharedWorld=null,client
  const overrideAttr=cardOverride?(cardOverride.attr==='all'?S.attr:cardOverride.attr):S.attr;
  const meProfile=cardOverride?{...getProfileForBattle(),attr:overrideAttr,tier:TIER[cardOverride.tier].n,cardId:cardOverride.id}:getProfileForBattle();
  const foeProfiles=Array.isArray(opponent)?opponent:(opponent?[opponent]:[]);
- const baseForAttr=attr=>({chem:[430,250],phys:[1370,300],earth:[900,900],bio:[900,200]}[attr]||[900,550]);
+ const baseForAttr=attr=>{const pos=STATION_LAYOUT[attr]||{x:900,y:550};return [pos.x,pos.y];};
  const newPlayers=[createPlayer(meProfile,1,...baseForAttr(meProfile.attr))];
  foeProfiles.forEach((profile,i)=>{const slot=Number(profile.slot)||i+2;newPlayers.push(createPlayer(profile,slot,...baseForAttr(profile.attr)));});
  if(mode==='cpu'&&!foeProfiles.length){
   const attr=ORDER[(ORDER.indexOf(meProfile.attr)+1+Math.floor(Math.random()*3))%4];
   newPlayers.push(createPlayer({nick:'ARENA BOT',attr:attr,tier:Math.floor(Math.random()*2),cardId:null},2,...baseForAttr(attr),true));
  }
- world=sharedWorld||{width:1800,height:1100,time:90,players:newPlayers,orbs:[],skillEffects:[],stations:[{x:430,y:250,attr:'chem',owner:0,progress:0,hold:0,siegeTimer:0},{x:1370,y:300,attr:'phys',owner:0,progress:0,hold:0,siegeTimer:0},{x:900,y:900,attr:'earth',owner:0,progress:0,hold:0,siegeTimer:0},{x:900,y:200,attr:'bio',owner:0,progress:0,hold:0,siegeTimer:0}],hazards:[{id:'acid',x:520,y:700,r:65,phase:0,type:'acid'},{id:'thermal1',x:900,y:520,r:70,phase:0,type:'thermal'},{id:'thermal2',x:1300,y:800,r:75,phase:2,type:'thermal'},{id:'thermal3',x:300,y:350,r:60,phase:1,type:'thermal'},{id:'acid2',x:1500,y:420,r:58,phase:2,type:'acid'}],tick:0,eventSchedule:makeEventSchedule(),eventIndex:0,activeEvent:null,ended:false,playerContact:false,collisionContacts:{}};
+ world=sharedWorld||{width:1800,height:1100,time:90,players:newPlayers,orbs:[],skillEffects:[],stations:Array.from(new Set(newPlayers.map(player=>player.attr)),createAttributeStation).filter(Boolean),hazards:[{id:'acid',x:520,y:700,r:65,phase:0,type:'acid'},{id:'thermal1',x:900,y:520,r:70,phase:0,type:'thermal'},{id:'thermal2',x:1300,y:800,r:75,phase:2,type:'thermal'},{id:'thermal3',x:300,y:350,r:60,phase:1,type:'thermal'},{id:'acid2',x:1500,y:420,r:58,phase:2,type:'acid'}],tick:0,eventSchedule:makeEventSchedule(),eventIndex:0,activeEvent:null,ended:false,playerContact:false,collisionContacts:{}};
  if(!sharedWorld){for(let i=0;i<5;i++)spawnOrb();}
  $('battleTitle').textContent=mode==='cpu'?'CPU PRACTICE':(mode==='onlineHost'||mode==='onlineClient'?'MULTIPLAYER MATCH':'FRIEND MATCH');
  $('battleMode').textContent=mode==='cpu'?'CPU 연습전 · 90초':(mode==='onlineHost'||mode==='onlineClient'?'온라인 최대 4명 대전 · 90초':'실시간 1:1 대전 · 90초');
@@ -2151,6 +2167,7 @@ function stepWorld(dt){
    $('combatLog').textContent=p.nick+' 에너지 구슬 '+acquired+'개 획득! 점수 +'+acquired;
   }
  }
+ removeEliminatedPlayerStations();
  for(const st of world.stations){
   const near=world.players.filter(p=>p.hp>0&&Math.hypot(p.x-st.x,p.y-st.y)<(p.zone>0?92:66));
   if(near.length===1){const p=near[0];if(st.owner===p.slot){if(st.attr===p.attr){p.hp=Math.min(100,p.hp+10*dt);if(p.hp<100)p.healFlash=.15;}}else{if(st.capture!==p.slot){st.capture=p.slot;st.progress=0;}st.progress+=dt;if(st.progress>=1.3){st.owner=p.slot;st.progress=0;st.hold=0;}}}
@@ -2193,6 +2210,7 @@ function finishClient(result){
  save();renderAll();if(!battleExitRequested)showResult(result);recordResult(result);
 }
 function evaluateMatchEnd(){
+ removeEliminatedPlayerStations();
  const alive=world.players.filter(p=>p.hp>0);
  if(alive.length<=1){finishHost(alive.length?'win':'draw',alive.length?alive[0].slot:null);return true;}
  if(world.time<=0||world.players.some(p=>p.score>=16)){
@@ -2203,7 +2221,7 @@ function evaluateMatchEnd(){
 }
 function eliminateForMovingDuringEvent(p){
  if(!p||p.hp<=0)return;
- p.hp=0;p.damageFlash=.8;p.input={up:false,down:false,left:false,right:false};playGameSfx('hit');
+ p.hp=0;removePlayerStation(p);p.damageFlash=.8;p.input={up:false,down:false,left:false,right:false};playGameSfx('hit');
  $('combatLog').textContent=p.nick+' · 환경 경보 중 이동하여 즉시 탈락!';
  evaluateMatchEnd();
 }
