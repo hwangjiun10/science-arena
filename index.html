@@ -2406,6 +2406,7 @@ function renderEventOverlay(){
 function adminLoginPrompt(){alert('GitHub Pages 공개 버전에서는 관리자 인증 기능을 사용할 수 없어. 전체 서버 버전에서만 제공돼.');}
 function adminCardMarkup(c){
  const specialClass=c.id==='killer_singularity'?'killer-blackhole':c.id==='killer_zero_crash'?'killer-rainbow':c.id==='killer_bigbang'?'killer-bigbang':'';
+ const adminTierClass=c.tier==='expert'?'admin-tier-expert':'';
  const attrLabel=c.attr==='all'?'🌌 전 속성 공용':`${ATTR[c.attr].icon} ${ATTR[c.attr].name}`;
  const equipped=c.attr==='all'?ORDER.every(a=>S.equipped[a]===c.id):S.equipped[c.attr]===c.id;
  return `<article class="weaponCard owned tier-${c.tier} attr-${c.attr} ${adminTierClass} ${specialClass}" style="--attr-color:${c.color||ATTR.chem.color}"><div class="row between"><span class="tag">${attrLabel}</span><span class="tierBadge">${TIER[c.tier].name}</span></div><div class="wname">${c.name}</div><div class="wdesc">${cardBannerDescription(c)}</div><div class="row between"><span class="tiny muted">재사용 ${cooldown(c).toFixed(1)}초</span><button type="button" class="btn small" data-admin-equip="${c.id}">${equipped?'전 속성 장착 중 · 다시 적용':'장착'}</button></div></article>`;
