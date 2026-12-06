@@ -2050,7 +2050,7 @@ function applyBlackholeEffect(p,opponents){
  p.hp=Math.min(100,p.hp+100*0.5);p.healFlash=1.2;p.attackGuardTimer=Math.max(p.attackGuardTimer||0,10);
  return pulled;
 }
-function launchNeutronStar(p,opponents){
+function launchNeutronStar(p,opponents,options={}){
  const shuffle=list=>{const copy=[...list];for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}return copy;};
  const randomBetween=(min,max)=>min+Math.random()*(max-min);
  const edges=[
@@ -2074,22 +2074,34 @@ function launchNeutronStar(p,opponents){
   placements.push({nick:q.nick,edge:edge.edge});
  });
  const target=opponents.length?opponents[Math.floor(Math.random()*opponents.length)]:null;
- if(target){target.hp=Math.max(0,target.hp*(1-0.5));target.damageFlash=1.7;}
+ if(target){target.hp=options.nonlethalDamage?Math.max(1,Math.ceil(target.hp*0.5)):Math.max(0,target.hp*(1-0.5));target.damageFlash=1.7;}
  p.energy=(Number(p.energy)||0)+5;
  if(p.slot===side)playGameSfx('pulse');p.boost=Math.max(p.boost||0,10);p.speedFactor=1.5;p.attackGuardTimer=Math.max(p.attackGuardTimer||0,10);
  return {target,edges:launched.map(x=>x.edge),displaced:placements.length,placements};
+}
+function applyBigBangEffect(p,opponents){
+ const event=world.activeEvent;
+ opponents.forEach(q=>{
+  const eventLock=event&&q.attr!==event.safeAttr?Math.max(0,(event.endsAt||world.tick)-world.tick)+.12:0;
+  q.killerControlLock=Math.max(q.killerControlLock||0,1.9,eventLock);
+  q.input={up:false,down:false,left:false,right:false};
+ });
+ const pulled=applyBlackholeEffect(p,opponents);
+ const neutron=launchNeutronStar(p,opponents,{nonlethalDamage:true});
+ addUltimateEffect({type:'bigbang-flash',x:p.x,y:p.y,age:0,duration:1.85});
+ return {pulled,neutron};
 }
 function activateSkill(p){
  if(!p||p.cooldown>0||!world)return;
  const card=CARD_BY_ID[p.cardId]||CARDS.find(c=>c.attr===p.attr&&c.tier==='basic');if(!card)return;
  const tier=Math.max(TIER[card.tier].n,p.tier||0),radius=95+tier*25,duration=3+tier*1.2;
- const kind=card.kind,opponents=world.players.filter(q=>q.slot!==p.slot&&q.hp>0),killer=card.tier==='killer',fxDuration=killer?2.7:.9;
+ const kind=card.kind,opponents=world.players.filter(q=>q.slot!==p.slot&&q.hp>0),killer=card.tier==='killer',fxDuration=kind==='killer_bigbang'?3.6:killer?2.7:.9;
  p.activeName=card.name;p.activeTimer=killer?10:duration;p.skillNoticeTimer=killer?3.5:1.6;p.cooldown=cooldown(card);p.skillTier=tier;
  p.skillMotion=fxDuration;p.skillMotionDuration=fxDuration;p.skillMotionKind=kind;p.skillMotionColor=card.color||ATTR[p.attr].color;
- let blackholeTargetCount=0,neutronResult=null;
+ let blackholeTargetCount=0,neutronResult=null,bigBangResult=null;
  if(kind==='killer_blackhole'){blackholeTargetCount=applyBlackholeEffect(p,opponents);playGameSfx('killerBlack');}
  else if(kind==='killer_neutronstar'){neutronResult=launchNeutronStar(p,opponents);playGameSfx('neutronStar');}
- else if(kind==='killer_bigbang'){blackholeTargetCount=applyBlackholeEffect(p,opponents);neutronResult=launchNeutronStar(p,opponents);playGameSfx('bigBang');}
+ else if(kind==='killer_bigbang'){bigBangResult=applyBigBangEffect(p,opponents);blackholeTargetCount=bigBangResult.pulled;neutronResult=bigBangResult.neutron;playGameSfx('bigBang');}
  else{
   opponents.forEach(q=>{q.hp=Math.max(0,q.hp*0.5);q.damageFlash=.55;});
   if(opponents.length)playGameSfx('hit');playGameSfx('skill');
@@ -2127,12 +2139,12 @@ function stepWorld(dt){
  processEnvironmentEvent();
  for(const p of world.players){
   p.cooldown=Math.max(0,p.cooldown-dt);p.attackCooldown=Math.max(0,(p.attackCooldown||0)-dt);p.pulseCD=Math.max(0,(p.pulseCD||0)-dt);p.teleportCooldown=Math.max(0,(p.teleportCooldown||0)-dt);p.teleportFlash=Math.max(0,(p.teleportFlash||0)-dt);p.skillNoticeTimer=Math.max(0,(p.skillNoticeTimer||0)-dt);
-  p.boost=Math.max(0,p.boost-dt);p.shield=Math.max(0,p.shield-dt);p.magnet=Math.max(0,p.magnet-dt);p.zone=Math.max(0,p.zone-dt);p.sense=Math.max(0,p.sense-dt);p.boostDash=Math.max(0,(p.boostDash||0)-dt);p.killerSlowTimer=Math.max(0,(p.killerSlowTimer||0)-dt);p.attackGuardTimer=Math.max(0,(p.attackGuardTimer||0)-dt);
+  p.boost=Math.max(0,p.boost-dt);p.shield=Math.max(0,p.shield-dt);p.magnet=Math.max(0,p.magnet-dt);p.zone=Math.max(0,p.zone-dt);p.sense=Math.max(0,p.sense-dt);p.boostDash=Math.max(0,(p.boostDash||0)-dt);p.killerSlowTimer=Math.max(0,(p.killerSlowTimer||0)-dt);p.killerControlLock=Math.max(0,(p.killerControlLock||0)-dt);p.attackGuardTimer=Math.max(0,(p.attackGuardTimer||0)-dt);
   p.activeTimer=Math.max(0,p.activeTimer-dt);p.skillMotion=Math.max(0,(p.skillMotion||0)-dt);if(p.attackFX){p.attackFX.time=Math.max(0,p.attackFX.time-dt);if(p.attackFX.time<=0)p.attackFX=null;}p.damageFlash=Math.max(0,(p.damageFlash||0)-dt);p.resourceFlash=Math.max(0,(p.resourceFlash||0)-dt);p.healFlash=Math.max(0,(p.healFlash||0)-dt);
   if(p.hp<=0)continue;
-  if(p.isCPU)cpuThink(p,dt);
-  const dx=(p.input.right?1:0)-(p.input.left?1:0),dy=(p.input.down?1:0)-(p.input.up?1:0);
-  if(world.activeEvent&&p.attr!==world.activeEvent.safeAttr&&Math.hypot(dx,dy)>.01){eliminateForMovingDuringEvent(p);if(world.ended)return;continue;}
+  if(p.isCPU&&p.killerControlLock<=0)cpuThink(p,dt);
+  const dx=p.killerControlLock>0?0:(p.input.right?1:0)-(p.input.left?1:0),dy=p.killerControlLock>0?0:(p.input.down?1:0)-(p.input.up?1:0);
+  if(world.activeEvent&&p.attr!==world.activeEvent.safeAttr&&p.killerControlLock<=0&&Math.hypot(dx,dy)>.01){eliminateForMovingDuringEvent(p);if(world.ended)return;continue;}
   let speed=190*(p.boost>0?(p.speedFactor||1.45):1);if(p.killerSlowTimer>0)speed*=.5;
   const inHot=world.hazards.some(h=>Math.hypot(p.x-h.x,p.y-h.y)<h.r);if(inHot&&p.shield<=0)speed*=.72;
   let beingMoved=false;
@@ -2340,7 +2352,20 @@ function drawUltimateEffects(ctx){
   const t=clamp((fx.age||0)/(fx.duration||1),0,1),fade=1-t;
   const x=fx.fromX+(fx.toX-fx.fromX)*t,y=fx.fromY+(fx.toY-fx.fromY)*t;
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
-  if(fx.type==='blackhole-pull'){
+  if(fx.type==='bigbang-flash'){
+   const cx=fx.x,cy=fx.y,collapse=0.24,phase=t<collapse?t/collapse:(t-collapse)/(1-collapse),radius=t<collapse?18+phase*34:52+phase*690,alpha=t<collapse?1:Math.max(0,1-phase);
+   ctx.translate(cx,cy);ctx.globalAlpha=alpha;
+   const core=ctx.createRadialGradient(0,0,2,0,0,Math.max(16,72*(1-t)));
+   core.addColorStop(0,'#fff');core.addColorStop(.22,'#dffaff');core.addColorStop(.52,'#74dfff');core.addColorStop(.78,'rgba(168,132,255,.48)');core.addColorStop(1,'rgba(22,17,65,0)');
+   ctx.fillStyle=core;ctx.shadowColor='#b7efff';ctx.shadowBlur=48;ctx.beginPath();ctx.arc(0,0,Math.max(16,72*(1-t)),0,Math.PI*2);ctx.fill();
+   for(let ring=0;ring<4;ring++){
+    const rr=radius*(.55+ring*.16);ctx.strokeStyle=['#fff','#8ceaff','#b9a2ff','#ffe6a8'][ring];ctx.lineWidth=ring===0?7:3;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=28;ctx.beginPath();ctx.arc(0,0,rr,0,Math.PI*2);ctx.stroke();
+   }
+   for(let ray=0;ray<24;ray++){
+    const a=ray*Math.PI/12+world.tick*.12,inner=radius*.08,outer=radius*(.78+(ray%4)*.06);
+    ctx.strokeStyle=ray%3?'rgba(121,225,255,.9)':'rgba(255,244,208,.98)';ctx.lineWidth=ray%4===0?5:2;ctx.shadowColor='#84e8ff';ctx.shadowBlur=18;ctx.beginPath();ctx.moveTo(Math.cos(a)*inner,Math.sin(a)*inner);ctx.lineTo(Math.cos(a)*outer,Math.sin(a)*outer);ctx.stroke();
+   }
+  }else if(fx.type==='blackhole-pull'){
    const grad=ctx.createLinearGradient(fx.fromX,fx.fromY,x,y);grad.addColorStop(0,'rgba(8,5,18,0)');grad.addColorStop(.45,'rgba(108,69,183,.9)');grad.addColorStop(1,'rgba(235,221,255,.98)');
    ctx.globalAlpha=Math.max(.12,fade);ctx.strokeStyle=grad;ctx.lineWidth=13*(1-t)+2;ctx.shadowColor='#9c68ff';ctx.shadowBlur=25;ctx.beginPath();ctx.moveTo(fx.fromX,fx.fromY);ctx.lineTo(x,y);ctx.stroke();
    ctx.strokeStyle='#f2eaff';ctx.lineWidth=2.5;ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(fx.fromX,fx.fromY);ctx.lineTo(x,y);ctx.stroke();
