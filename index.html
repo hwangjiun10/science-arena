@@ -1290,6 +1290,7 @@ function failPromotion(attr,reason){
  save();
 }
 function recordPromotionMatchResult(result,attr=S.attr){
+ if(battleMode==='cpu')return;
  const req=promotionRequirement(attr),p=promotionState(attr);
  if(!req||!p.active||!p.started||p.phase!=='wins')return;
  if(result==='win'){
