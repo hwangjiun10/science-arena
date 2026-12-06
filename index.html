@@ -633,7 +633,7 @@ body.lobby-active.lobby-tier-expert::after{background:conic-gradient(from 20deg 
 <section id="bagView" class="hidden"><div class="row"><button class="btn secondary" id="bagBack">← 로비</button><h1 class="heroTitle" style="font-size:32px">🎒 아이템 보관함</h1></div><div class="panel section"><div class="tabs" id="bagTabs"></div><div class="tiny muted section" id="bagCount"></div><div id="fusionWorkbench" class="hidden section"></div><div class="grid3 section" id="bagItems"></div></div></section>
 <section id="gachaView" class="hidden"><div class="row"><button class="btn secondary" id="gachaBack">← 로비</button><h1 class="heroTitle" style="font-size:32px">🎲 기술 카드 연구소</h1></div><div class="panel section"><div class="row"><button class="btn" id="drawOne2">1회 뽑기 · 10⚡</button><button class="btn gold" id="drawTen2">10회 뽑기 · 100⚡ (+10⚡)</button></div><div class="probabilityPanel section"><b>🎲 등급별 출현 확률 (뽑기 1회마다 독립 적용)</b><div class="probabilityRows"><div><span>기본 등급</span><b>77.922%</b></div><div><span>응용 등급</span><b>17.982%</b></div><div><span>심화 등급</span><b>3.996%</b></div><div class="killerProbability"><span>킬러 · 블랙홀</span><b>0.05%</b></div><div class="killerProbability"><span>킬러 · 뉴트론스타</span><b>0.05%</b></div></div><div class="killerRevealDetails"><div><b>블랙홀</b><span>전 상대 강제 흡인 · 펄스 에너지 소멸 · 이동 속도 10초간 50% 감소 · 자신 최대 체력의 50% 회복 · 기본 공격 피해 10초간 2 감소</span></div><div><b>뉴트론스타</b><span>가장자리 4방향 중 무작위 3방향 발사 · 무작위 상대 현재 체력 50% 감소 · 자신 펄스 에너지 +5 · 이동 속도 10초간 50% 증가 · 기본 공격 피해 10초간 2 감소</span></div><p>두 카드 모두 재사용 대기시간 25초 · 전 속성 공용</p></div><p class="tiny muted">킬러 카드 전체 확률 0.1% · 두 카드는 전 속성 공용이야. 10회 뽑기는 각 회차의 확률이 동일하며, 킬러 카드 1장 이상을 얻을 확률은 약 0.996%야.</p></div><div class="feed section" id="gachaResult"></div><h3 class="section">기술 장비 도감</h3><div class="grid3" id="catalog"></div></div></section>
 <section id="battleView" class="hidden">
- <div class="battleTop"><div><div class="eyebrow">LIVE SCIENCE ARENA</div><b id="battleTitle">1 VS 1 MATCH</b><div class="tiny muted" id="battleMode">대전 중</div></div><div class="statPill">⏱ <b id="timer">90</b>s</div><div class="statPill">🔵 <b id="scoreMe">0</b> 점　|　🔴 <b id="scoreFoe">0</b> 점</div><div class="statPill hpStat" id="hpMeWrap">내 HP <b class="healthNumber" id="hpMe">100</b><span class="hpTrack"><i id="hpMeBar"></i></span></div><div class="statPill hpStat" id="hpFoeWrap">상대 HP <b class="healthNumber" id="hpFoe">100</b><span class="hpTrack"><i id="hpFoeBar"></i></span></div><div class="statPill resourceStat">⚡ 자원 <b id="energyMe">0</b></div><button class="btn secondary small" id="quitBattle">나가기</button></div>
+ <div class="battleTop"><div><div class="eyebrow">LIVE SCIENCE ARENA</div><b id="battleTitle">1 VS 1 MATCH</b><div class="tiny muted" id="battleMode">대전 중</div></div><div class="statPill">⏱ <b id="timer">90</b>s</div><div class="statPill">🔵 <b id="scoreMe">0</b> 점　|　🔴 <b id="scoreFoe">0</b> 점</div><div class="statPill hpStat" id="hpMeWrap">내 HP <b class="healthNumber" id="hpMe">100</b><span class="hpTrack"><i id="hpMeBar"></i></span></div><div class="statPill hpStat" id="hpFoeWrap">상대 HP <b class="healthNumber" id="hpFoe">100</b><span class="hpTrack"><i id="hpFoeBar"></i></span></div><div class="statPill resourceStat">⚡ 펄스 에너지 <b id="energyMe">0</b></div><button class="btn secondary small" id="quitBattle">나가기</button></div>
  <div id="stationWarning" class="stationWarning hidden" role="alert" aria-live="assertive"><span class="warningIcon">⚠️</span><div><span id="stationWarningText">내 거점이 점령당하고 있어!</span><small>거점으로 이동해 상대의 점령을 저지해!</small></div></div>
  <div id="tutorialPanel" class="tutorialPanel hidden" aria-live="polite">
   <div class="tutorialText"><div id="tutorialStep" class="tutorialStep">NEW PLAYER GUIDE · 1/7</div><h3 id="tutorialTitle" class="tutorialTitle">아레나에 온 걸 환영해!</h3><p id="tutorialBody" class="tutorialBody"></p></div>
@@ -2038,18 +2038,31 @@ function attackPlayer(p){
 }
 
 function addUltimateEffect(effect){if(!world)return;if(!Array.isArray(world.skillEffects))world.skillEffects=[];world.skillEffects.push(effect);}
+function changePulseEnergy(player,amount){
+ if(!player)return 0;
+ const before=Math.max(0,Math.floor(Number(player.energy)||0));
+ const delta=Math.trunc(Number(amount)||0);
+ const after=Math.max(0,before+delta),actual=after-before;
+ player.energy=after;
+ if(actual!==0){
+  player.energyChangeText=(actual>0?'+':'−')+Math.abs(actual)+' 펄스';
+  player.energyChangeTimer=1.8;
+  player.energyChangeDuration=1.8;
+ }
+ return actual;
+}
 function applyBlackholeEffect(p,opponents){
- let pulled=0;const count=Math.max(1,opponents.length);
+ let pulled=0,energyDrained=0;const count=Math.max(1,opponents.length);
  opponents.forEach((q,index)=>{
   const angle=(Math.PI*2*index/count)+world.tick*.28;
   const toX=clamp(p.x+Math.cos(angle)*58,30,world.width-30),toY=clamp(p.y+Math.sin(angle)*58,30,world.height-30);
   addUltimateEffect({type:'blackhole-pull',fromX:q.x,fromY:q.y,toX,toY,age:0,duration:1.05});
   q.killerPull={fromX:q.x,fromY:q.y,toX,toY,elapsed:0,duration:.88};
-  q.killerSlowTimer=Math.max(q.killerSlowTimer||0,10);q.damageFlash=1.4;pulled++;
+  q.killerSlowTimer=Math.max(q.killerSlowTimer||0,10);q.damageFlash=1.4;
+  const drained=changePulseEnergy(q,-(Number(q.energy)||0));energyDrained-=drained;pulled++;
  });
- world.players.forEach(player=>{player.energy=0;});
  p.hp=Math.min(100,p.hp+100*0.5);p.healFlash=1.2;p.attackGuardTimer=Math.max(p.attackGuardTimer||0,10);
- return pulled;
+ return {pulled,energyDrained};
 }
 function launchNeutronStar(p,opponents,options={}){
  const shuffle=list=>{const copy=[...list];for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}return copy;};
@@ -2076,9 +2089,9 @@ function launchNeutronStar(p,opponents,options={}){
  });
  const target=opponents.length?opponents[Math.floor(Math.random()*opponents.length)]:null;
  if(target){target.hp=options.nonlethalDamage?Math.max(1,Math.ceil(target.hp*0.5)):Math.max(0,target.hp*(1-0.5));target.damageFlash=1.7;}
- p.energy=(Number(p.energy)||0)+5;
+ const energyGained=changePulseEnergy(p,5);
  if(p.slot===side)playGameSfx('pulse');p.boost=Math.max(p.boost||0,10);p.speedFactor=1.5;p.attackGuardTimer=Math.max(p.attackGuardTimer||0,10);
- return {target,edges:launched.map(x=>x.edge),displaced:placements.length,placements};
+ return {target,edges:launched.map(x=>x.edge),displaced:placements.length,placements,energyGained};
 }
 function applyBigBangEffect(p,opponents){
  const event=world.activeEvent;
@@ -2087,10 +2100,10 @@ function applyBigBangEffect(p,opponents){
   q.killerControlLock=Math.max(q.killerControlLock||0,1.9,eventLock);
   q.input={up:false,down:false,left:false,right:false};
  });
- const pulled=applyBlackholeEffect(p,opponents);
+ const blackhole=applyBlackholeEffect(p,opponents);
  const neutron=launchNeutronStar(p,opponents,{nonlethalDamage:true});
  addUltimateEffect({type:'bigbang-flash',x:p.x,y:p.y,age:0,duration:1.85});
- return {pulled,neutron};
+ return {pulled:blackhole.pulled,energyDrained:blackhole.energyDrained,neutron};
 }
 function activateSkill(p){
  if(!p||p.cooldown>0||!world)return;
@@ -2099,10 +2112,10 @@ function activateSkill(p){
  const kind=card.kind,opponents=world.players.filter(q=>q.slot!==p.slot&&q.hp>0),killer=card.tier==='killer',fxDuration=kind==='killer_bigbang'?3.6:killer?2.7:.9;
  p.activeName=card.name;p.activeTimer=killer?10:duration;p.skillNoticeTimer=killer?3.5:1.6;p.cooldown=cooldown(card);p.skillTier=tier;
  p.skillMotion=fxDuration;p.skillMotionDuration=fxDuration;p.skillMotionKind=kind;p.skillMotionColor=card.color||ATTR[p.attr].color;
- let blackholeTargetCount=0,neutronResult=null,bigBangResult=null;
- if(kind==='killer_blackhole'){blackholeTargetCount=applyBlackholeEffect(p,opponents);playGameSfx('killerBlack');}
+ let blackholeTargetCount=0,blackholeEnergyDrained=0,neutronResult=null,bigBangResult=null;
+ if(kind==='killer_blackhole'){const result=applyBlackholeEffect(p,opponents);blackholeTargetCount=result.pulled;blackholeEnergyDrained=result.energyDrained;playGameSfx('killerBlack');}
  else if(kind==='killer_neutronstar'){neutronResult=launchNeutronStar(p,opponents);playGameSfx('neutronStar');}
- else if(kind==='killer_bigbang'){bigBangResult=applyBigBangEffect(p,opponents);blackholeTargetCount=bigBangResult.pulled;neutronResult=bigBangResult.neutron;playGameSfx('bigBang');}
+ else if(kind==='killer_bigbang'){bigBangResult=applyBigBangEffect(p,opponents);blackholeTargetCount=bigBangResult.pulled;blackholeEnergyDrained=bigBangResult.energyDrained;neutronResult=bigBangResult.neutron;playGameSfx('bigBang');}
  else{
   opponents.forEach(q=>{q.hp=Math.max(0,q.hp*0.5);q.damageFlash=.55;});
   if(opponents.length)playGameSfx('hit');playGameSfx('skill');
@@ -2116,13 +2129,14 @@ function activateSkill(p){
   if(kind==='spawn'){spawnOrbNear(p);p.boost=duration*.5;p.speedFactor=1.2;}
  }
  const resultText=kind==='killer_blackhole'
-  ? `전장 어디에 있든 상대 ${blackholeTargetCount}명 전원 흡인 · 상대 펄스 에너지 전부 소멸 · 이동 속도 10초간 50% 감소 · 자신 최대 체력의 50% 회복 · 기본 공격 피해 10초간 2 감소`
+  ? `전장 어디에 있든 상대 ${blackholeTargetCount}명 전원 흡인 · 상대 펄스 에너지 ${blackholeEnergyDrained} 소멸 · 내 펄스 에너지 ${p.energy} 유지 · 이동 속도 10초간 50% 감소 · 자신 최대 체력의 50% 회복 · 기본 공격 피해 10초간 2 감소`
   : kind==='killer_neutronstar'
-   ? `상대 전원 ${neutronResult?.displaced||0}명 광선 넉백 · ${neutronResult?.displaced===1?'4방향 중 무작위 1곳':'4방향 중 무작위 3곳'} 배치 · 중성자 광선 3방향 발사 · 무작위 상대 ${neutronResult?.target?neutronResult.target.nick+' 현재 체력 50% 감소':'없음'} · 자신 펄스 에너지 +5 · 이동 속도 10초간 50% 증가 · 기본 공격 피해 10초간 2 감소`
+   ? `상대 전원 ${neutronResult?.displaced||0}명 광선 넉백 · ${neutronResult?.displaced===1?'4방향 중 무작위 1곳':'4방향 중 무작위 3곳'} 배치 · 중성자 광선 3방향 발사 · 무작위 상대 ${neutronResult?.target?neutronResult.target.nick+' 현재 체력 50% 감소':'없음'} · 펄스 에너지 +${neutronResult?.energyGained||0} (현재 ${p.energy}) · 이동 속도 10초간 50% 증가 · 기본 공격 피해 10초간 2 감소`
    : kind==='killer_bigbang'
-    ? `블랙홀 흡인 ${blackholeTargetCount}명 · 상대 펄스 에너지 전부 소멸 · 이동 속도 10초간 50% 감소 · 중성자 광선으로 상대 전원 ${neutronResult?.displaced||0}명 넉백 배치 · 무작위 상대 ${neutronResult?.target?neutronResult.target.nick+' 현재 체력 50% 감소':'없음'} · 자신 최대 체력의 50% 회복 · 펄스 에너지 +5 · 이동 속도 10초간 50% 증가 · 기본 공격 피해 10초간 2 감소`
+    ? `블랙홀 흡인 ${blackholeTargetCount}명 · 상대 펄스 에너지 ${blackholeEnergyDrained} 소멸 · 중성자 광선으로 상대 전원 ${neutronResult?.displaced||0}명 넉백 배치 · 무작위 상대 ${neutronResult?.target?neutronResult.target.nick+' 현재 체력 50% 감소':'없음'} · 자신 최대 체력의 50% 회복 · 펄스 에너지 +${neutronResult?.energyGained||0} (현재 ${p.energy}) · 이동 속도 10초간 50% 증가 · 기본 공격 피해 10초간 2 감소`
     : '상대의 남은 체력이 50% 감소했어.';
  $('combatLog').textContent=(kind==='killer_bigbang'?'🌌 ':ATTR[p.attr].icon+' ')+card.name+' 발동! '+resultText;
+ if(activeView==='battleView')renderHud();
 }function collectPulse(p){
  if(!p||p.pulseCD>0)return;
  const radius=115+(p.tier||0)*14;let got=0;
@@ -2139,7 +2153,7 @@ function stepWorld(dt){
  if(!Array.isArray(world.skillEffects))world.skillEffects=[];world.skillEffects.forEach(fx=>fx.age=(fx.age||0)+dt);world.skillEffects=world.skillEffects.filter(fx=>fx.age<(fx.duration||1));
  processEnvironmentEvent();
  for(const p of world.players){
-  p.cooldown=Math.max(0,p.cooldown-dt);p.attackCooldown=Math.max(0,(p.attackCooldown||0)-dt);p.pulseCD=Math.max(0,(p.pulseCD||0)-dt);p.teleportCooldown=Math.max(0,(p.teleportCooldown||0)-dt);p.teleportFlash=Math.max(0,(p.teleportFlash||0)-dt);p.skillNoticeTimer=Math.max(0,(p.skillNoticeTimer||0)-dt);
+  p.cooldown=Math.max(0,p.cooldown-dt);p.attackCooldown=Math.max(0,(p.attackCooldown||0)-dt);p.pulseCD=Math.max(0,(p.pulseCD||0)-dt);p.teleportCooldown=Math.max(0,(p.teleportCooldown||0)-dt);p.teleportFlash=Math.max(0,(p.teleportFlash||0)-dt);p.skillNoticeTimer=Math.max(0,(p.skillNoticeTimer||0)-dt);p.energyChangeTimer=Math.max(0,(p.energyChangeTimer||0)-dt);
   p.boost=Math.max(0,p.boost-dt);p.shield=Math.max(0,p.shield-dt);p.magnet=Math.max(0,p.magnet-dt);p.zone=Math.max(0,p.zone-dt);p.sense=Math.max(0,p.sense-dt);p.boostDash=Math.max(0,(p.boostDash||0)-dt);p.killerSlowTimer=Math.max(0,(p.killerSlowTimer||0)-dt);p.killerControlLock=Math.max(0,(p.killerControlLock||0)-dt);p.attackGuardTimer=Math.max(0,(p.attackGuardTimer||0)-dt);
   p.activeTimer=Math.max(0,p.activeTimer-dt);p.skillMotion=Math.max(0,(p.skillMotion||0)-dt);if(p.attackFX){p.attackFX.time=Math.max(0,p.attackFX.time-dt);if(p.attackFX.time<=0)p.attackFX=null;}p.damageFlash=Math.max(0,(p.damageFlash||0)-dt);p.resourceFlash=Math.max(0,(p.resourceFlash||0)-dt);p.healFlash=Math.max(0,(p.healFlash||0)-dt);
   if(p.hp<=0)continue;
@@ -2465,6 +2479,10 @@ function drawArena(){const c=canvas();if(!c||!world)return;const ctx=c.getContex
   if(p.shield>0){ctx.strokeStyle='#a7f5ff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,34,0,Math.PI*2);ctx.stroke();}
   if(p.zone>0){ctx.fillStyle='rgba(120,235,190,.12)';ctx.beginPath();ctx.arc(0,0,p.zoneRadius||105,0,Math.PI*2);ctx.fill();}
   ctx.fillStyle='#fff';ctx.font='bold 12px system-ui';ctx.textBaseline='alphabetic';ctx.fillText(p.nick,0,-37);
+  if((p.energyChangeTimer||0)>0&&p.energyChangeText){
+   const life=p.energyChangeTimer/(p.energyChangeDuration||1.8);
+   ctx.save();ctx.globalAlpha=Math.min(1,life*2.2);ctx.font='1000 14px system-ui';ctx.textAlign='center';ctx.fillStyle=p.energyChangeText.startsWith('+')?'#8effbd':'#ff9eae';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=15;ctx.fillText(p.energyChangeText,0,-57-(1-life)*13);ctx.restore();
+  }
   ctx.fillStyle='rgba(5,10,20,.9)';ctx.fillRect(-23,32,46,7);
   ctx.fillStyle=p.hp<=35?'#ff647c':col;ctx.fillRect(-22,33,44*clamp(p.hp,0,100)/100,5);
   ctx.fillStyle='#fff';ctx.font='bold 10px system-ui';ctx.fillText(Math.ceil(p.hp)+' HP',0,49);ctx.fillText('★ '+p.score,0,62);
