@@ -439,6 +439,7 @@ body.lobby-active main.wrap{position:relative;z-index:1}
 
 /* Lobby nebula unlocks only when all four attributes reach the matching tier. */
 .lobbyThemeProgress{padding:11px 13px;border:1px solid #526b91;border-radius:12px;background:linear-gradient(115deg,#172946,#121a31);color:#dce9ff;font-size:12px;line-height:1.6}.lobbyThemeProgress .row{gap:8px}
+.tierGuideTable{width:100%;border-collapse:collapse;font-size:12px}.tierGuideTable th,.tierGuideTable td{padding:8px 5px;border-bottom:1px solid #34496a;text-align:left}.tierGuideTable th{color:#9eacc9;font-weight:800}.tierGuideTable td{color:#f4f7ff}.tierGuideCard{padding:12px;border:1px solid #3a4d70;border-radius:12px;background:#0c172a;line-height:1.6}.tierGuideCard ul{padding-left:19px;margin:8px 0}.tierGuideCard li{margin:4px 0;font-size:12px}.tierGuideCard p{margin:7px 0 0;font-size:12px}
 /* The lobby's nebula palette follows the selected attribute's current stage. */
 body.lobby-active.lobby-tier-basic{background:radial-gradient(ellipse at 14% 18%,rgba(36,125,206,.3),transparent 37%),radial-gradient(ellipse at 84% 72%,rgba(47,92,169,.2),transparent 38%),radial-gradient(ellipse at 50% -12%,#1e4677 0,transparent 48%),#050b1a}
 body.lobby-active.lobby-tier-advanced{background:radial-gradient(ellipse at 14% 18%,rgba(135,76,220,.34),transparent 38%),radial-gradient(ellipse at 84% 72%,rgba(182,62,183,.22),transparent 40%),radial-gradient(ellipse at 50% -12%,#42266f 0,transparent 48%),#09051b}
@@ -501,7 +502,7 @@ body.lobby-active.lobby-tier-expert::after{background:conic-gradient(from 20deg 
  </div>
 </section>
 <section id="home" class="hidden">
- <div class="row between"><div><div class="eyebrow">PLAYER LOBBY</div><h1 class="heroTitle" id="hello" style="font-size:36px">플레이어</h1></div><div class="row"><button class="btn gold" id="dailyQuestBtn">📋 일일 퀘스트</button><button class="btn secondary challengeBtn" id="challengeBtn" type="button">🏆 CHALLENGE</button><button class="btn secondary" id="openGacha">🎲 뽑기</button><button class="btn secondary" id="openBag">🎒 아이템</button><button class="btn secondary" id="logout">로그아웃</button></div></div>
+ <div class="row between"><div><div class="eyebrow">PLAYER LOBBY</div><h1 class="heroTitle" id="hello" style="font-size:36px">플레이어</h1></div><div class="row"><button class="btn secondary" id="tierTableBtn" type="button">🏅 티어표</button><button class="btn gold" id="dailyQuestBtn">📋 일일 퀘스트</button><button class="btn secondary challengeBtn" id="challengeBtn" type="button">🏆 CHALLENGE</button><button class="btn secondary" id="openGacha">🎲 뽑기</button><button class="btn secondary" id="openBag">🎒 아이템</button><button class="btn secondary" id="logout">로그아웃</button></div></div>
  <div class="grid2 section">
   <div class="panel"><h2>내 캐릭터</h2><div id="profile"></div><div id="lobbyThemeProgress" class="lobbyThemeProgress section" role="status" aria-live="polite"></div><div class="section"><h3>속성 캐릭터 선택</h3><div class="grid2" id="classSwitch"></div></div><div class="section"><h3>속성 단계 업그레이드</h3><div id="upgradeList"></div></div></div>
   <div class="panel"><h2>친구와 온라인 대전</h2><p class="sub tiny">6자리 방 코드로 최대 4명이 함께 접속해.</p><div class="row"><button class="btn" id="createRoom">＋ 방 만들기</button><input class="field" id="roomInput" maxlength="6" inputmode="numeric" placeholder="6자리 코드" style="max-width:140px"><button class="btn secondary" id="joinRoom">참가</button></div>
@@ -1268,6 +1269,30 @@ function renderLobbyThemeProgress(){
    ? '<b>✨ 응용 로비 배경 해금 완료!</b><div class="tiny">네 가지 속성이 모두 응용 단계 이상이야. 응용 배경이 적용돼. 네 속성을 모두 심화로 올리면 심화 배경이 해금돼.</div>'
    : '<b>🌌 로비 배경 해금 진행 중</b><div class="tiny">응용 배경: '+advancedCount+'/4 · 심화 배경: '+expertCount+'/4</div><div class="tiny">각 단계는 화학·물리·지구과학·생명과학을 모두 달성해야 해. 한 속성만 올려서는 배경이 바뀌지 않아.</div>';
  $('lobbyThemeProgress').innerHTML='<div class="row between"><b>로비 테마</b><span class="tiny muted">전체 속성 달성형</span></div><div class="section">'+message+'</div>';
+}
+function showTierTable(){
+ const advancedCount=ORDER.filter(attr=>Number(S.levels?.[attr]||0)>=1).length;
+ const expertCount=ORDER.filter(attr=>Number(S.levels?.[attr]||0)>=2).length;
+ const rows=ORDER.map(attr=>{
+  const level=Math.max(0,Math.min(2,Number(S.levels?.[attr]||0)));
+  return '<tr><td>'+ATTR[attr].icon+' '+ATTR[attr].name+'</td><td><span class="tierBadge">'+['기본','응용','심화'][level]+'</span></td><td>'+resourceCount(attr)+' '+ATTR[attr].energy+'</td></tr>';
+ }).join('');
+ modal(
+  '<div class="eyebrow">SCIENCE ARENA · TIER GUIDE</div>'+
+  '<h2 style="font-size:25px">🏅 속성 티어표</h2>'+
+  '<p class="sub tiny">각 속성은 따로 승급하고, 로비 배경은 네 가지 속성의 티어를 모두 달성해야 해금돼.</p>'+
+  '<div class="resource section"><b>현재 내 속성 단계</b><table class="tierGuideTable section"><thead><tr><th>속성</th><th>티어</th><th>연구 에너지</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+  '<h3 class="section">1. 속성 티어 올리는 방법</h3>'+
+  '<div class="tierGuideCard section"><b>기본 → 응용</b><ul><li>해당 속성 연구 에너지 <b>101 이상</b> 모으기</li><li>승급전에서 <b>3연승</b> 달성하기</li><li>이어지는 통합과학 퀴즈 <b>3문제 모두 정답</b> 맞히기</li></ul><p class="tiny muted">조건을 모두 통과하면 해당 속성이 응용 단계가 돼.</p></div>'+
+  '<div class="tierGuideCard section"><b>응용 → 심화</b><ul><li>해당 속성 연구 에너지 <b>1,001 이상</b> 모으기</li><li>승급전에서 <b>10연승</b> 달성하기</li><li>이어지는 통합과학 퀴즈 <b>10문제 모두 정답</b> 맞히기</li></ul><p class="tiny muted">조건을 모두 통과하면 해당 속성이 심화 단계가 돼.</p></div>'+
+  '<div class="notice section"><b>승급 실패 시</b><br>연승 중 패배·무승부 또는 퀴즈 오답이 나오면 승급에 실패하고, 기본→응용은 연구 에너지 50, 응용→심화는 500이 차감돼. 에너지를 다시 기준 이상 모으면 재도전할 수 있어.</div>'+
+  '<h3 class="section">2. 로비 배경 해금 조건</h3>'+
+  '<div class="tierGuideCard section"><b style="color:#c4a5ff">✨ 보라색 응용 배경</b><p>화학·물리·지구과학·생명과학 <b>네 속성이 모두 응용 이상</b>이어야 해.</p><div class="meter"><i style="width:'+(advancedCount/4*100)+'%;background:linear-gradient(90deg,#a78bfa,#e879f9)"></i></div><p class="tiny muted">'+advancedCount+'/4 속성 달성</p></div>'+
+  '<div class="tierGuideCard section"><b style="color:#ff8497">🔥 붉은색 심화 배경</b><p>화학·물리·지구과학·생명과학 <b>네 속성이 모두 심화</b>여야 해.</p><div class="meter"><i style="width:'+(expertCount/4*100)+'%;background:linear-gradient(90deg,#fb7185,#f97316)"></i></div><p class="tiny muted">'+expertCount+'/4 속성 달성</p></div>'+
+  '<div class="notice section">꼭 기억해! <b>한 속성만 응용이나 심화로 올리는 것으로는 배경이 바뀌지 않아.</b> 네 속성이 모두 응용이면 보라색, 네 속성이 모두 심화면 붉은색 배경이 적용돼. 응용 배경을 해금한 뒤 한 속성만 먼저 심화가 되어도 나머지 세 속성이 심화가 될 때까지 보라색 배경을 유지해.</div>'+
+  '<button class="btn section" id="tierTableDone" type="button" style="width:100%">확인</button>'
+ );
+ $('tierTableDone').onclick=closeModal;
 }
 function currentCard(attr=S.attr){const id=S.equipped[attr];return (id&&CARD_BY_ID[id])||null}
 function profileData(){const c=currentCard();return {nick:S.nick,attr:S.attr,tier:S.levels[S.attr]||0,cardId:c?c.id:null}}
@@ -2422,7 +2447,7 @@ function init(){
  $('tutorialSkip').onclick=()=>finishTutorial();
  $('startBtn').onclick=begin;
  $('nickname').addEventListener('input',()=>{$('adminHint').textContent=$('nickname').value.trim()==='jjj'?'관리자 계정은 관리자 비밀번호로 입장해.':' ';});
- $('audioToggle').onclick=toggleAudio;$('topBag').onclick=openBag;$('openBag').onclick=openBag;$('openGacha').onclick=showGacha;$('dailyQuestBtn').onclick=openDailyQuests;$('challengeBtn').onclick=openScienceChallenge;
+ $('audioToggle').onclick=toggleAudio;$('tierTableBtn').onclick=showTierTable;$('topBag').onclick=openBag;$('openBag').onclick=openBag;$('openGacha').onclick=showGacha;$('dailyQuestBtn').onclick=openDailyQuests;$('challengeBtn').onclick=openScienceChallenge;
  $('bagBack').onclick=()=>{show(adminToken?'adminView':'home');renderAll()};
  $('gachaBack').onclick=()=>{show('home');renderAll()};
  $('logout').onclick=()=>{if(confirm('현재 기기에서 닉네임을 로그아웃할까?')){endTelemetrySession();adminToken=null;normalStateBackup=null;try{localStorage.removeItem(LAST_PROFILE_KEY)}catch(e){}S=DEFAULTS();selectedStarter='chem';$('nickname').value='';show('welcome');renderStarter();renderAll();}};
