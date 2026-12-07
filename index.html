@@ -736,6 +736,7 @@ body.lobby-active.lobby-tier-expert::after{background:conic-gradient(from 20deg 
   <div class="card"><div class="eyebrow">EXCHANGE</div><h3>⚡ 승리 에너지 교환</h3><p class="tiny">성운 에너지 1개 → 승리 에너지 10개</p><button class="btn small" id="shopBuyVictory" type="button">1 성운 에너지로 교환</button></div>
   <div class="card"><div class="eyebrow">GUARANTEED PICK</div><h3>🎴 카드 확정 구매</h3><p class="tiny">응용 카드 10개 · 심화 카드 30개</p><p class="tiny muted">속성을 고른 뒤 원하는 카드를 직접 선택할 수 있어.</p></div>
  </div></div>
+ <div class="panel section"><div class="eyebrow">NEBULA COMBAT UPGRADES</div><h2 style="margin:5px 0 12px">전투 강화 연구</h2><p class="tiny muted">강화 하나당 성운 에너지 50개가 필요하며, 구매하면 이후 모든 전투에 영구 적용돼.</p><div class="grid3" id="shopNebulaUpgrades"></div></div>
  <div class="panel section"><div class="row between"><div><div class="eyebrow">SELECT YOUR ATTRIBUTE</div><h2 style="margin:5px 0">원하는 속성 카드 선택</h2></div><span class="chip">보유 성운 에너지 <b id="shopNebulaCountSmall">0</b></span></div><div class="tabs section" id="shopAttrTabs"></div><div class="grid2 section" id="shopCards"></div><div class="feed section" id="shopFeedback" role="status" aria-live="polite"></div></div>
 </section>
 <section id="battleView" class="hidden">
@@ -759,7 +760,7 @@ body.lobby-active.lobby-tier-expert::after{background:conic-gradient(from 20deg 
    </div>
    <aside class="battleArenaSide" aria-label="게임 조작 및 전투 정보">
     <div class="battleControls"><div class="battleActions"><button class="actBtn" id="pulseBtn">수집 펄스<br><small>SPACE</small></button><button class="actBtn" id="skillBtn">속성 능력<br><small>Q</small></button><button class="actBtn attack" id="attackActionBtn">공격<br><small>재사용 7초</small></button><button class="actBtn teleport" id="stationBtn">관측소 이동<br><small>속성 관측소</small></button></div></div>
-    <div class="battleInfo section"><div class="notice skillGuide" id="skillPanelHelp">장착한 기술 카드의 설명이 이곳에 표시돼.</div><div class="arenaLog" id="combatLog">경쟁 준비 중</div><div class="notice" id="scienceTip">속성 상성 설명</div></div>
+    <div class="battleInfo section"><div class="notice skillGuide" id="skillPanelHelp">장착한 기술 카드의 설명이 이곳에 표시돼.</div><div class="notice hidden" id="nebulaUpgradeStatus" aria-live="polite"></div><div class="arenaLog" id="combatLog">경쟁 준비 중</div><div class="notice" id="scienceTip">속성 상성 설명</div></div>
    </aside>
   </div>
 </section>
@@ -1075,7 +1076,7 @@ function createPromotionState(){
  for(const attr of ORDER)state[attr]={active:false,started:false,failed:false,phase:'wins',tier:0,winStreak:0,quizIds:[],quizIndex:0,quizCorrect:0,lastFailure:''};
  return state;
 }
-const DEFAULTS = () => ({version:2,nick:'',wallet:100,nebulaEnergy:0,attr:'chem',levels:{chem:0,phys:0,earth:0,bio:0},resources:{chem:0,phys:0,earth:0,bio:0},inventory:[],equipped:{chem:null,phys:null,earth:null,bio:null},wins:0,losses:0,draws:0,tutorialCompleted:false,loginStreak:0,loginLastDate:'',loginClaimedDate:'',dailyQuestState:null,scienceChallengeState:null,promotionState:createPromotionState(),expert250CompensationV1:true});
+const DEFAULTS = () => ({version:2,nick:'',wallet:100,nebulaEnergy:0,nebulaUpgrades:{invisibility:false,attack10:false,damageHalf:false},attr:'chem',levels:{chem:0,phys:0,earth:0,bio:0},resources:{chem:0,phys:0,earth:0,bio:0},inventory:[],equipped:{chem:null,phys:null,earth:null,bio:null},wins:0,losses:0,draws:0,tutorialCompleted:false,loginStreak:0,loginLastDate:'',loginClaimedDate:'',dailyQuestState:null,scienceChallengeState:null,promotionState:createPromotionState(),expert250CompensationV1:true});
 const SCIENCE_CHALLENGE_QUESTIONS = [
 {course:"통합과학1",unit:"과학의 기초",q:"국제단위계(SI)에서 길이의 기본 단위는 무엇일까?",options:["미터(m)","킬로그램(kg)","초(s)","켈빈(K)"],answer:0,explain:"길이의 SI 기본 단위는 미터(m)이다."},
 {course:"통합과학1",unit:"과학의 기초",q:"국제단위계에서 열역학적 온도의 기본 단위는 무엇일까?",options:["섭씨도(℃)","줄(J)","켈빈(K)","와트(W)"],answer:2,explain:"열역학적 온도의 SI 기본 단위는 켈빈(K)이며, 섭씨도와는 눈금의 기준점이 다르다."},
@@ -1234,7 +1235,7 @@ function isAdminTestState(x){
 function normalizeStoredState(x,nickOverride){
  if(!x||x.version!==2)return DEFAULTS();
  const d=DEFAULTS();
- const out={...d,...x,levels:{...d.levels,...(x.levels||{})},resources:{...d.resources,...(x.resources||{})},equipped:{...d.equipped,...(x.equipped||{})}};
+ const out={...d,...x,levels:{...d.levels,...(x.levels||{})},resources:{...d.resources,...(x.resources||{})},equipped:{...d.equipped,...(x.equipped||{})},nebulaUpgrades:normalizeNebulaUpgrades(x.nebulaUpgrades)};
   out.nebulaEnergy=Math.max(0,Math.floor(Number(out.nebulaEnergy)||0));
  const savedPromotion=x.promotionState||{};
  out.promotionState=Object.fromEntries(ORDER.map(attr=>[attr,{...d.promotionState[attr],...(savedPromotion[attr]||{})}]));
@@ -1522,13 +1523,25 @@ function showTierTable(){
  $('tierTableDone').onclick=closeModal;
 }
 function currentCard(attr=S.attr){const id=S.equipped[attr];return (id&&CARD_BY_ID[id])||null}
-function profileData(){const c=currentCard();return {nick:S.nick,attr:S.attr,tier:S.levels[S.attr]||0,cardId:c?c.id:null}}
+function normalizeNebulaUpgrades(value){return {invisibility:value?.invisibility===true,attack10:value?.attack10===true,damageHalf:value?.damageHalf===true};}
+function profileData(){const c=currentCard();return {nick:S.nick,attr:S.attr,tier:S.levels[S.attr]||0,cardId:c?c.id:null,nebulaUpgrades:normalizeNebulaUpgrades(S.nebulaUpgrades)}}
 function renderTop(){$('walletTop').textContent=S.wallet;$('nebulaTop').textContent=Math.max(0,Number(S.nebulaEnergy)||0);$('classTop').textContent=S.nick?`${ATTR[S.attr].icon} ${ATTR[S.attr].name}`:'미등록'}
 function openShop(){renderShop();show('shopView');}
 function renderShop(){
- const balance=Math.max(0,Number(S.nebulaEnergy)||0);$('shopNebulaCount').textContent=balance;$('shopNebulaCountSmall').textContent=balance;
+ const balance=Math.max(0,Number(S.nebulaEnergy)||0),upgrades=normalizeNebulaUpgrades(S.nebulaUpgrades);
+ $('shopNebulaCount').textContent=balance;$('shopNebulaCountSmall').textContent=balance;
  $('shopAttrTabs').innerHTML=ORDER.map(attr=>'<button type="button" class="tab '+(currentShopAttr===attr?'active':'')+'" data-shop-attr="'+attr+'">'+ATTR[attr].icon+' '+ATTR[attr].name+'</button>').join('');
  $('shopAttrTabs').querySelectorAll('[data-shop-attr]').forEach(button=>button.onclick=()=>{currentShopAttr=button.dataset.shopAttr;renderShop();});
+ const upgradesForSale=[
+  {id:'invisibility',icon:'◌',name:'성운 은폐장',desc:'상대 화면에서 내 캐릭터가 사라져. 내 화면에는 흐린 점선 윤곽으로 표시돼.'},
+  {id:'attack10',icon:'✦',name:'고출력 공격',desc:'일반 대전 기본 공격 피해가 5에서 10으로 증가하고, 보스 기본 공격에도 추가 피해 10이 붙어.'},
+  {id:'damageHalf',icon:'⬡',name:'성운 방호막',desc:'상대 기본 공격, 속성 공격, 보스 공격 등 받는 피해가 절반으로 감소해.'}
+ ];
+ $('shopNebulaUpgrades').innerHTML=upgradesForSale.map(item=>{
+  const owned=upgrades[item.id];
+  return '<article class="card"><div class="row between"><b>'+item.icon+' '+item.name+'</b><span class="tag">☄️ 50</span></div><p class="tiny muted section">'+item.desc+'</p><button class="btn small '+(owned?'secondary':'gold')+'" type="button" data-nebula-upgrade="'+item.id+'" '+(owned||balance<50?'disabled':'')+'>'+(owned?'구매 완료 · 영구 적용':balance<50?'성운 에너지 부족':'☄️ 50개로 구매')+'</button></article>';
+ }).join('');
+ $('shopNebulaUpgrades').querySelectorAll('[data-nebula-upgrade]').forEach(button=>button.onclick=()=>buyShopUpgrade(button.dataset.nebulaUpgrade));
  $('shopCards').innerHTML=['advanced','expert'].map(tier=>{
   const price=tier==='advanced'?10:30,items=CARDS.filter(card=>card.attr===currentShopAttr&&card.tier===tier);
   return '<div class="card"><div class="row between"><b style="color:'+(tier==='advanced'?'#c4b5fd':'#ff9aa8')+'">'+TIER[tier].name+' 카드</b><span class="tag">☄️ '+price+'</span></div><div class="tiny muted section">원하는 카드를 선택 구매 · 확정 획득</div>'+items.map(card=>{
@@ -1538,6 +1551,20 @@ function renderShop(){
  }).join('');
  $('shopCards').querySelectorAll('[data-shop-buy]').forEach(button=>button.onclick=()=>buyShopCard(button.dataset.shopBuy));
 }
+function buyShopUpgrade(upgradeId){
+ const allowed=['invisibility','attack10','damageHalf'];
+ if(!allowed.includes(upgradeId))return;
+ S.nebulaUpgrades=normalizeNebulaUpgrades(S.nebulaUpgrades);
+ if(S.nebulaUpgrades[upgradeId]){$('shopFeedback').textContent='이미 구매한 영구 강화야.';renderShop();return;}
+ if((Number(S.nebulaEnergy)||0)<50){$('shopFeedback').textContent='성운 에너지가 부족해. 필요한 에너지: 50개';return;}
+ S.nebulaEnergy-=50;S.nebulaUpgrades[upgradeId]=true;
+ save();
+ if(room.mode==='client'&&conn?.open)conn.send({type:'profileUpdate',profile:profileData()});
+ renderAll();renderShop();
+ const names={invisibility:'성운 은폐장',attack10:'고출력 공격',damageHalf:'성운 방호막'};
+ $('shopFeedback').textContent=names[upgradeId]+' 강화 구매 완료! 다음 전투부터 영구 적용돼.';
+}
+
 function buyShopVictoryEnergy(){
  if((Number(S.nebulaEnergy)||0)<1){$('shopFeedback').textContent='성운 에너지가 부족해. 보스전에서 승리해 성운 에너지를 모아 줘.';return;}
  S.nebulaEnergy-=1;S.wallet+=10;save();renderAll();renderShop();$('shopFeedback').textContent='성운 에너지 1개를 사용해 승리 에너지 10개를 교환했어.';
@@ -1946,7 +1973,7 @@ function handlePeerData(m,isHost,c){
   if(!part||battleMode==='onlineHost')return;
   const attr=ORDER.includes(p.attr)?p.attr:part.profile.attr;
   if([S.attr].concat(room.participants.filter(x=>x!==part).map(x=>x.profile.attr)).includes(attr)){c.send({type:'reject',reason:'같은 속성은 중복 선택할 수 없어.'});return;}
-  const incomingCard=CARD_BY_ID[p.cardId];part.profile={...part.profile,nick:cleanNick(p.nick)||part.profile.nick,attr:attr,tier:Math.max(0,Math.min(2,Number(p.tier)||0)),cardId:incomingCard&&(incomingCard.attr===attr||incomingCard.attr==='all')?incomingCard.id:null};
+  const incomingCard=CARD_BY_ID[p.cardId];part.profile={...part.profile,nick:cleanNick(p.nick)||part.profile.nick,attr:attr,tier:Math.max(0,Math.min(2,Number(p.tier)||0)),cardId:incomingCard&&(incomingCard.attr===attr||incomingCard.attr==='all')?incomingCard.id:null,nebulaUpgrades:normalizeNebulaUpgrades(p.nebulaUpgrades)};
   setRoomStatus('참가자 정보 갱신 · '+(room.participants.length+1)+'/4명');return;
  }
  if(m.type==='ready'&&isHost&&battleMode==='onlineHost'){
@@ -1998,8 +2025,8 @@ function startOnline(){
 }
 function copyRoom(){if(room.code)navigator.clipboard?.writeText(room.code).then(()=>setRoomStatus('방 코드를 복사했어.')).catch(()=>alert('방 코드: '+room.code));}
 function equippedFor(attr){const id=S.equipped[attr];return CARD_BY_ID[id]||null}
-function getProfileForBattle(){const c=equippedFor(S.attr);return {nick:S.nick,attr:S.attr,tier:S.levels[S.attr]||0,cardId:c?c.id:null};}
-function createPlayer(profile,slot,x,y,isCPU=false){let attr=ORDER.includes(profile.attr)?profile.attr:'chem';let card=CARD_BY_ID[profile.cardId]||null;if(card&&card.attr!==attr&&card.attr!=='all')card=null;return {slot,nick:cleanNick(profile.nick)|| (isCPU?'ARENA BOT':'PLAYER'),attr,tier:Math.max(0,Math.min(2,Number(profile.tier)||0)),cardId:card?card.id:null,x,y,vx:0,vy:0,score:0,hp:100,input:{},attackFX:null,boost:0,shield:0,magnet:0,zone:0,sense:0,cooldown:0,teleportCooldown:0,teleportFlash:0,energy:0,isCPU,activeName:'',activeTimer:0,skillNoticeTimer:0,skillMotion:0,skillMotionDuration:.9,skillMotionKind:'',skillMotionColor:ATTR[attr].color,killerSlowTimer:0,attackGuardTimer:0,killerPull:null,damageFlash:0,resourceFlash:0,healFlash:0,hazardContacts:{}};}
+function getProfileForBattle(){const c=equippedFor(S.attr);return {nick:S.nick,attr:S.attr,tier:S.levels[S.attr]||0,cardId:c?c.id:null,nebulaUpgrades:normalizeNebulaUpgrades(S.nebulaUpgrades)};}
+function createPlayer(profile,slot,x,y,isCPU=false){let attr=ORDER.includes(profile.attr)?profile.attr:'chem';let card=CARD_BY_ID[profile.cardId]||null;if(card&&card.attr!==attr&&card.attr!=='all')card=null;const upgrades=normalizeNebulaUpgrades(profile.nebulaUpgrades);return {slot,nick:cleanNick(profile.nick)|| (isCPU?'ARENA BOT':'PLAYER'),attr,tier:Math.max(0,Math.min(2,Number(profile.tier)||0)),cardId:card?card.id:null,invisible:upgrades.invisibility,attackPower10:upgrades.attack10,damageHalf:upgrades.damageHalf,x,y,vx:0,vy:0,score:0,hp:100,input:{},attackFX:null,boost:0,shield:0,magnet:0,zone:0,sense:0,cooldown:0,teleportCooldown:0,teleportFlash:0,energy:0,isCPU,activeName:'',activeTimer:0,skillNoticeTimer:0,skillMotion:0,skillMotionDuration:.9,skillMotionKind:'',skillMotionColor:ATTR[attr].color,killerSlowTimer:0,attackGuardTimer:0,killerPull:null,damageFlash:0,resourceFlash:0,healFlash:0,hazardContacts:{}};}
 function makeEventSchedule(){
  const picked=[...ENV_EVENTS].sort(()=>Math.random()-.5).slice(0,2);
  const times=[];
@@ -2049,8 +2076,8 @@ function startMatch(mode,opponent=null,cardOverride=null,sharedWorld=null,client
  if(!sharedWorld){for(let i=0;i<(eventModeActive?8:5);i++)spawnOrb();}
  $('battleTitle').textContent=eventModeActive?'☄️ '+(world.boss?.name||'NEBULA BOSS')+' RAID':(mode==='cpu'?'CPU PRACTICE':(mode==='onlineHost'||mode==='onlineClient'?'MULTIPLAYER MATCH':'FRIEND MATCH'));
  $('battleMode').textContent=eventModeActive?(mode==='cpu'?'솔로 보스전 · 180초':'친구 협동 보스전 · 180초'):(mode==='cpu'?'CPU 연습전 · 90초':(mode==='onlineHost'||mode==='onlineClient'?'온라인 최대 4명 대전 · 90초':'실시간 1:1 대전 · 90초'));
- $('combatLog').textContent=eventModeActive?(world.boss.name+' 출현! 7초마다 바뀌는 공격 패턴을 피하면서 공략해.'):'대전 준비 중';
- $('scienceTip').textContent=eventModeActive?'보스 체력은 1000이야. 7초마다 무작위 공격이 발동하니 예고 범위에서 벗어나. 공격 버튼과 속성 스킬을 함께 활용해!':'16점 선취 또는 90초 종료 시 1등이 승리해. HP가 0이면 탈락해. 환경 경보는 무작위로 두 번 발생하고, 보호 속성이 아닌 캐릭터는 5초 동안 움직이면 즉시 탈락해.';
+ $('combatLog').textContent=eventModeActive?(world.boss.name+' 출현! 5초마다 바뀌는 공격 패턴을 피하면서 공략해.'):'대전 준비 중';
+ $('scienceTip').textContent=eventModeActive?'보스 체력은 1000이야. 5초마다 무작위 공격이 발동하니 예고 범위에서 벗어나. 공격 버튼과 속성 스킬을 함께 활용해!':'16점 선취 또는 90초 종료 시 1등이 승리해. HP가 0이면 탈락해. 환경 경보는 무작위로 두 번 발생하고, 보호 속성이 아닌 캐릭터는 5초 동안 움직이면 즉시 탈락해.';
  show('battleView');
  // Compact touch landscape layouts always render the joystick (the d-pad is hidden by CSS).
  // Keep the logical input mode in sync, or a previously selected d-pad mode blocks joystick events.
@@ -2090,13 +2117,13 @@ function startSplashLoading(){
 }
 function getTodayBossSpec(){
  const weekday=new Date(Date.now()+9*60*60*1000).getUTCDay();
- if(weekday===0)return {id:'orion',name:'오리온성운',type:'거대 발광성운',period:'일요일',description:'푸른빛과 붉은빛 가스 구름, 별 탄생 영역이 겹쳐진 대형 성운. 강력한 항성 폭발과 성좌 공격을 사용한다.',hp:3600,radius:205,attackInterval:5.8,attackWindup:1.25,speed:42,damageScale:1.38,requiresTeam:true};
- if([1,3,5].includes(weekday))return {id:'horsehead',name:'말머리성운',type:'암흑성운',period:'월 · 수 · 금',description:'붉은 발광 가스 앞에 말의 머리처럼 드리운 짙은 암흑 먼지 구름',hp:1000,radius:164,attackInterval:7,attackWindup:1.45,speed:27,damageScale:1};
- return {id:'witchhead',name:'마귀할멈성운',type:'반사성운',period:'화 · 목 · 토',description:'푸른 별빛을 반사하며 마녀의 옆얼굴처럼 길게 뻗은 반사성운',hp:1000,radius:164,attackInterval:7,attackWindup:1.45,speed:32,damageScale:1};
+ if(weekday===0)return {id:'orion',name:'오리온성운',type:'거대 발광성운',period:'일요일',description:'푸른빛과 붉은빛 가스 구름, 별 탄생 영역이 겹쳐진 대형 성운. 강력한 항성 폭발과 성좌 공격을 사용한다.',hp:3600,radius:205,attackInterval:5,attackWindup:1.25,speed:42,damageScale:1.38,requiresTeam:true};
+ if([1,3,5].includes(weekday))return {id:'horsehead',name:'말머리성운',type:'암흑성운',period:'월 · 수 · 금',description:'붉은 발광 가스 앞에 말의 머리처럼 드리운 짙은 암흑 먼지 구름',hp:1000,radius:164,attackInterval:5,attackWindup:1.45,speed:27,damageScale:1};
+ return {id:'witchhead',name:'마귀할멈성운',type:'반사성운',period:'화 · 목 · 토',description:'푸른 별빛을 반사하며 마녀의 옆얼굴처럼 길게 뻗은 반사성운',hp:1000,radius:164,attackInterval:5,attackWindup:1.45,speed:32,damageScale:1};
 }
 function createEventBoss(){
  const spec=getTodayBossSpec();
- return {...spec,x:900,y:550,hp:spec.hp||1000,maxHp:spec.hp||1000,radius:spec.radius||164,attackTimer:spec.attackInterval||7,attackInterval:spec.attackInterval||7,attackWindup:0,attackWindupDuration:spec.attackWindup||1.45,attackType:'',warningZones:[],attackOriginX:900,attackOriginY:550,attackAngle:0,attackFX:0,attackFXDuration:1.25,attackFXType:'',attackFXZones:[],hitFlash:0,speed:spec.speed||30,damageScale:spec.damageScale||1,pulseBurstFX:0};
+ return {...spec,x:900,y:550,hp:spec.hp||1000,maxHp:spec.hp||1000,radius:spec.radius||164,attackTimer:spec.attackInterval||5,attackInterval:spec.attackInterval||5,attackWindup:0,attackWindupDuration:spec.attackWindup||1.45,attackType:'',warningZones:[],attackOriginX:900,attackOriginY:550,attackAngle:0,attackFX:0,attackFXDuration:1.25,attackFXType:'',attackFXZones:[],hitFlash:0,speed:spec.speed||30,damageScale:spec.damageScale||1,pulseBurstFX:0};
 }
 
 function openEventModeWindow(){
@@ -2113,7 +2140,7 @@ function openEventModeWindow(){
 function showSoloEventWarning(){
  const boss=getTodayBossSpec();
  if(boss.requiresTeam){alert('일요일 오리온성운은 2~4명 협동 레이드 전용이야. 협동 방을 만들어 친구와 도전해 줘.');return;}
- modal('<div class="eyebrow" style="color:#ff879d">⚠️ NEBULA BOSS WARNING</div><h2 style="font-size:28px;margin-top:9px">'+boss.name+' 출현 경고</h2><p class="briefingLead">'+boss.type+' <b>'+boss.name+'</b>이 나타난다. 보스 체력은 <b style="color:#ff899e">'+boss.hp+' HP</b>야.</p><div class="briefingRule"><b>전투 전 확인</b><ul class="briefingList"><li>보스는 7초마다 무작위 공격을 사용해.</li><li>각 공격의 고유한 예고 이펙트를 보고 범위 밖으로 이동해.</li><li>일반 공격, 속성 스킬, 펄스 과충전 공격을 활용해.</li><li>펄스 에너지 10개를 모으면 자동으로 소모되어 보스에게 추가 피해 100을 줘.</li><li>승리 보상: 승리 에너지 15개, 속성 연구 에너지 10개, 성운 에너지 1개.</li><li>제한 시간은 180초이며, 체력이 0이 되거나 시간이 끝나면 실패야.</li></ul></div><div class="row section"><button class="btn secondary" id="eventWarningCancel" type="button" style="flex:1">취소</button><button class="btn danger" id="eventWarningAccept" type="button" style="flex:1">위험을 확인하고 시작</button></div>');
+ modal('<div class="eyebrow" style="color:#ff879d">⚠️ NEBULA BOSS WARNING</div><h2 style="font-size:28px;margin-top:9px">'+boss.name+' 출현 경고</h2><p class="briefingLead">'+boss.type+' <b>'+boss.name+'</b>이 나타난다. 보스 체력은 <b style="color:#ff899e">'+boss.hp+' HP</b>야.</p><div class="briefingRule"><b>전투 전 확인</b><ul class="briefingList"><li>보스는 5초마다 무작위 공격을 사용해.</li><li>각 공격의 고유한 예고 이펙트를 보고 범위 밖으로 이동해.</li><li>일반 공격, 속성 스킬, 펄스 과충전 공격을 활용해.</li><li>펄스 에너지 10개를 모으면 자동으로 소모되어 보스에게 추가 피해 100을 줘.</li><li>승리 보상: 승리 에너지 15개, 속성 연구 에너지 10개, 성운 에너지 1개.</li><li>제한 시간은 180초이며, 체력이 0이 되거나 시간이 끝나면 실패야.</li></ul></div><div class="row section"><button class="btn secondary" id="eventWarningCancel" type="button" style="flex:1">취소</button><button class="btn danger" id="eventWarningAccept" type="button" style="flex:1">위험을 확인하고 시작</button></div>');
  $('modalClose').style.display='none';$('eventWarningCancel').onclick=()=>{closeModal();};
  $('eventWarningAccept').onclick=()=>{closeModal();startMatch('cpu',null,null,null,1,{eventBoss:true});};
 }
@@ -2217,11 +2244,12 @@ function attackPlayer(p){
   $('combatLog').textContent='보스에게 '+dealtDamage+' 피해! 남은 보스 체력 '+Math.ceil(boss.hp)+' / '+(boss.maxHp||1000);
   return;
  }
- const target=world.players.filter(q=>q.slot!==p.slot&&q.hp>0).map(q=>({p:q,d:Math.hypot(q.x-p.x,q.y-p.y)})).filter(x=>x.d<=88).sort((a,b)=>a.d-b.d)[0];
+ const target=world.players.filter(q=>q.slot!==p.slot&&q.hp>0&&!q.invisible).map(q=>({p:q,d:Math.hypot(q.x-p.x,q.y-p.y)})).filter(x=>x.d<=88).sort((a,b)=>a.d-b.d)[0];
  if(!target){$('combatLog').textContent='상대가 사거리 밖이야. 더 가까이 다가가 줘!';return;}
  const dx=target.p.x-p.x,dy=target.p.y-p.y;
  p.attackFX={time:.82,duration:.82,attr:p.attr,angle:Math.atan2(dy,dx),distance:target.d};
- const dealtDamage=Math.max(0,5-((target.p.attackGuardTimer||0)>0?2:0));target.p.hp=Math.max(0,target.p.hp-dealtDamage);target.p.damageFlash=.82;p.attackCooldown=7;
+ const baseDamage=p.attackPower10?10:5;
+  const dealtDamage=applyPlayerDamage(target.p,Math.max(0,baseDamage-((target.p.attackGuardTimer||0)>0?2:0)),'기본 공격');p.attackCooldown=7;
   playGameSfx('attack');playGameSfx('hit');
  $('combatLog').textContent=p.nick+' 공격 성공! '+target.p.nick+' 체력 -'+dealtDamage+' · '+ATTR[p.attr].name+' 임팩트! 재사용 대기 7초';
 }
@@ -2294,12 +2322,20 @@ function applyBigBangEffect(p,opponents){
  addUltimateEffect({type:'bigbang-flash',x:p.x,y:p.y,age:0,duration:1.85});
  return {pulled:blackhole.pulled,energyDrained:blackhole.energyDrained,neutron};
 }
+function applyPlayerDamage(target,rawDamage,source='공격'){
+ if(!target||target.hp<=0)return 0;
+ const raw=Math.max(0,Math.round(Number(rawDamage)||0));
+ const dealt=target.damageHalf?Math.ceil(raw/2):raw;
+ target.hp=Math.max(0,target.hp-dealt);target.damageFlash=.8;target.lastDamageSource=source;target.lastDamageTaken=dealt;
+ return dealt;
+}
 function damageEventBoss(p,amount,source='속성 스킬'){
  const boss=world?.boss;if(!boss||!p)return 0;
  const damage=Math.max(0,Math.round(Number(amount)||0));boss.hp=Math.max(0,boss.hp-damage);boss.hitFlash=.5;
  $('combatLog').textContent=source+' 발동! 보스에게 '+damage+' 피해 · 남은 체력 '+Math.ceil(boss.hp)+' / '+(boss.maxHp||1000);
  return damage;
 }
+
 function triggerBossPulseBurst(p){
  if(!eventModeActive||!world?.boss||!p||p.hp<=0)return 0;
  let bursts=0,totalDamage=0;
@@ -2329,7 +2365,7 @@ function activateSkill(p){
  else if(kind==='killer_neutronstar'){neutronResult=launchNeutronStar(p,opponents);playGameSfx('neutronStar');if(world.boss)bossDamage=damageEventBoss(p,165+tier*12,card.name);}
  else if(kind==='killer_bigbang'){bigBangResult=applyBigBangEffect(p,opponents);blackholeTargetCount=bigBangResult.pulled;blackholeEnergyDrained=bigBangResult.energyDrained;neutronResult=bigBangResult.neutron;playGameSfx('bigBang');if(world.boss)bossDamage=damageEventBoss(p,225+tier*15,card.name);}
  else{
-  opponents.forEach(q=>{q.hp=Math.max(0,q.hp*0.5);q.damageFlash=.55;});if(world.boss)bossDamage=damageEventBoss(p,68+tier*14,card.name);
+  opponents.forEach(q=>applyPlayerDamage(q,q.hp*0.5,card.name));if(world.boss)bossDamage=damageEventBoss(p,68+tier*14,card.name);
   if(opponents.length)playGameSfx('hit');playGameSfx('skill');
   if(kind==='boost'){p.boost=duration;p.speedFactor=1.45+tier*.12;}
   if(kind==='shield')p.shield=duration;
@@ -2447,7 +2483,7 @@ function stepWorld(dt){
 function beginEventBossAttack(boss,alive){
  const types=boss.id==='orion'?['meteor','wave','beam','target','constellation']:['meteor','wave','beam','target'];
  boss.attackType=types[Math.floor(Math.random()*types.length)];
- boss.attackWindup=boss.attackWindupDuration||1.45;boss.attackTimer=boss.attackInterval||7;
+ boss.attackWindup=boss.attackWindupDuration||1.45;boss.attackTimer=boss.attackInterval||5;
  boss.attackOriginX=boss.x;boss.attackOriginY=boss.y;boss.warningZones=[];boss.attackFX=0;
  const target=alive.reduce((best,p)=>!best||Math.hypot(p.x-boss.x,p.y-boss.y)<Math.hypot(best.x-boss.x,best.y-boss.y)?p:best,null);
  if(boss.attackType==='meteor'){
@@ -2476,7 +2512,7 @@ function beginEventBossAttack(boss,alive){
 }
 function resolveEventBossAttack(boss,alive){
  const hits=[],scale=boss.damageScale||1;
- const take=(p,baseDamage)=>{const damage=Math.round(baseDamage*scale);p.hp=Math.max(0,p.hp-damage);p.damageFlash=.8;hits.push(p);};
+ const take=(p,baseDamage)=>{applyPlayerDamage(p,Math.round(baseDamage*scale),'보스 스킬');hits.push(p);};
  if(boss.attackType==='meteor'){
   alive.forEach(p=>{if(boss.warningZones.some(z=>Math.hypot(p.x-z.x,p.y-z.y)<=z.radius))take(p,29);});
  }else if(boss.attackType==='wave'){
@@ -2498,11 +2534,11 @@ function stepEventBoss(dt){
  const boss=world&&world.boss;if(!boss||boss.hp<=0)return;
  boss.hitFlash=Math.max(0,(boss.hitFlash||0)-dt);boss.attackFX=Math.max(0,(boss.attackFX||0)-dt);boss.pulseBurstFX=Math.max(0,(boss.pulseBurstFX||0)-dt);
  const alive=world.players.filter(p=>p.hp>0);if(!alive.length)return;
- boss.attackTimer=Math.max(0,(boss.attackTimer??boss.attackInterval??7)-dt);
+ boss.attackTimer=Math.max(0,(boss.attackTimer??boss.attackInterval??5)-dt);
  if(boss.attackWindup>0){boss.attackWindup=Math.max(0,boss.attackWindup-dt);if(boss.attackWindup===0)resolveEventBossAttack(boss,alive);return;}
- const target=alive.reduce((best,p)=>!best||Math.hypot(p.x-boss.x,p.y-boss.y)<Math.hypot(best.x-boss.x,best.y-boss.y)?p:best,null);
- const dx=target.x-boss.x,dy=target.y-boss.y,d=Math.hypot(dx,dy)||1;
- if(d>boss.radius+65){const speed=boss.speed||(boss.id==='horsehead'?27:32);boss.x=clamp(boss.x+dx/d*speed*dt,180,world.width-180);boss.y=clamp(boss.y+dy/d*speed*dt,180,world.height-180);}
+ const detectable=alive.filter(p=>!p.invisible);
+ const target=detectable.reduce((best,p)=>!best||Math.hypot(p.x-boss.x,p.y-boss.y)<Math.hypot(best.x-boss.x,best.y-boss.y)?p:best,null);
+ if(target){const dx=target.x-boss.x,dy=target.y-boss.y,d=Math.hypot(dx,dy)||1;if(d>boss.radius+65){const speed=boss.speed||(boss.id==='horsehead'?27:32);boss.x=clamp(boss.x+dx/d*speed*dt,180,world.width-180);boss.y=clamp(boss.y+dy/d*speed*dt,180,world.height-180);}}
  if(boss.attackTimer<=0)beginEventBossAttack(boss,alive);
 }
 
@@ -2622,23 +2658,27 @@ function renderHud(){
  const me=world.players.find(p=>p.slot===side)||world.players[0];
  if(spectatorMode){
   let watched=world.players.find(p=>p.slot===spectatorTarget&&p.hp>0);
-  if(!watched)watched=world.players.find(p=>p.hp>0&&p.slot!==side);
-  if(watched){
-   spectatorTarget=watched.slot;
-   $('battleMode').textContent='관전 중 · '+watched.nick;
-  }else{
-   spectatorMode=false;spectatorTarget=null;document.body.classList.remove('spectator-view');
-  }
+  if(!watched)watched=world.players.find(p=>p.hp>0&&p.slot!==side&&!p.invisible);
+  if(watched){spectatorTarget=watched.slot;$('battleMode').textContent='관전 중 · '+watched.nick;}
+  else{spectatorMode=false;spectatorTarget=null;document.body.classList.remove('spectator-view');}
  }
  if(!spectatorMode&&!battleExitRequested&&!matchEnded&&!eliminationShown&&me.hp<=0){
   const living=world.players.filter(p=>p.hp>0&&p.slot!==side);
   if(living.length)showPlayerElimination();
  }
- const foe=world.players.find(p=>p.slot!==side&&p.hp>0)||world.players.find(p=>p.slot!==side)||me;
- $('timer').textContent=Math.max(0,Math.ceil(world.time));$('scoreMe').textContent=me.score;$('scoreFoe').textContent=world.players.filter(p=>p.slot!==side).reduce((sum,p)=>sum+p.score,0);$('playerRoster').innerHTML=world.players.map(p=>'<span class="chip" style="border-color:'+ATTR[p.attr].color+';opacity:'+(p.hp>0?1:.48)+'">'+(p.slot===side?'나 · ':'')+ATTR[p.attr].icon+' '+escapeHtml(p.nick)+' · 펄스 '+p.score+' · HP '+Math.ceil(p.hp)+'</span>').join('');
- $('hpMe').textContent=Math.ceil(me.hp);$('hpFoeLabel').textContent=world.boss?'보스 HP':'상대 HP';$('hpFoe').textContent=world.boss?Math.ceil(world.boss.hp):Math.ceil(foe.hp);
- $('hpMeBar').style.width=clamp(me.hp,0,100)+'%';$('hpFoeBar').style.width=(world.boss?clamp(world.boss.hp/world.boss.maxHp*100,0,100):clamp(foe.hp,0,100))+'%';
- $('hpMeWrap').classList.toggle('low',me.hp<=35);$('hpFoeWrap').classList.toggle('low',world.boss?world.boss.hp<=300:foe.hp<=35);$('stationBtn').classList.toggle('hidden',!!world.boss);
+ const visibleFoes=world.players.filter(p=>p.slot!==side&&p.hp>0&&!p.invisible);
+ const foe=visibleFoes[0]||null;
+ $('timer').textContent=Math.max(0,Math.ceil(world.time));$('scoreMe').textContent=me.score;$('scoreFoe').textContent=world.players.filter(p=>p.slot!==side).reduce((sum,p)=>sum+p.score,0);
+ $('playerRoster').innerHTML=world.players.map(p=>{
+  const hidden=p.invisible&&p.slot!==side;
+  return '<span class="chip" style="border-color:'+(hidden?'#8aa0b8':ATTR[p.attr].color)+';opacity:'+(p.hp>0?1:.48)+'">'+(p.slot===side?'나 · ':'')+(hidden?'◌ 미확인 신호':ATTR[p.attr].icon+' '+escapeHtml(p.nick)+' · 펄스 '+p.score+' · HP '+Math.ceil(p.hp))+'</span>';
+ }).join('');
+ $('hpMe').textContent=Math.ceil(me.hp);
+ $('hpFoeLabel').textContent=world.boss?'보스 HP':foe?'상대 HP':'상대 미탐지';
+ $('hpFoe').textContent=world.boss?Math.ceil(world.boss.hp):foe?Math.ceil(foe.hp):'—';
+ $('hpMeBar').style.width=clamp(me.hp,0,100)+'%';
+ $('hpFoeBar').style.width=world.boss?clamp(world.boss.hp/world.boss.maxHp*100,0,100)+'%':foe?clamp(foe.hp,0,100)+'%':'0%';
+ $('hpMeWrap').classList.toggle('low',me.hp<=35);$('hpFoeWrap').classList.toggle('low',world.boss?world.boss.hp<=300:!!foe&&foe.hp<=35);$('stationBtn').classList.toggle('hidden',!!world.boss);
  $('energyMe').textContent=me.energy;
  const skillCard=CARD_BY_ID[me.cardId]||null;
  const skillHelp=$('skillPanelHelp');
@@ -2646,10 +2686,13 @@ function renderHud(){
  $('skillBtn').innerHTML='속성 능력<br><small>'+(me.cooldown>0?me.cooldown.toFixed(1)+'s':'Q')+'</small>';
  $('pulseBtn').innerHTML=world.boss?'펄스 수집<br><small>'+(me.pulseCD>0?me.pulseCD.toFixed(1)+'초 대기':'SPACE')+' · 보너스 '+(me.score%10)+'/10</small>':'수집 펄스<br><small>'+(me.pulseCD>0?me.pulseCD.toFixed(1)+'초 대기':'SPACE')+'</small>';
  $('pulseScorePill').title=world.boss?'보스전: 펄스 에너지 10개를 모으면 10개를 소모하고 보스에게 추가 피해 100을 줘.':'대전 중 수집한 구슬로 올라가는 경기 점수';
- $('attackActionBtn').innerHTML='공격<br><small>'+(me.attackCooldown>0?me.attackCooldown.toFixed(1)+'초 대기':'F · 재사용 7초')+'</small>';
+ $('attackActionBtn').innerHTML=(me.attackPower10?'강화 공격':'공격')+'<br><small>'+(me.attackPower10?(world.boss?'+10 보스 피해':'10 피해')+' · ':'')+(me.attackCooldown>0?me.attackCooldown.toFixed(1)+'초 대기':'F · 재사용 '+(world.boss?'1.35초':'7초'))+'</small>';
+ const activeBuffs=[];if(me.invisible)activeBuffs.push('성운 은폐 · 본인에게만 점선 표시');if(me.attackPower10)activeBuffs.push('기본 공격 피해 강화');if(me.damageHalf)activeBuffs.push('받는 피해 50% 감소');
+ const buffPanel=$('nebulaUpgradeStatus');if(buffPanel){buffPanel.classList.toggle('hidden',activeBuffs.length===0);buffPanel.textContent=activeBuffs.length?'☄️ 영구 강화 적용 중 · '+activeBuffs.join(' · '):'';}
  $('stationBtn').innerHTML='관측소 이동<br><small>'+(me.teleportCooldown>0?me.teleportCooldown.toFixed(1)+'s':ATTR[me.attr].name+' 전용')+'</small>';
  $('stationBtn').disabled=(me.teleportCooldown||0)>0;
 }
+
 function drawUltimateEffects(ctx){
  if(!world||!Array.isArray(world.skillEffects))return;
  for(const fx of world.skillEffects){
@@ -2719,7 +2762,8 @@ function drawArena(){const c=canvas();if(!c||!world)return;const ctx=c.getContex
   if(world.boss)drawEventBoss(ctx);
   // Players
  world.players.forEach((p,i)=>{
-  ctx.save();ctx.globalAlpha=p.hp>0?1:.28;ctx.translate(p.x,p.y);const col=p.slot===1?'#5fe5f0':'#ff8dad';
+if(p.invisible&&p.slot!==side)return;  ctx.save();ctx.globalAlpha=p.hp>0?1:.28;ctx.translate(p.x,p.y);const col=p.slot===1?'#5fe5f0':'#ff8dad';
+  if(p.invisible){ctx.save();ctx.globalAlpha=.28;ctx.strokeStyle='#d8f2ff';ctx.shadowColor='#a8eaff';ctx.shadowBlur=10;ctx.lineWidth=3;ctx.setLineDash([3,6]);ctx.beginPath();ctx.arc(0,0,28,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#d8f2ff';ctx.font='21px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(ATTR[p.attr].icon,0,1);ctx.font='bold 10px system-ui';ctx.fillText('은폐 중',0,-38);ctx.restore();ctx.restore();return;}
   if(p.teleportFlash>0){const t=1-p.teleportFlash/.7;ctx.save();ctx.globalAlpha=Math.max(0,p.teleportFlash/.7);ctx.strokeStyle=ATTR[p.attr].color;ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,28+t*48,0,Math.PI*2);ctx.stroke();ctx.restore();}
   if(p.skillMotion>0){
    const duration=p.skillMotionDuration||.9,t=clamp(1-p.skillMotion/duration,0,1),fade=Math.max(0,1-t),r=42+t*(p.skillMotionKind==='killer_blackhole'?190:p.skillMotionKind==='killer_bigbang'?230:145);
@@ -2778,10 +2822,10 @@ function drawArena(){const c=canvas();if(!c||!world)return;const ctx=c.getContex
   ctx.fillStyle='#fff';ctx.font='bold 10px system-ui';ctx.fillText(Math.ceil(p.hp)+' HP',0,49);ctx.fillText('⚡ '+p.score,0,62);
   ctx.restore();
  });
- world.players.forEach(p=>{if(p.attackFX&&p.attackFX.time>0)drawAttackImpact(ctx,p,p.attackFX);});
- const announcer=world.players.filter(p=>(p.skillNoticeTimer||0)>0).sort((a,b)=>b.skillNoticeTimer-a.skillNoticeTimer)[0];
+ world.players.forEach(p=>{if(!(p.invisible&&p.slot!==side)&&p.attackFX&&p.attackFX.time>0)drawAttackImpact(ctx,p,p.attackFX);});
+ const announcer=world.players.filter(p=>(p.skillNoticeTimer||0)>0&&!(p.invisible&&p.slot!==side)).sort((a,b)=>b.skillNoticeTimer-a.skillNoticeTimer)[0];
  if(announcer){const message=ATTR[announcer.attr].icon+' '+announcer.nick+' · '+(announcer.activeName||'속성 스킬')+' 발동!';ctx.save();ctx.font='bold 34px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';const boxW=Math.min(W-28,ctx.measureText(message).width+42),boxX=(W-boxW)/2,boxY=54;ctx.fillStyle='rgba(4,10,25,.9)';ctx.fillRect(boxX,boxY,boxW,54);ctx.strokeStyle=ATTR[announcer.attr].color;ctx.lineWidth=3;ctx.strokeRect(boxX,boxY,boxW,54);ctx.shadowColor=ATTR[announcer.attr].color;ctx.shadowBlur=15;ctx.fillStyle='#fff';ctx.fillText(message,W/2,boxY+27);ctx.restore();}
- ctx.fillStyle='rgba(5,10,20,.7)';ctx.fillRect(18,18,170,31);ctx.fillStyle='#dceaff';ctx.font='bold 12px system-ui';ctx.textAlign='left';ctx.fillText('ENERGY ORB  ·  STATION CONTROL',29,38);ctx.restore();drawEnvironmentEffect(ctx,W,H);world.players.filter(p=>p.slot!==side&&p.hp>0).forEach(foe=>{const fx=foe.x-camX,fy=foe.y-camY,margin=42;if(fx<margin||fx>W-margin||fy<margin||fy>H-margin){const cx=W/2,cy=H/2,ang=Math.atan2(fy-cy,fx-cx),dx=Math.cos(ang),dy=Math.sin(ang),tx=dx===0?Infinity:(W/2-margin)/Math.abs(dx),ty=dy===0?Infinity:(H/2-margin)/Math.abs(dy),dist=Math.min(tx,ty),bx=clamp(cx+dx*dist,margin,W-margin),by=clamp(cy+dy*dist,margin,H-margin);ctx.save();ctx.fillStyle='rgba(5,13,28,.94)';ctx.strokeStyle=ATTR[foe.attr].color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(bx,by,25,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.font='22px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(ATTR[foe.attr].icon,bx,by);ctx.restore();}});}
+ ctx.fillStyle='rgba(5,10,20,.7)';ctx.fillRect(18,18,170,31);ctx.fillStyle='#dceaff';ctx.font='bold 12px system-ui';ctx.textAlign='left';ctx.fillText('ENERGY ORB  ·  STATION CONTROL',29,38);ctx.restore();drawEnvironmentEffect(ctx,W,H);world.players.filter(p=>p.slot!==side&&p.hp>0&&!p.invisible).forEach(foe=>{const fx=foe.x-camX,fy=foe.y-camY,margin=42;if(fx<margin||fx>W-margin||fy<margin||fy>H-margin){const cx=W/2,cy=H/2,ang=Math.atan2(fy-cy,fx-cx),dx=Math.cos(ang),dy=Math.sin(ang),tx=dx===0?Infinity:(W/2-margin)/Math.abs(dx),ty=dy===0?Infinity:(H/2-margin)/Math.abs(dy),dist=Math.min(tx,ty),bx=clamp(cx+dx*dist,margin,W-margin),by=clamp(cy+dy*dist,margin,H-margin);ctx.save();ctx.fillStyle='rgba(5,13,28,.94)';ctx.strokeStyle=ATTR[foe.attr].color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(bx,by,25,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.font='22px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(ATTR[foe.attr].icon,bx,by);ctx.restore();}});}
 function drawNebulaStar(ctx,x,y,outer=12,inner=4,rotation=0){
  ctx.save();ctx.translate(x,y);ctx.rotate(rotation);ctx.beginPath();
  for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2===0?outer:inner,px=Math.cos(a)*r,py=Math.sin(a)*r;if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}
