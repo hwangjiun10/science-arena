@@ -2357,7 +2357,7 @@ function activateSkill(p){
  if(!p||p.cooldown>0||!world)return;
  const card=CARD_BY_ID[p.cardId]||CARDS.find(c=>c.attr===p.attr&&c.tier==='basic');if(!card)return;
  const tier=Math.max(TIER[card.tier].n,p.tier||0),radius=95+tier*25,duration=3+tier*1.2;
- const kind=card.kind,opponents=world.players.filter(q=>q.slot!==p.slot&&q.hp>0),killer=card.tier==='killer',fxDuration=kind==='killer_bigbang'?3.6:killer?2.7:.9;
+ const kind=card.kind,opponents=world.players.filter(q=>q.slot!==p.slot&&q.hp>0&&!q.invisible),killer=card.tier==='killer',fxDuration=kind==='killer_bigbang'?3.6:killer?2.7:.9;
  p.activeName=card.name;p.activeTimer=killer?10:duration;p.skillNoticeTimer=killer?3.5:1.6;p.cooldown=cooldown(card);p.skillTier=tier;
  p.skillMotion=fxDuration;p.skillMotionDuration=fxDuration;p.skillMotionKind=kind;p.skillMotionColor=card.color||ATTR[p.attr].color;
  let blackholeTargetCount=0,blackholeEnergyDrained=0,neutronResult=null,bigBangResult=null,bossDamage=0;
