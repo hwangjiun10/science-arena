@@ -1962,7 +1962,7 @@ function handlePeerData(m,isHost,c){
   if(used.includes(attr)){c.send({type:'reject',reason:'같은 속성 캐릭터가 이미 참가 중이야.'});c.close();return;}
   const slot=[2,3,4].find(n=>!room.participants.some(x=>x.slot===n));
   if(!slot){c.send({type:'reject',reason:'참가 가능한 자리가 없어.'});c.close();return;}
-  const incomingCard=CARD_BY_ID[p.cardId];const profile={nick:cleanNick(p.nick)||'친구',attr:attr,tier:Math.max(0,Math.min(2,Number(p.tier)||0)),cardId:incomingCard&&(incomingCard.attr===attr||incomingCard.attr==='all')?incomingCard.id:null};
+  const incomingCard=CARD_BY_ID[p.cardId];const profile={nick:cleanNick(p.nick)||'친구',attr:attr,tier:Math.max(0,Math.min(2,Number(p.tier)||0)),cardId:incomingCard&&(incomingCard.attr===attr||incomingCard.attr==='all')?incomingCard.id:null,nebulaUpgrades:normalizeNebulaUpgrades(p.nebulaUpgrades)};
   c.playerSlot=slot;room.participants.push({slot:slot,profile:profile,conn:c,ready:false});
   c.send({type:'joined',slot:slot});
   setRoomStatus('참가자 '+(room.participants.length+1)+'/4명<div class="tiny muted">'+room.participants.map(x=>escapeHtml(x.profile.nick)+' · '+ATTR[x.profile.attr].name).join('<br>')+'</div>');
@@ -2237,7 +2237,7 @@ function attackPlayer(p){
  if(world.boss){
   const boss=world.boss,distance=Math.hypot(boss.x-p.x,boss.y-p.y);
   if(distance>boss.radius+48){$('combatLog').textContent='보스가 사거리 밖이야. 조금 더 가까이 이동해 줘!';return;}
-  const dealtDamage=28+(p.tier||0)*4;
+  const dealtDamage=28+(p.tier||0)*4+(p.attackPower10?10:0);
   p.attackFX={time:.62,duration:.62,attr:p.attr,angle:Math.atan2(boss.y-p.y,boss.x-p.x),distance:distance};
   boss.hp=Math.max(0,boss.hp-dealtDamage);boss.hitFlash=.45;p.attackCooldown=1.35;
   playGameSfx('attack');playGameSfx('hit');
@@ -2305,7 +2305,7 @@ function launchNeutronStar(p,opponents,options={}){
   placements.push({nick:q.nick,edge:edge.edge});
  });
  const target=opponents.length?opponents[Math.floor(Math.random()*opponents.length)]:null;
- if(target){target.hp=options.nonlethalDamage?Math.max(1,Math.ceil(target.hp*0.5)):Math.max(0,target.hp*(1-0.5));target.damageFlash=1.7;}
+ if(target){const rawDamage=Math.max(1,Math.ceil(target.hp*0.5));applyPlayerDamage(target,rawDamage,'뉴트론스타');if(options.nonlethalDamage&&target.hp<=0)target.hp=1;target.damageFlash=1.7;}
  const energyGained=changePulseEnergy(p,5);
  if(p.slot===side)playGameSfx('pulse');p.boost=Math.max(p.boost||0,10);p.speedFactor=1.5;p.attackGuardTimer=Math.max(p.attackGuardTimer||0,10);
  return {target,edges:launched.map(x=>x.edge),displaced:placements.length,placements,energyGained};
@@ -2481,35 +2481,39 @@ function stepWorld(dt){
  hudRenderTimer+=dt;if(hudRenderTimer>=0.1){hudRenderTimer=0;renderHud();}
 }
 function beginEventBossAttack(boss,alive){
+ const detectable=alive.filter(p=>!p.invisible);
  const types=boss.id==='orion'?['meteor','wave','beam','target','constellation']:['meteor','wave','beam','target'];
  boss.attackType=types[Math.floor(Math.random()*types.length)];
+ if(boss.attackType==='beam'&&!detectable.length)boss.attackType='wave';
  boss.attackWindup=boss.attackWindupDuration||1.45;boss.attackTimer=boss.attackInterval||5;
  boss.attackOriginX=boss.x;boss.attackOriginY=boss.y;boss.warningZones=[];boss.attackFX=0;
- const target=alive.reduce((best,p)=>!best||Math.hypot(p.x-boss.x,p.y-boss.y)<Math.hypot(best.x-boss.x,best.y-boss.y)?p:best,null);
+ const target=detectable.reduce((best,p)=>!best||Math.hypot(p.x-boss.x,p.y-boss.y)<Math.hypot(best.x-boss.x,best.y-boss.y)?p:best,null);
+ const targets=detectable;
  if(boss.attackType==='meteor'){
-  const count=boss.id==='orion'?Math.max(4,alive.length*2):3;
-  for(let i=0;i<count;i++){
-   const anchor=alive[i%alive.length],angle=Math.random()*Math.PI*2,offset=45+Math.random()*(boss.id==='orion'?165:115);
+  const count=boss.id==='orion'?Math.max(4,targets.length*2):Math.min(3,Math.max(1,targets.length));
+  for(let i=0;i<count&&targets.length;i++){
+   const anchor=targets[i%targets.length],angle=Math.random()*Math.PI*2,offset=45+Math.random()*(boss.id==='orion'?165:115);
    boss.warningZones.push({x:clamp(anchor.x+Math.cos(angle)*offset,70,world.width-70),y:clamp(anchor.y+Math.sin(angle)*offset,70,world.height-70),radius:boss.id==='orion'?88:76});
   }
-  $('combatLog').textContent='⚠️ 성운 파편 낙하! 바닥의 '+count+'개 충돌 지점을 피해!';
+  $('combatLog').textContent='⚠️ 성운 파편 낙하! 표시된 충돌 지점을 피해!';
  }else if(boss.attackType==='wave'){
   $('combatLog').textContent='⚠️ 성운 충격파! 보스 중심에서 퍼지는 고리 범위 밖으로 이탈해!';
  }else if(boss.attackType==='beam'){
   boss.attackAngle=Math.atan2(target.y-boss.y,target.x-boss.x);
   $('combatLog').textContent='⚠️ 성운 광선 조준! 표시된 직선 경로에서 벗어나!';
  }else if(boss.attackType==='target'){
-  alive.forEach(p=>boss.warningZones.push({x:p.x,y:p.y,radius:boss.id==='orion'?150:118}));
+  targets.forEach(p=>boss.warningZones.push({x:p.x,y:p.y,radius:boss.id==='orion'?150:118}));
   $('combatLog').textContent='⚠️ 암흑 표식 고정! 발밑의 조준 원 밖으로 이동해!';
  }else if(boss.attackType==='constellation'){
-  const count=Math.max(4,alive.length*2);
-  for(let i=0;i<count;i++){
-   const anchor=alive[i%alive.length],angle=(Math.PI*2*i/count)+Math.random()*.45,offset=65+Math.random()*115;
+  const count=Math.max(4,targets.length*2);
+  for(let i=0;i<count&&targets.length;i++){
+   const anchor=targets[i%targets.length],angle=(Math.PI*2*i/count)+Math.random()*.45,offset=65+Math.random()*115;
    boss.warningZones.push({x:clamp(anchor.x+Math.cos(angle)*offset,75,world.width-75),y:clamp(anchor.y+Math.sin(angle)*offset,75,world.height-75),radius:84});
   }
   $('combatLog').textContent='⚠️ 오리온 성좌 폭발! 별자리로 연결된 별빛 낙하지점을 피해!';
  }
 }
+
 function resolveEventBossAttack(boss,alive){
  const hits=[],scale=boss.damageScale||1;
  const take=(p,baseDamage)=>{applyPlayerDamage(p,Math.round(baseDamage*scale),'보스 스킬');hits.push(p);};
