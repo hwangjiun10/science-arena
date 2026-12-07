@@ -2905,9 +2905,12 @@ function atOwnStation(p){
  return !!st&&Math.hypot(p.x-st.x,p.y-st.y)<=(p.zone>0?92:66);
 }
 function processEnvironmentEvent(){
+ // Boss raids intentionally have no random environmental-event schedule.
+ // Do not let an empty schedule throw before the player's movement is updated.
+ if(!world||world.boss)return;
  if(!Array.isArray(world.eventSchedule))world.eventSchedule=makeEventSchedule();
  if(!Number.isFinite(world.eventIndex))world.eventIndex=0;
- if(!world.activeEvent&&!world.warningEvent&&world.eventIndex<2&&world.tick>=world.eventSchedule[world.eventIndex].at-2){
+ if(!world.activeEvent&&!world.warningEvent&&world.eventIndex<world.eventSchedule.length&&world.tick>=world.eventSchedule[world.eventIndex].at-2){
   world.warningEvent={...world.eventSchedule[world.eventIndex],warningStartsAt:world.eventSchedule[world.eventIndex].at-2};
   $('combatLog').textContent='환경 경보 예고! 2초 후 '+world.warningEvent.title+' 발생';
  }
