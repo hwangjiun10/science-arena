@@ -1987,6 +1987,7 @@ function broadcastReadiness(){
 function startOnline(){
  if(!room.isHost||!room.participants||!room.participants.length){alert('먼저 친구가 한 명 이상 방에 접속해야 해.');return;}
  if(room.participants.length>3){alert('최대 4명까지 참가할 수 있어.');return;}
+ if(room.eventMode&&getTodayBossSpec().requiresTeam&&(room.participants||[]).length<1){alert('일요일 오리온성운은 최소 2명의 실제 플레이어가 필요해. 친구가 방에 참가한 뒤 시작해 줘.');return;}
  const attrs=[S.attr].concat(room.participants.map(p=>p.profile.attr));
  if(new Set(attrs).size!==attrs.length){alert('네 명 모두 서로 다른 속성 캐릭터를 선택해야 해.');return;}
  // A new round must not inherit the previous round's ready flags.
@@ -2023,6 +2024,8 @@ function removeEliminatedPlayerStations(){
  world.players.filter(player=>player.hp<=0).forEach(removePlayerStation);
 }
 function startMatch(mode,opponent=null,cardOverride=null,sharedWorld=null,clientSlot=2,options={}){
+ if(options.eventBoss&&getTodayBossSpec().requiresTeam){alert('오늘의 오리온성운은 협동 레이드 전용이야. 친구와 협동 방에서 도전해 줘.');return;}
+ if(mode==='onlineHost'&&room.eventMode&&getTodayBossSpec().requiresTeam&&(!Array.isArray(opponent)||opponent.length<1)){alert('오리온성운은 최소 2명의 실제 플레이어가 모여야 시작할 수 있어.');return;}
  if(simTimer)clearInterval(simTimer);
  if(countdownInterval)clearInterval(countdownInterval);
  if(countdownTimeout)clearTimeout(countdownTimeout);
@@ -2087,25 +2090,30 @@ function startSplashLoading(){
 }
 function getTodayBossSpec(){
  const weekday=new Date(Date.now()+9*60*60*1000).getUTCDay();
- return [0,1,3,5].includes(weekday)
-  ?{id:'horsehead',name:'말머리성운',type:'암흑성운',period:'월 · 수 · 금 · 일',description:'붉은 발광 성운 앞에 검은 먼지 구름이 말의 머리처럼 드리운 암흑성운'}
-  :{id:'witchhead',name:'마귀할멈성운',type:'반사성운',period:'화 · 목 · 토',description:'푸른 별빛을 반사하는 마귀할멈의 옆얼굴을 닮은 반사성운'};
+ if(weekday===0)return {id:'orion',name:'오리온성운',type:'거대 발광성운',period:'일요일',description:'푸른빛과 붉은빛 가스 구름, 별 탄생 영역이 겹쳐진 대형 성운. 강력한 항성 폭발과 성좌 공격을 사용한다.',hp:3600,radius:205,attackInterval:5.8,attackWindup:1.25,speed:42,damageScale:1.38,requiresTeam:true};
+ if([1,3,5].includes(weekday))return {id:'horsehead',name:'말머리성운',type:'암흑성운',period:'월 · 수 · 금',description:'붉은 발광 가스 앞에 말의 머리처럼 드리운 짙은 암흑 먼지 구름',hp:1000,radius:164,attackInterval:7,attackWindup:1.45,speed:27,damageScale:1};
+ return {id:'witchhead',name:'마귀할멈성운',type:'반사성운',period:'화 · 목 · 토',description:'푸른 별빛을 반사하며 마녀의 옆얼굴처럼 길게 뻗은 반사성운',hp:1000,radius:164,attackInterval:7,attackWindup:1.45,speed:32,damageScale:1};
 }
 function createEventBoss(){
  const spec=getTodayBossSpec();
- return {...spec,x:900,y:550,hp:1000,maxHp:1000,radius:164,attackTimer:7,attackWindup:0,attackType:'',warningZones:[],attackOriginX:900,attackOriginY:550,attackAngle:0,attackFX:0,attackFXType:'',hitFlash:0};
+ return {...spec,x:900,y:550,hp:spec.hp||1000,maxHp:spec.hp||1000,radius:spec.radius||164,attackTimer:spec.attackInterval||7,attackInterval:spec.attackInterval||7,attackWindup:0,attackWindupDuration:spec.attackWindup||1.45,attackType:'',warningZones:[],attackOriginX:900,attackOriginY:550,attackAngle:0,attackFX:0,attackFXDuration:1.25,attackFXType:'',attackFXZones:[],hitFlash:0,speed:spec.speed||30,damageScale:spec.damageScale||1,pulseBurstFX:0};
 }
+
 function openEventModeWindow(){
- const today=getTodayBossSpec();
- modal('<div class="eyebrow">SPECIAL EVENT · NEBULA RAID</div><h2 style="font-size:27px;margin-top:9px">☄️ 이벤트 모드</h2><div class="briefingRule"><b>오늘의 보스 · '+today.name+'</b><p class="tiny muted" style="margin:5px 0 0">'+today.type+' · HP 1000</p><p class="tiny">'+today.description+'</p></div><div class="briefingRule"><b>주간 출현 일정</b><p class="tiny" style="margin:5px 0">월·수·금·일: 말머리성운 (암흑성운)<br>화·목·토: 마귀할멈성운 (반사성운)</p></div><p class="briefingLead">보스는 기본 캐릭터보다 훨씬 크고, 7초마다 무작위 공격 패턴을 사용해. 공격 예고 범위에서 벗어나며 공략해!</p><div class="briefingRule"><b>혼자 도전</b><p class="tiny muted" style="margin:5px 0 0">보스 출현 경고를 확인한 뒤 단독으로 도전해.</p><button class="btn gold section" id="eventSoloStart" style="width:100%">⚔️ 솔로 보스전 시작</button></div><div class="briefingRule"><b>친구와 협동</b><p class="tiny muted" style="margin:5px 0 0">방장이 협동 방을 만들고 6자리 코드를 공유해. 승리하면 참가자 모두 성운 에너지 1개를 받아.</p><div class="grid2 section"><button class="btn section" id="eventHostRoom" type="button">협동 방 만들기</button><button class="btn secondary section" id="eventJoinRoom" type="button">코드로 참가</button></div></div>');
- $('eventSoloStart').onclick=showSoloEventWarning;
+ const today=getTodayBossSpec(),teamOnly=!!today.requiresTeam;
+ const soloBlock=teamOnly
+  ? '<div class="briefingRule" style="border-color:#ff9b68"><b>🌌 일요일 특별 레이드 · 팀 협동 전용</b><p class="tiny" style="margin:5px 0 0">오리온성운은 HP '+today.hp+'의 강화 보스야. 2~4명의 실제 플레이어가 협동 방에 모여야 도전할 수 있어. 솔로 도전은 열리지 않아.</p></div>'
+  : '<div class="briefingRule"><b>혼자 도전</b><p class="tiny muted" style="margin:5px 0 0">보스 출현 경고를 확인한 뒤 단독으로 도전해.</p><button class="btn gold section" id="eventSoloStart" style="width:100%">⚔️ 솔로 보스전 시작</button></div>';
+ modal('<div class="eyebrow">SPECIAL EVENT · NEBULA RAID</div><h2 style="font-size:27px;margin-top:9px">☄️ 이벤트 모드</h2><div class="briefingRule"><b>오늘의 보스 · '+today.name+'</b><p class="tiny muted" style="margin:5px 0 0">'+today.type+' · HP '+today.hp+'</p><p class="tiny">'+today.description+'</p></div><div class="briefingRule"><b>주간 출현 일정</b><p class="tiny" style="margin:5px 0">월·수·금: 말머리성운 (암흑성운)<br>화·목·토: 마귀할멈성운 (반사성운)<br>일: 오리온성운 (강화 팀 레이드)</p></div><p class="briefingLead">제한 시간은 180초야. 보스는 무작위 공격 패턴을 사용하고, 공격마다 다른 이펙트와 예고가 나타나.</p>'+soloBlock+'<div class="briefingRule"><b>친구와 협동</b><p class="tiny muted" style="margin:5px 0 0">방장이 협동 방을 만들고 6자리 코드를 공유해. 일요일 오리온성운은 반드시 2~4명이 함께해야 해.</p><div class="grid2 section"><button class="btn section" id="eventHostRoom" type="button">협동 방 만들기</button><button class="btn secondary section" id="eventJoinRoom" type="button">코드로 참가</button></div></div>');
+ if(!teamOnly)$('eventSoloStart').onclick=showSoloEventWarning;
  $('eventHostRoom').onclick=()=>{closeModal();createRoom(true);};
  $('eventJoinRoom').onclick=()=>{modal('<div class="eyebrow">JOIN EVENT RAID</div><h2>친구의 이벤트 방 참가</h2><p class="tiny muted">방장이 공유한 6자리 코드를 입력해 줘.</p><input class="field section" id="eventRoomCode" inputmode="numeric" maxlength="6" placeholder="6자리 방 코드"><button class="btn section" id="eventJoinConfirm" style="width:100%">협동 방 참가</button>');$('modalClose').style.display='';$('eventJoinConfirm').onclick=()=>{const code=String($('eventRoomCode').value||'').replace(/\D/g,'').slice(0,6);if(code.length!==6){alert('6자리 방 코드를 입력해 줘.');return;}$('roomInput').value=code;closeModal();joinRoom(true);};};
 }
 
 function showSoloEventWarning(){
  const boss=getTodayBossSpec();
- modal('<div class="eyebrow" style="color:#ff879d">⚠️ NEBULA BOSS WARNING</div><h2 style="font-size:28px;margin-top:9px">'+boss.name+' 출현 경고</h2><p class="briefingLead">'+boss.type+' <b>'+boss.name+'</b>이 나타난다. 보스 체력은 <b style="color:#ff899e">1000 HP</b>야.</p><div class="briefingRule"><b>전투 전 확인</b><ul class="briefingList"><li>보스는 기본 캐릭터보다 훨씬 크고, 7초마다 무작위 공격을 사용해.</li><li>공격 전 붉거나 푸른 범위가 표시되면 즉시 이동해 피해야 해.</li><li>일반 공격과 속성 스킬을 활용해 보스 체력을 0으로 만들어.</li><li>승리 보상: 승리 에너지 15개, 속성 연구 에너지 10개, 성운 에너지 1개.</li><li>제한 시간은 180초이며, 체력이 0이 되거나 시간이 끝나면 실패야.</li></ul></div><div class="row section"><button class="btn secondary" id="eventWarningCancel" type="button" style="flex:1">취소</button><button class="btn danger" id="eventWarningAccept" type="button" style="flex:1">위험을 확인하고 시작</button></div>');
+ if(boss.requiresTeam){alert('일요일 오리온성운은 2~4명 협동 레이드 전용이야. 협동 방을 만들어 친구와 도전해 줘.');return;}
+ modal('<div class="eyebrow" style="color:#ff879d">⚠️ NEBULA BOSS WARNING</div><h2 style="font-size:28px;margin-top:9px">'+boss.name+' 출현 경고</h2><p class="briefingLead">'+boss.type+' <b>'+boss.name+'</b>이 나타난다. 보스 체력은 <b style="color:#ff899e">'+boss.hp+' HP</b>야.</p><div class="briefingRule"><b>전투 전 확인</b><ul class="briefingList"><li>보스는 7초마다 무작위 공격을 사용해.</li><li>각 공격의 고유한 예고 이펙트를 보고 범위 밖으로 이동해.</li><li>일반 공격, 속성 스킬, 펄스 과충전 공격을 활용해.</li><li>펄스 에너지 10개를 모으면 자동으로 소모되어 보스에게 추가 피해 100을 줘.</li><li>승리 보상: 승리 에너지 15개, 속성 연구 에너지 10개, 성운 에너지 1개.</li><li>제한 시간은 180초이며, 체력이 0이 되거나 시간이 끝나면 실패야.</li></ul></div><div class="row section"><button class="btn secondary" id="eventWarningCancel" type="button" style="flex:1">취소</button><button class="btn danger" id="eventWarningAccept" type="button" style="flex:1">위험을 확인하고 시작</button></div>');
  $('modalClose').style.display='none';$('eventWarningCancel').onclick=()=>{closeModal();};
  $('eventWarningAccept').onclick=()=>{closeModal();startMatch('cpu',null,null,null,1,{eventBoss:true});};
 }
@@ -2128,7 +2136,8 @@ function finishTutorial(){
 function showMatchBriefing(){
  if(eventModeActive){
   const bossName=world?.boss?.name||getTodayBossSpec().name;
-  modal('<div class="eyebrow">NEBULA BOSS · READY CHECK</div><h2 style="font-size:27px;margin-top:9px">'+bossName+' · 1000 HP</h2><p class="briefingLead">거대한 성운 보스가 플레이어를 추적해. 7초마다 무작위 공격을 예고하므로 범위 밖으로 이동하고, 빈틈에 기본 공격과 속성 스킬을 사용해.</p><div class="briefingRule"><b>전투 규칙</b><ul class="briefingList"><li>기본 공격과 속성 스킬로 보스에게 피해를 줘.</li><li>7초마다 무작위 공격이 시작되며, 공격 예고를 보고 범위 밖으로 이동해.</li><li>보스 HP가 0이면 승리, 모든 플레이어가 탈락하거나 180초가 지나면 실패야.</li></ul></div><div id="briefingStatus" class="notice section">준비 상태를 확인해 줘.</div><button class="btn section" id="briefingConfirm" style="width:100%">확인하고 시작</button>');
+  const bossHP=world?.boss?.maxHp||getTodayBossSpec().hp||1000;
+  modal('<div class="eyebrow">NEBULA BOSS · READY CHECK</div><h2 style="font-size:27px;margin-top:9px">'+bossName+' · '+bossHP+' HP</h2><p class="briefingLead">거대한 성운 보스가 플레이어를 추적해. 공격마다 서로 다른 예고와 타격 이펙트가 나타나. 빈틈에 기본 공격과 속성 스킬을 사용해.</p><div class="briefingRule"><b>전투 규칙</b><ul class="briefingList"><li>기본 공격과 속성 스킬로 보스에게 피해를 줘.</li><li>펄스 에너지 10개를 모으면 자동 소모되어 보스에게 추가 피해 100을 줘.</li><li>보스 HP가 0이면 승리, 모든 플레이어가 탈락하거나 180초가 지나면 실패야.</li></ul></div><div id="briefingStatus" class="notice section">준비 상태를 확인해 줘.</div><button class="btn section" id="briefingConfirm" style="width:100%">확인하고 시작</button>');
   $('modalClose').style.display='none';$('briefingConfirm').onclick=confirmMatchReady;updateBriefingStatus();return;
  }
  if(tutorialSession){
@@ -2205,7 +2214,7 @@ function attackPlayer(p){
   p.attackFX={time:.62,duration:.62,attr:p.attr,angle:Math.atan2(boss.y-p.y,boss.x-p.x),distance:distance};
   boss.hp=Math.max(0,boss.hp-dealtDamage);boss.hitFlash=.45;p.attackCooldown=1.35;
   playGameSfx('attack');playGameSfx('hit');
-  $('combatLog').textContent='보스에게 '+dealtDamage+' 피해! 남은 보스 체력 '+Math.ceil(boss.hp)+' / 1000';
+  $('combatLog').textContent='보스에게 '+dealtDamage+' 피해! 남은 보스 체력 '+Math.ceil(boss.hp)+' / '+(boss.maxHp||1000);
   return;
  }
  const target=world.players.filter(q=>q.slot!==p.slot&&q.hp>0).map(q=>({p:q,d:Math.hypot(q.x-p.x,q.y-p.y)})).filter(x=>x.d<=88).sort((a,b)=>a.d-b.d)[0];
@@ -2288,9 +2297,26 @@ function applyBigBangEffect(p,opponents){
 function damageEventBoss(p,amount,source='속성 스킬'){
  const boss=world?.boss;if(!boss||!p)return 0;
  const damage=Math.max(0,Math.round(Number(amount)||0));boss.hp=Math.max(0,boss.hp-damage);boss.hitFlash=.5;
- $('combatLog').textContent=source+' 발동! 보스에게 '+damage+' 피해 · 남은 체력 '+Math.ceil(boss.hp)+' / 1000';
+ $('combatLog').textContent=source+' 발동! 보스에게 '+damage+' 피해 · 남은 체력 '+Math.ceil(boss.hp)+' / '+(boss.maxHp||1000);
  return damage;
 }
+function triggerBossPulseBurst(p){
+ if(!eventModeActive||!world?.boss||!p||p.hp<=0)return 0;
+ let bursts=0,totalDamage=0;
+ while((Number(p.score)||0)>=10&&world.boss.hp>0){
+  changePulseEnergy(p,-10);
+  const dealt=damageEventBoss(p,100,'펄스 과충전');
+  if(dealt<=0)break;
+  bursts++;totalDamage+=dealt;
+  world.boss.pulseBurstFX=1.2;world.boss.pulseBurstPlayer=p.nick;world.boss.pulseBurstDamage=dealt;
+ }
+ if(bursts){
+  playGameSfx('pulse');
+  $('combatLog').textContent=p.nick+' · 펄스 에너지 '+(bursts*10)+'개 소모! 보스에게 추가 피해 '+totalDamage+' · 남은 HP '+Math.ceil(world.boss.hp)+' / '+world.boss.maxHp;
+ }
+ return bursts;
+}
+
 function activateSkill(p){
  if(!p||p.cooldown>0||!world)return;
  const card=CARD_BY_ID[p.cardId]||CARDS.find(c=>c.attr===p.attr&&c.tier==='basic');if(!card)return;
@@ -2324,13 +2350,16 @@ function activateSkill(p){
  $('combatLog').textContent=(kind==='killer_bigbang'?'🌌 ':ATTR[p.attr].icon+' ')+card.name+' 발동! '+resultText+(world.boss?' · 보스 피해 '+bossDamage:'');
  if(activeView==='battleView')renderHud();
 }function collectPulse(p){
- if(!p||p.pulseCD>0)return;
+ if(!p||p.pulseCD>0||!world)return;
  const radius=115+(p.tier||0)*14;let got=0;
  for(let i=world.orbs.length-1;i>=0;i--){const o=world.orbs[i];if(Math.hypot(p.x-o.x,p.y-o.y)<=radius){p.score+=1;p.energy+=1;world.orbs.splice(i,1);got++;}}
  p.pulseCD=4.2-(p.tier||0)*.35;
  if(got>0&&p.slot===side)playGameSfx('pulse');
- $('combatLog').textContent=got?`${p.nick} 수집 펄스! 에너지 구슬 ${got}개 획득 · 펄스 에너지 +${got}`:'수집 펄스 발생! 범위 안에 에너지 구슬이 없어.';
+ const bursts=triggerBossPulseBurst(p);
+ if(!bursts)$('combatLog').textContent=got?p.nick+' 수집 펄스! 에너지 구슬 '+got+'개 획득 · 펄스 에너지 +'+got:'수집 펄스 발생! 범위 안에 에너지 구슬이 없어.';
+ if(activeView==='battleView')renderHud();
 }
+
 function spawnOrbNear(p){for(let i=0;i<2;i++){let a=Math.random()*6.28,d=40+Math.random()*35;world.orbs.push({x:clamp(p.x+Math.cos(a)*d,35,world.width-35),y:clamp(p.y+Math.sin(a)*d,35,world.height-35),phase:0});}}
 function clamp(v,min,max){return Math.max(min,Math.min(max,v))}
 function stepWorld(dt){
@@ -2394,7 +2423,8 @@ function stepWorld(dt){
   for(let i=world.orbs.length-1;i>=0;i--){const o=world.orbs[i];if(Math.hypot(p.x-o.x,p.y-o.y)<(p.sense>0?40:25)){p.score+=1;p.energy+=1;world.orbs.splice(i,1);acquired++;}}
   if(acquired){
    if(p.slot===side)playGameSfx('pulse');
-   $('combatLog').textContent=p.nick+' 에너지 구슬 '+acquired+'개 획득! 펄스 에너지 +'+acquired;
+   const burstCount=triggerBossPulseBurst(p);
+   if(!burstCount)$('combatLog').textContent=p.nick+' 에너지 구슬 '+acquired+'개 획득! 펄스 에너지 +'+acquired;
   }
  }
  removeEliminatedPlayerStations();
@@ -2414,56 +2444,64 @@ function stepWorld(dt){
  hudRenderTimer+=dt;if(hudRenderTimer>=0.1){hudRenderTimer=0;renderHud();}
 }
 function beginEventBossAttack(boss,alive){
- const types=['meteor','wave','beam','target'];
+ const types=boss.id==='orion'?['meteor','wave','beam','target','constellation']:['meteor','wave','beam','target'];
  boss.attackType=types[Math.floor(Math.random()*types.length)];
- boss.attackWindup=1.45;boss.attackTimer=7;boss.attackOriginX=boss.x;boss.attackOriginY=boss.y;boss.warningZones=[];
+ boss.attackWindup=boss.attackWindupDuration||1.45;boss.attackTimer=boss.attackInterval||7;
+ boss.attackOriginX=boss.x;boss.attackOriginY=boss.y;boss.warningZones=[];boss.attackFX=0;
  const target=alive.reduce((best,p)=>!best||Math.hypot(p.x-boss.x,p.y-boss.y)<Math.hypot(best.x-boss.x,best.y-boss.y)?p:best,null);
  if(boss.attackType==='meteor'){
-  for(let i=0;i<3;i++){
-   const anchor=alive[i%alive.length],angle=Math.random()*Math.PI*2,offset=45+Math.random()*115;
-   boss.warningZones.push({x:clamp(anchor.x+Math.cos(angle)*offset,70,world.width-70),y:clamp(anchor.y+Math.sin(angle)*offset,70,world.height-70),radius:76});
+  const count=boss.id==='orion'?Math.max(4,alive.length*2):3;
+  for(let i=0;i<count;i++){
+   const anchor=alive[i%alive.length],angle=Math.random()*Math.PI*2,offset=45+Math.random()*(boss.id==='orion'?165:115);
+   boss.warningZones.push({x:clamp(anchor.x+Math.cos(angle)*offset,70,world.width-70),y:clamp(anchor.y+Math.sin(angle)*offset,70,world.height-70),radius:boss.id==='orion'?88:76});
   }
-  $('combatLog').textContent='⚠️ 성운 파편 낙하! 바닥에 표시된 세 지점을 피해!';
+  $('combatLog').textContent='⚠️ 성운 파편 낙하! 바닥의 '+count+'개 충돌 지점을 피해!';
  }else if(boss.attackType==='wave'){
-  $('combatLog').textContent='⚠️ 성운 충격파 발생! 보스 주변의 붉은 고리 범위에서 벗어나!';
+  $('combatLog').textContent='⚠️ 성운 충격파! 보스 중심에서 퍼지는 고리 범위 밖으로 이탈해!';
  }else if(boss.attackType==='beam'){
   boss.attackAngle=Math.atan2(target.y-boss.y,target.x-boss.x);
-  $('combatLog').textContent='⚠️ 성운 광선 조준! 보스가 바라보는 직선 경로에서 이탈해!';
- }else{
-  alive.forEach(p=>boss.warningZones.push({x:p.x,y:p.y,radius:118}));
-  $('combatLog').textContent='⚠️ 암흑 구역 고정! 발밑에 생긴 원 밖으로 이동해!';
+  $('combatLog').textContent='⚠️ 성운 광선 조준! 표시된 직선 경로에서 벗어나!';
+ }else if(boss.attackType==='target'){
+  alive.forEach(p=>boss.warningZones.push({x:p.x,y:p.y,radius:boss.id==='orion'?150:118}));
+  $('combatLog').textContent='⚠️ 암흑 표식 고정! 발밑의 조준 원 밖으로 이동해!';
+ }else if(boss.attackType==='constellation'){
+  const count=Math.max(4,alive.length*2);
+  for(let i=0;i<count;i++){
+   const anchor=alive[i%alive.length],angle=(Math.PI*2*i/count)+Math.random()*.45,offset=65+Math.random()*115;
+   boss.warningZones.push({x:clamp(anchor.x+Math.cos(angle)*offset,75,world.width-75),y:clamp(anchor.y+Math.sin(angle)*offset,75,world.height-75),radius:84});
+  }
+  $('combatLog').textContent='⚠️ 오리온 성좌 폭발! 별자리로 연결된 별빛 낙하지점을 피해!';
  }
 }
 function resolveEventBossAttack(boss,alive){
- const hits=[];
- const take=(p,damage)=>{p.hp=Math.max(0,p.hp-damage);p.damageFlash=.8;hits.push(p);};
+ const hits=[],scale=boss.damageScale||1;
+ const take=(p,baseDamage)=>{const damage=Math.round(baseDamage*scale);p.hp=Math.max(0,p.hp-damage);p.damageFlash=.8;hits.push(p);};
  if(boss.attackType==='meteor'){
   alive.forEach(p=>{if(boss.warningZones.some(z=>Math.hypot(p.x-z.x,p.y-z.y)<=z.radius))take(p,29);});
  }else if(boss.attackType==='wave'){
-  alive.forEach(p=>{const d=Math.hypot(p.x-boss.attackOriginX,p.y-boss.attackOriginY);if(d>=185&&d<=390)take(p,34);});
+  const outer=boss.id==='orion'?500:390,inner=boss.id==='orion'?145:185;
+  alive.forEach(p=>{const d=Math.hypot(p.x-boss.attackOriginX,p.y-boss.attackOriginY);if(d>=inner&&d<=outer)take(p,34);});
  }else if(boss.attackType==='beam'){
-  const dx=Math.cos(boss.attackAngle),dy=Math.sin(boss.attackAngle);
-  alive.forEach(p=>{const px=p.x-boss.attackOriginX,py=p.y-boss.attackOriginY,along=px*dx+py*dy,cross=Math.abs(px*dy-py*dx);if(along>0&&along<850&&cross<82)take(p,38);});
- }else if(boss.attackType==='target'){
-  alive.forEach(p=>{if(boss.warningZones.some(z=>Math.hypot(p.x-z.x,p.y-z.y)<=z.radius))take(p,36);});
+  const dx=Math.cos(boss.attackAngle),dy=Math.sin(boss.attackAngle),width=boss.id==='orion'?112:82;
+  alive.forEach(p=>{const px=p.x-boss.attackOriginX,py=p.y-boss.attackOriginY,along=px*dx+py*dy,cross=Math.abs(px*dy-py*dx);if(along>0&&along<950&&cross<width)take(p,38);});
+ }else if(boss.attackType==='target'||boss.attackType==='constellation'){
+  alive.forEach(p=>{if(boss.warningZones.some(z=>Math.hypot(p.x-z.x,p.y-z.y)<=z.radius))take(p,boss.attackType==='constellation'?42:36);});
  }
- boss.attackFX=.85;boss.attackFXType=boss.attackType;boss.attackWindup=0;boss.attackType='';boss.warningZones=[];
- if(hits.length){playGameSfx('hit');$('combatLog').textContent='성운 보스의 공격 적중! '+hits.length+'명 피격 · 회피와 보호 스킬을 활용해!';}
+ boss.attackFX=1.25;boss.attackFXDuration=1.25;boss.attackFXType=boss.attackType;boss.attackFXZones=(boss.warningZones||[]).map(z=>({...z}));
+ boss.attackFXOriginX=boss.attackOriginX;boss.attackFXOriginY=boss.attackOriginY;boss.attackFXAngle=boss.attackAngle;
+ boss.attackWindup=0;boss.attackType='';boss.warningZones=[];
+ if(hits.length){playGameSfx('hit');$('combatLog').textContent=(boss.id==='orion'?'오리온성운':'성운 보스')+' 공격 적중! '+hits.length+'명 피격 · 공격별 범위에서 이탈해!';}
  else $('combatLog').textContent='성운 보스의 공격을 모두 피했어!';
 }
 function stepEventBoss(dt){
  const boss=world&&world.boss;if(!boss||boss.hp<=0)return;
- boss.hitFlash=Math.max(0,(boss.hitFlash||0)-dt);boss.attackFX=Math.max(0,(boss.attackFX||0)-dt);
+ boss.hitFlash=Math.max(0,(boss.hitFlash||0)-dt);boss.attackFX=Math.max(0,(boss.attackFX||0)-dt);boss.pulseBurstFX=Math.max(0,(boss.pulseBurstFX||0)-dt);
  const alive=world.players.filter(p=>p.hp>0);if(!alive.length)return;
- boss.attackTimer=Math.max(0,(boss.attackTimer??7)-dt);
- if(boss.attackWindup>0){
-  boss.attackWindup=Math.max(0,boss.attackWindup-dt);
-  if(boss.attackWindup===0)resolveEventBossAttack(boss,alive);
-  return;
- }
+ boss.attackTimer=Math.max(0,(boss.attackTimer??boss.attackInterval??7)-dt);
+ if(boss.attackWindup>0){boss.attackWindup=Math.max(0,boss.attackWindup-dt);if(boss.attackWindup===0)resolveEventBossAttack(boss,alive);return;}
  const target=alive.reduce((best,p)=>!best||Math.hypot(p.x-boss.x,p.y-boss.y)<Math.hypot(best.x-boss.x,best.y-boss.y)?p:best,null);
  const dx=target.x-boss.x,dy=target.y-boss.y,d=Math.hypot(dx,dy)||1;
- if(d>boss.radius+65){const speed=boss.id==='horsehead'?27:32;boss.x=clamp(boss.x+dx/d*speed*dt,180,world.width-180);boss.y=clamp(boss.y+dy/d*speed*dt,180,world.height-180);}
+ if(d>boss.radius+65){const speed=boss.speed||(boss.id==='horsehead'?27:32);boss.x=clamp(boss.x+dx/d*speed*dt,180,world.width-180);boss.y=clamp(boss.y+dy/d*speed*dt,180,world.height-180);}
  if(boss.attackTimer<=0)beginEventBossAttack(boss,alive);
 }
 
@@ -2605,7 +2643,8 @@ function renderHud(){
  const skillHelp=$('skillPanelHelp');
  if(skillHelp){skillHelp.textContent=skillCard?('⚡ 장착 스킬 · '+skillCard.name+' · 재사용 '+cooldown(skillCard).toFixed(1)+'초\\n'+skillCard.desc):'⚡ 장착한 기술 카드가 없어. 보관함에서 카드를 장착해 줘.';skillHelp.style.borderColor=skillCard&&skillCard.tier==='killer'?(skillCard.id==='killer_singularity'?'#b79bff':'#ff8fe0'):'#344c70';skillHelp.style.boxShadow=skillCard&&skillCard.tier==='killer'?'0 0 18px '+(skillCard.id==='killer_singularity'?'#a78bfa55':'#ff71d955'):'none';}
  $('skillBtn').innerHTML='속성 능력<br><small>'+(me.cooldown>0?me.cooldown.toFixed(1)+'s':'Q')+'</small>';
- $('pulseBtn').innerHTML='수집 펄스<br><small>'+(me.pulseCD>0?me.pulseCD.toFixed(1)+'초 대기':'SPACE')+'</small>';
+ $('pulseBtn').innerHTML=world.boss?'펄스 수집<br><small>'+(me.pulseCD>0?me.pulseCD.toFixed(1)+'초 대기':'SPACE')+' · 보너스 '+(me.score%10)+'/10</small>':'수집 펄스<br><small>'+(me.pulseCD>0?me.pulseCD.toFixed(1)+'초 대기':'SPACE')+'</small>';
+ $('pulseScorePill').title=world.boss?'보스전: 펄스 에너지 10개를 모으면 10개를 소모하고 보스에게 추가 피해 100을 줘.':'대전 중 수집한 구슬로 올라가는 경기 점수';
  $('attackActionBtn').innerHTML='공격<br><small>'+(me.attackCooldown>0?me.attackCooldown.toFixed(1)+'초 대기':'F · 재사용 7초')+'</small>';
  $('stationBtn').innerHTML='관측소 이동<br><small>'+(me.teleportCooldown>0?me.teleportCooldown.toFixed(1)+'s':ATTR[me.attr].name+' 전용')+'</small>';
  $('stationBtn').disabled=(me.teleportCooldown||0)>0;
