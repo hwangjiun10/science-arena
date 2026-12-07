@@ -2048,7 +2048,11 @@ function startMatch(mode,opponent=null,cardOverride=null,sharedWorld=null,client
  $('battleMode').textContent=eventModeActive?(mode==='cpu'?'솔로 보스전 · 180초':'친구 협동 보스전 · 180초'):(mode==='cpu'?'CPU 연습전 · 90초':(mode==='onlineHost'||mode==='onlineClient'?'온라인 최대 4명 대전 · 90초':'실시간 1:1 대전 · 90초'));
  $('combatLog').textContent=eventModeActive?(world.boss.name+' 출현! 7초마다 바뀌는 공격 패턴을 피하면서 공략해.'):'대전 준비 중';
  $('scienceTip').textContent=eventModeActive?'보스 체력은 1000이야. 7초마다 무작위 공격이 발동하니 예고 범위에서 벗어나. 공격 버튼과 속성 스킬을 함께 활용해!':'16점 선취 또는 90초 종료 시 1등이 승리해. HP가 0이면 탈락해. 환경 경보는 무작위로 두 번 발생하고, 보호 속성이 아닌 캐릭터는 5초 동안 움직이면 즉시 탈락해.';
- show('battleView');$('countdownOverlay').classList.add('hidden');$('eventOverlay').classList.add('hidden');$('tutorialPanel').classList.add('hidden');sendTelemetry('match_start',{mode:eventModeActive?(mode==='cpu'?'eventSolo':'eventCoop'):mode,attribute:meProfile.attr});
+ show('battleView');
+ // Compact touch landscape layouts always render the joystick (the d-pad is hidden by CSS).
+ // Keep the logical input mode in sync, or a previously selected d-pad mode blocks joystick events.
+ if(window.matchMedia('(orientation:landscape) and (max-height:600px) and (pointer:coarse)').matches){setControlMode('joystick');}
+ $('countdownOverlay').classList.add('hidden');$('eventOverlay').classList.add('hidden');$('tutorialPanel').classList.add('hidden');sendTelemetry('match_start',{mode:eventModeActive?(mode==='cpu'?'eventSolo':'eventCoop'):mode,attribute:meProfile.attr});
  startRenderOnly();showMatchBriefing();
 }
 const TUTORIAL_STEPS=[
