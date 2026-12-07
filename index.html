@@ -666,7 +666,7 @@ body.lobby-active.lobby-tier-expert::after{background:conic-gradient(from 20deg 
 
 </head>
 <body>
-<header class="top"><div class="brand">⚡ SCIENCE <b>ARENA</b></div><div class="topright"><span class="chip" title="대전 보상과 카드 뽑기에 사용하는 재화">⚡ 승리 에너지 <b id="walletTop">100</b></span><span class="chip">🧬 <b id="classTop">미등록</b></span><button class="btn secondary small" id="audioToggle" type="button" aria-pressed="false" title="배경음악과 효과음 켜기/끄기">♪ 소리 켜기</button><button class="btn secondary small" id="topBag">🎒 아이템</button></div></header>
+<header class="top"><div class="brand">⚡ SCIENCE <b>ARENA</b></div><div class="topright"><span class="chip" title="대전 보상과 카드 뽑기에 사용하는 재화">⚡ 승리 에너지 <b id="walletTop">100</b></span><span class="chip" title="보스전 승리와 성운 상점에 사용하는 재화">☄️ 성운 에너지 <b id="nebulaTop">0</b></span><span class="chip">🧬 <b id="classTop">미등록</b></span><button class="btn secondary small" id="audioToggle" type="button" aria-pressed="false" title="배경음악과 효과음 켜기/끄기">♪ 소리 켜기</button><button class="btn secondary small" id="topBag">🎒 아이템</button></div></header>
 <main class="wrap">
 <section id="splashScreen" class="splashScreen" aria-label="SCIENCE ARENA 시작 화면">
  <div class="introCosmicScene" id="introCosmicScene" aria-hidden="true">
@@ -715,7 +715,7 @@ body.lobby-active.lobby-tier-expert::after{background:conic-gradient(from 20deg 
  </div>
 </section>
 <section id="home" class="hidden">
- <div class="row between"><div><div class="eyebrow">PLAYER LOBBY</div><h1 class="heroTitle" id="hello" style="font-size:36px">플레이어</h1></div><div class="row"><button class="btn secondary" id="tierTableBtn" type="button">🏅 티어표</button><button class="btn gold" id="dailyQuestBtn">📋 일일 퀘스트</button><button class="btn secondary challengeBtn" id="challengeBtn" type="button">🏆 CHALLENGE</button><button class="btn secondary" id="openGacha">🎲 뽑기</button><button class="btn secondary" id="openBag">🎒 아이템</button><button class="btn secondary" id="logout">로그아웃</button></div></div>
+ <div class="row between"><div><div class="eyebrow">PLAYER LOBBY</div><h1 class="heroTitle" id="hello" style="font-size:36px">플레이어</h1></div><div class="row"><button class="btn secondary" id="tierTableBtn" type="button">🏅 티어표</button><button class="btn gold" id="shopOpenBtn" type="button">☄️ 상점</button><button class="btn gold" id="dailyQuestBtn">📋 일일 퀘스트</button><button class="btn secondary challengeBtn" id="challengeBtn" type="button">🏆 CHALLENGE</button><button class="btn secondary" id="openGacha">🎲 뽑기</button><button class="btn secondary" id="openBag">🎒 아이템</button><button class="btn secondary" id="logout">로그아웃</button></div></div>
  <div class="grid2 section">
   <div class="panel"><h2>내 캐릭터</h2><div id="profile"></div><div id="lobbyThemeProgress" class="lobbyThemeProgress section" role="status" aria-live="polite"></div><div class="section"><h3>속성 캐릭터 선택</h3><div class="grid2" id="classSwitch"></div></div><div class="section"><h3>속성 단계 업그레이드</h3><div id="upgradeList"></div></div></div>
   <div class="panel"><h2>친구와 온라인 대전</h2><p class="sub tiny">6자리 방 코드로 최대 4명이 함께 접속해.</p><div class="row"><button class="btn" id="createRoom">＋ 방 만들기</button><input class="field" id="roomInput" maxlength="6" inputmode="numeric" placeholder="6자리 코드" style="max-width:140px"><button class="btn secondary" id="joinRoom">참가</button></div>
@@ -729,6 +729,15 @@ body.lobby-active.lobby-tier-expert::after{background:conic-gradient(from 20deg 
 </section>
 <section id="bagView" class="hidden"><div class="row"><button class="btn secondary" id="bagBack">← 로비</button><h1 class="heroTitle" style="font-size:32px">🎒 아이템 보관함</h1></div><div class="panel section"><div class="tabs" id="bagTabs"></div><div class="tiny muted section" id="bagCount"></div><div id="fusionWorkbench" class="hidden section"></div><div class="grid3 section" id="bagItems"></div></div></section>
 <section id="gachaView" class="hidden"><div class="row"><button class="btn secondary" id="gachaBack">← 로비</button><h1 class="heroTitle" style="font-size:32px">🎲 기술 카드 연구소</h1></div><div class="panel section"><div class="row"><button class="btn" id="drawOne2">1회 뽑기 · 10⚡</button><button class="btn gold" id="drawTen2">10회 뽑기 · 100⚡ (+10⚡)</button></div><div class="probabilityPanel section"><b>🎲 등급별 출현 확률 (뽑기 1회마다 독립 적용)</b><div class="probabilityRows"><div><span>기본 등급</span><b>77.922%</b></div><div><span>응용 등급</span><b>17.982%</b></div><div><span>심화 등급</span><b>3.996%</b></div><div class="killerProbability"><span>킬러 · 블랙홀</span><b>0.05%</b></div><div class="killerProbability"><span>킬러 · 뉴트론스타</span><b>0.05%</b></div></div><div class="killerRevealDetails"><div><b>블랙홀</b><span>전 상대 강제 흡인 · 펄스 에너지 소멸 · 이동 속도 10초간 50% 감소 · 자신 최대 체력의 50% 회복 · 기본 공격 피해 10초간 2 감소</span></div><div><b>뉴트론스타</b><span>가장자리 4방향 중 무작위 3방향 발사 · 무작위 상대 현재 체력 50% 감소 · 자신 펄스 에너지 +5 · 이동 속도 10초간 50% 증가 · 기본 공격 피해 10초간 2 감소</span></div><p>두 카드 모두 재사용 대기시간 25초 · 전 속성 공용</p></div><p class="tiny muted">킬러 카드 전체 확률 0.1% · 두 카드는 전 속성 공용이야. 10회 뽑기는 각 회차의 확률이 동일하며, 킬러 카드 1장 이상을 얻을 확률은 약 0.996%야.</p></div><div class="feed section" id="gachaResult"></div><h3 class="section">기술 장비 도감</h3><div class="grid3" id="catalog"></div></div></section>
+<section id="shopView" class="hidden">
+ <div class="row"><button class="btn secondary" id="shopBack" type="button">← 로비</button><h1 class="heroTitle" style="font-size:32px">☄️ 성운 상점</h1></div>
+ <div class="panel section"><div class="grid3">
+  <div class="card"><div class="eyebrow">NEBULA CURRENCY</div><h3>☄️ 성운 에너지</h3><title id="shopNebulaCount" size="2xl" color="#c4b5fd" tabularNums>0</title><p class="tiny muted">보스전을 승리하면 1개 획득해. 솔로와 협동 참가자 모두 보상을 받아.</p></div>
+  <div class="card"><div class="eyebrow">EXCHANGE</div><h3>⚡ 승리 에너지 교환</h3><p class="tiny">성운 에너지 1개 → 승리 에너지 10개</p><button class="btn small" id="shopBuyVictory" type="button">1 성운 에너지로 교환</button></div>
+  <div class="card"><div class="eyebrow">GUARANTEED PICK</div><h3>🎴 카드 확정 구매</h3><p class="tiny">응용 카드 10개 · 심화 카드 30개</p><p class="tiny muted">속성을 고른 뒤 원하는 카드를 직접 선택할 수 있어.</p></div>
+ </div></div>
+ <div class="panel section"><div class="row between"><div><div class="eyebrow">SELECT YOUR ATTRIBUTE</div><h2 style="margin:5px 0">원하는 속성 카드 선택</h2></div><span class="chip">보유 성운 에너지 <b id="shopNebulaCountSmall">0</b></span></div><div class="tabs section" id="shopAttrTabs"></div><div class="grid3 section" id="shopCards"></div><div class="feed section" id="shopFeedback" role="status" aria-live="polite"></div></div>
+</section>
 <section id="battleView" class="hidden">
  <div class="battleTop"><div><div class="eyebrow">LIVE SCIENCE ARENA</div><b id="battleTitle">1 VS 1 MATCH</b><div class="tiny muted" id="battleMode">대전 중</div></div><div class="statPill">⏱ <b id="timer">90</b>s</div><div class="statPill" id="pulseScorePill" title="대전 중 수집한 구슬로 올라가는 경기 점수"><span class="pulseEnergyDot" aria-hidden="true"></span> 펄스 에너지　🔵 <b id="scoreMe">0</b>　|　🔴 <b id="scoreFoe">0</b></div><div class="statPill hpStat" id="hpMeWrap">내 HP <b class="healthNumber" id="hpMe">100</b><span class="hpTrack"><i id="hpMeBar"></i></span></div><div class="statPill hpStat" id="hpFoeWrap"><span id="hpFoeLabel">상대 HP</span> <b class="healthNumber" id="hpFoe">100</b><span class="hpTrack"><i id="hpFoeBar"></i></span></div><div class="statPill resourceStat" title="속성 캐릭터의 단계 승급에 사용하는 에너지">🧪 속성 연구 에너지 <b id="energyMe">0</b></div><button class="btn secondary small" id="quitBattle">나가기</button></div>
  <div id="stationWarning" class="stationWarning hidden" role="alert" aria-live="assertive"><span class="warningIcon">⚠️</span><div><span id="stationWarningText">내 거점이 점령당하고 있어!</span><small>거점으로 이동해 상대의 점령을 저지해!</small></div></div>
@@ -1066,7 +1075,7 @@ function createPromotionState(){
  for(const attr of ORDER)state[attr]={active:false,started:false,failed:false,phase:'wins',tier:0,winStreak:0,quizIds:[],quizIndex:0,quizCorrect:0,lastFailure:''};
  return state;
 }
-const DEFAULTS = () => ({version:2,nick:'',wallet:100,attr:'chem',levels:{chem:0,phys:0,earth:0,bio:0},resources:{chem:0,phys:0,earth:0,bio:0},inventory:[],equipped:{chem:null,phys:null,earth:null,bio:null},wins:0,losses:0,draws:0,tutorialCompleted:false,loginStreak:0,loginLastDate:'',loginClaimedDate:'',dailyQuestState:null,scienceChallengeState:null,promotionState:createPromotionState(),expert250CompensationV1:true});
+const DEFAULTS = () => ({version:2,nick:'',wallet:100,nebulaEnergy:0,attr:'chem',levels:{chem:0,phys:0,earth:0,bio:0},resources:{chem:0,phys:0,earth:0,bio:0},inventory:[],equipped:{chem:null,phys:null,earth:null,bio:null},wins:0,losses:0,draws:0,tutorialCompleted:false,loginStreak:0,loginLastDate:'',loginClaimedDate:'',dailyQuestState:null,scienceChallengeState:null,promotionState:createPromotionState(),expert250CompensationV1:true});
 const SCIENCE_CHALLENGE_QUESTIONS = [
 {course:"통합과학1",unit:"과학의 기초",q:"국제단위계(SI)에서 길이의 기본 단위는 무엇일까?",options:["미터(m)","킬로그램(kg)","초(s)","켈빈(K)"],answer:0,explain:"길이의 SI 기본 단위는 미터(m)이다."},
 {course:"통합과학1",unit:"과학의 기초",q:"국제단위계에서 열역학적 온도의 기본 단위는 무엇일까?",options:["섭씨도(℃)","줄(J)","켈빈(K)","와트(W)"],answer:2,explain:"열역학적 온도의 SI 기본 단위는 켈빈(K)이며, 섭씨도와는 눈금의 기준점이 다르다."},
@@ -1151,7 +1160,7 @@ const DAILY_QUEST_POOL=[
  {id:'cpuWin',title:'CPU 연습전에서 1회 승리하기',metric:'cpuWins',target:1,reward:8,difficulty:'보통'},
  {id:'onlineWin',title:'온라인 대전에서 1회 승리하기',metric:'onlineWins',target:1,reward:10,difficulty:'어려움'}
 ];
-let S=DEFAULTS(), selectedStarter='chem', currentTab='all', activeView='splashScreen';
+let S=DEFAULTS(), selectedStarter='chem', currentTab='all', currentShopAttr='chem', activeView='splashScreen';
 let peer=null, conn=null, room={mode:null,code:null,isHost:false,connected:false,participants:[],clientSlot:2,ready:false};
 let splashTimer=null,tutorialSession=false,tutorialStepIndex=0;
 let world=null, side=1, battleMode=null, simTimer=null, raf=0, lastFrame=0, lastDrawAt=0, hudRenderTimer=0, arenaBackgroundCanvas=null, arenaBackgroundWidth=0, arenaBackgroundHeight=0, localInput={up:false,down:false,left:false,right:false}, pointerInput=null, joystickPointerId=null, joystickTouchId=null, joystickSource=null, controlMode='joystick', joystickActive=false, matchEnded=false, matchVictoryReward=0, eventModeActive=false, spectatorMode=false, spectatorTarget=null, eliminationShown=false, battleExitRequested=false, adminToken=null, adminOverride=null, normalStateBackup=null, telemetryEnabled=false, telemetrySessionOpen=false, telemetrySessionId='', telemetryMatchRecorded=false;
@@ -1226,6 +1235,7 @@ function normalizeStoredState(x,nickOverride){
  if(!x||x.version!==2)return DEFAULTS();
  const d=DEFAULTS();
  const out={...d,...x,levels:{...d.levels,...(x.levels||{})},resources:{...d.resources,...(x.resources||{})},equipped:{...d.equipped,...(x.equipped||{})}};
+  out.nebulaEnergy=Math.max(0,Math.floor(Number(out.nebulaEnergy)||0));
  const savedPromotion=x.promotionState||{};
  out.promotionState=Object.fromEntries(ORDER.map(attr=>[attr,{...d.promotionState[attr],...(savedPromotion[attr]||{})}]));
  for(const attr of ORDER){
@@ -1513,7 +1523,33 @@ function showTierTable(){
 }
 function currentCard(attr=S.attr){const id=S.equipped[attr];return (id&&CARD_BY_ID[id])||null}
 function profileData(){const c=currentCard();return {nick:S.nick,attr:S.attr,tier:S.levels[S.attr]||0,cardId:c?c.id:null}}
-function renderTop(){$('walletTop').textContent=S.wallet;$('classTop').textContent=S.nick?`${ATTR[S.attr].icon} ${ATTR[S.attr].name}`:'미등록'}
+function renderTop(){$('walletTop').textContent=S.wallet;$('nebulaTop').textContent=Math.max(0,Number(S.nebulaEnergy)||0);$('classTop').textContent=S.nick?`${ATTR[S.attr].icon} ${ATTR[S.attr].name}`:'미등록'}
+function openShop(){renderShop();show('shopView');}
+function renderShop(){
+ const balance=Math.max(0,Number(S.nebulaEnergy)||0);$('shopNebulaCount').textContent=balance;$('shopNebulaCountSmall').textContent=balance;
+ $('shopAttrTabs').innerHTML=ORDER.map(attr=>'<button type="button" class="tab '+(currentShopAttr===attr?'active':'')+'" data-shop-attr="'+attr+'">'+ATTR[attr].icon+' '+ATTR[attr].name+'</button>').join('');
+ $('shopAttrTabs').querySelectorAll('[data-shop-attr]').forEach(button=>button.onclick=()=>{currentShopAttr=button.dataset.shopAttr;renderShop();});
+ $('shopCards').innerHTML=['advanced','expert'].map(tier=>{
+  const price=tier==='advanced'?10:30,items=CARDS.filter(card=>card.attr===currentShopAttr&&card.tier===tier);
+  return '<div class="card"><div class="row between"><b style="color:'+(tier==='advanced'?'#c4b5fd':'#ff9aa8')+'">'+TIER[tier].name+' 카드</b><span class="tag">☄️ '+price+'</span></div><div class="tiny muted section">원하는 카드를 선택 구매 · 확정 획득</div>'+items.map(card=>{
+   const owned=S.inventory.includes(card.id);
+   return '<article class="weaponCard tier-'+tier+' section"><div class="wname">'+ATTR[card.attr].icon+' '+escapeHtml(card.name)+'</div><div class="wdesc">'+escapeHtml(card.desc)+'</div><div class="row between"><span class="tag">'+TIER[tier].name+'</span><button class="btn small" type="button" data-shop-buy="'+card.id+'" '+(owned||balance<price?'disabled':'')+'>'+(owned?'보유 중':balance<price?'성운 에너지 부족':'☄️ '+price+'개로 구매')+'</button></div></article>';
+  }).join('')+'</div>';
+ }).join('');
+ $('shopCards').querySelectorAll('[data-shop-buy]').forEach(button=>button.onclick=()=>buyShopCard(button.dataset.shopBuy));
+}
+function buyShopVictoryEnergy(){
+ if((Number(S.nebulaEnergy)||0)<1){$('shopFeedback').textContent='성운 에너지가 부족해. 보스전에서 승리해 성운 에너지를 모아 줘.';return;}
+ S.nebulaEnergy-=1;S.wallet+=10;save();renderAll();renderShop();$('shopFeedback').textContent='성운 에너지 1개를 사용해 승리 에너지 10개를 교환했어.';
+}
+function buyShopCard(cardId){
+ const card=CARD_BY_ID[cardId];if(!card||!['advanced','expert'].includes(card.tier)||card.attr!==currentShopAttr)return;
+ if(S.inventory.includes(card.id)){$('shopFeedback').textContent='이미 보유한 카드야.';renderShop();return;}
+ const price=card.tier==='advanced'?10:30;
+ if((Number(S.nebulaEnergy)||0)<price){$('shopFeedback').textContent='성운 에너지가 부족해. 필요한 에너지: '+price+'개';return;}
+ S.nebulaEnergy-=price;S.inventory.push(card.id);if(!S.equipped[card.attr])S.equipped[card.attr]=card.id;
+ save();renderAll();renderShop();catalog();renderBag();$('shopFeedback').textContent=ATTR[card.attr].name+' · '+card.name+' 카드를 확정 구매했어!';
+}
 function renderStarter(){ $('starterChoices').innerHTML=ORDER.map(a=>`<button class="attrChoice ${selectedStarter===a?'active':''}" data-starter="${a}"><span class="attrIcon">${ATTR[a].icon}</span><span><b>${ATTR[a].name}</b><small>${ATTR[a].description}</small></span></button>`).join('');document.querySelectorAll('[data-starter]').forEach(b=>b.onclick=()=>{selectedStarter=b.dataset.starter;renderStarter()}); }
 function attributeStageMarkup(attr){
  const level=Math.max(0,Math.min(2,Number(S.levels?.[attr]||0)));
@@ -2008,10 +2044,10 @@ function startMatch(mode,opponent=null,cardOverride=null,sharedWorld=null,client
  if(eventModeActive){const cx=900,cy=550;newPlayers.forEach((player,index)=>{const angle=Math.PI+(Math.PI*2*index/Math.max(1,newPlayers.length));player.x=clamp(cx+Math.cos(angle)*270,70,1730);player.y=clamp(cy+Math.sin(angle)*205,70,1030);});}
  world=sharedWorld||{width:1800,height:1100,time:eventModeActive?180:90,players:newPlayers,orbs:[],skillEffects:[],boss:eventModeActive?createEventBoss():null,stations:eventModeActive?[]:Array.from(new Set(newPlayers.map(player=>player.attr)),createAttributeStation).filter(Boolean),hazards:eventModeActive?[]:[{id:'acid',x:520,y:700,r:65,phase:0,type:'acid'},{id:'thermal1',x:900,y:520,r:70,phase:0,type:'thermal'},{id:'thermal2',x:1300,y:800,r:75,phase:2,type:'thermal'},{id:'thermal3',x:300,y:350,r:60,phase:1,type:'thermal'},{id:'acid2',x:1500,y:420,r:58,phase:2,type:'acid'}],tick:0,eventSchedule:eventModeActive?[]:makeEventSchedule(),eventIndex:0,activeEvent:null,ended:false,playerContact:false,collisionContacts:{}};
  if(!sharedWorld){for(let i=0;i<(eventModeActive?8:5);i++)spawnOrb();}
- $('battleTitle').textContent=eventModeActive?'🌌 EVENT BOSS RAID':(mode==='cpu'?'CPU PRACTICE':(mode==='onlineHost'||mode==='onlineClient'?'MULTIPLAYER MATCH':'FRIEND MATCH'));
+ $('battleTitle').textContent=eventModeActive?'☄️ '+(world.boss?.name||'NEBULA BOSS')+' RAID':(mode==='cpu'?'CPU PRACTICE':(mode==='onlineHost'||mode==='onlineClient'?'MULTIPLAYER MATCH':'FRIEND MATCH'));
  $('battleMode').textContent=eventModeActive?(mode==='cpu'?'솔로 보스전 · 180초':'친구 협동 보스전 · 180초'):(mode==='cpu'?'CPU 연습전 · 90초':(mode==='onlineHost'||mode==='onlineClient'?'온라인 최대 4명 대전 · 90초':'실시간 1:1 대전 · 90초'));
- $('combatLog').textContent=eventModeActive?'태초의 거신 출현! 공격 예고를 피하면서 보스를 공략해.':'대전 준비 중';
- $('scienceTip').textContent=eventModeActive?'보스 체력은 1000이야. 공격 버튼으로 타격하고 속성 스킬로 큰 피해를 줘. 보스의 붉은 공격 예고가 끝나기 전에 거리를 벌려!':'16점 선취 또는 90초 종료 시 1등이 승리해. HP가 0이면 탈락해. 환경 경보는 무작위로 두 번 발생하고, 보호 속성이 아닌 캐릭터는 5초 동안 움직이면 즉시 탈락해.';
+ $('combatLog').textContent=eventModeActive?(world.boss.name+' 출현! 7초마다 바뀌는 공격 패턴을 피하면서 공략해.'):'대전 준비 중';
+ $('scienceTip').textContent=eventModeActive?'보스 체력은 1000이야. 7초마다 무작위 공격이 발동하니 예고 범위에서 벗어나. 공격 버튼과 속성 스킬을 함께 활용해!':'16점 선취 또는 90초 종료 시 1등이 승리해. HP가 0이면 탈락해. 환경 경보는 무작위로 두 번 발생하고, 보호 속성이 아닌 캐릭터는 5초 동안 움직이면 즉시 탈락해.';
  show('battleView');$('countdownOverlay').classList.add('hidden');$('eventOverlay').classList.add('hidden');$('tutorialPanel').classList.add('hidden');sendTelemetry('match_start',{mode:eventModeActive?(mode==='cpu'?'eventSolo':'eventCoop'):mode,attribute:meProfile.attr});
  startRenderOnly();showMatchBriefing();
 }
@@ -2045,19 +2081,31 @@ function startSplashLoading(){
   }
  },50);
 }
-function createEventBoss(){return {name:'태초의 거신',x:900,y:550,hp:1000,maxHp:1000,radius:86,attackCooldown:1.8,windup:0,slamFX:0,hitFlash:0,attackTarget:1,targetX:900,targetY:550,slamX:900,slamY:550,slamRadius:168};}
+function getTodayBossSpec(){
+ const weekday=new Date(Date.now()+9*60*60*1000).getUTCDay();
+ return [0,1,3,5].includes(weekday)
+  ?{id:'horsehead',name:'말머리성운',type:'암흑성운',period:'월 · 수 · 금 · 일',description:'붉은 발광 성운 앞에 검은 먼지 구름이 말의 머리처럼 드리운 암흑성운'}
+  :{id:'witchhead',name:'마귀할멈성운',type:'반사성운',period:'화 · 목 · 토',description:'푸른 별빛을 반사하는 마귀할멈의 옆얼굴을 닮은 반사성운'};
+}
+function createEventBoss(){
+ const spec=getTodayBossSpec();
+ return {...spec,x:900,y:550,hp:1000,maxHp:1000,radius:164,attackTimer:7,attackWindup:0,attackType:'',warningZones:[],attackOriginX:900,attackOriginY:550,attackAngle:0,attackFX:0,attackFXType:'',hitFlash:0};
+}
 function openEventModeWindow(){
- modal('<div class="eyebrow">SPECIAL EVENT · CO-OP RAID</div><h2 style="font-size:27px;margin-top:9px">🌌 이벤트 모드</h2><p class="briefingLead">거대한 보스 <b>태초의 거신</b>이 등장해. 보스의 체력은 1000이며, 공격과 속성 스킬을 조합해 제한 시간 안에 쓰러뜨려야 해.</p><div class="briefingRule"><b>혼자 도전</b><p class="tiny muted" style="margin:5px 0 0">경고를 확인한 뒤 혼자 보스전에 입장해.</p><button class="btn gold section" id="eventSoloStart" style="width:100%">⚔️ 솔로 보스전 시작</button></div><div class="briefingRule"><b>친구와 협동</b><p class="tiny muted" style="margin:5px 0 0">방장이 방을 만들고 6자리 코드를 공유해. 친구는 이벤트 모드에서 해당 코드로 참가하면 함께 보스전에 입장할 수 있어.</p><div class="grid2 section"><button class="btn section" id="eventHostRoom" type="button">협동 방 만들기</button><button class="btn secondary section" id="eventJoinRoom" type="button">코드로 참가</button></div></div>');
+ const today=getTodayBossSpec();
+ modal('<div class="eyebrow">SPECIAL EVENT · NEBULA RAID</div><h2 style="font-size:27px;margin-top:9px">☄️ 이벤트 모드</h2><div class="briefingRule"><b>오늘의 보스 · '+today.name+'</b><p class="tiny muted" style="margin:5px 0 0">'+today.type+' · HP 1000</p><p class="tiny">'+today.description+'</p></div><div class="briefingRule"><b>주간 출현 일정</b><p class="tiny" style="margin:5px 0">월·수·금·일: 말머리성운 (암흑성운)<br>화·목·토: 마귀할멈성운 (반사성운)</p></div><p class="briefingLead">보스는 기본 캐릭터보다 훨씬 크고, 7초마다 무작위 공격 패턴을 사용해. 공격 예고 범위에서 벗어나며 공략해!</p><div class="briefingRule"><b>혼자 도전</b><p class="tiny muted" style="margin:5px 0 0">보스 출현 경고를 확인한 뒤 단독으로 도전해.</p><button class="btn gold section" id="eventSoloStart" style="width:100%">⚔️ 솔로 보스전 시작</button></div><div class="briefingRule"><b>친구와 협동</b><p class="tiny muted" style="margin:5px 0 0">방장이 협동 방을 만들고 6자리 코드를 공유해. 승리하면 참가자 모두 성운 에너지 1개를 받아.</p><div class="grid2 section"><button class="btn section" id="eventHostRoom" type="button">협동 방 만들기</button><button class="btn secondary section" id="eventJoinRoom" type="button">코드로 참가</button></div></div>');
  $('eventSoloStart').onclick=showSoloEventWarning;
  $('eventHostRoom').onclick=()=>{closeModal();createRoom(true);};
  $('eventJoinRoom').onclick=()=>{modal('<div class="eyebrow">JOIN EVENT RAID</div><h2>친구의 이벤트 방 참가</h2><p class="tiny muted">방장이 공유한 6자리 코드를 입력해 줘.</p><input class="field section" id="eventRoomCode" inputmode="numeric" maxlength="6" placeholder="6자리 방 코드"><button class="btn section" id="eventJoinConfirm" style="width:100%">협동 방 참가</button>');$('modalClose').style.display='';$('eventJoinConfirm').onclick=()=>{const code=String($('eventRoomCode').value||'').replace(/\D/g,'').slice(0,6);if(code.length!==6){alert('6자리 방 코드를 입력해 줘.');return;}$('roomInput').value=code;closeModal();joinRoom(true);};};
 }
+
 function showSoloEventWarning(){
- modal('<div class="eyebrow" style="color:#ff879d">⚠️ BOSS RAID WARNING</div><h2 style="font-size:28px;margin-top:9px">거대 보스 출현 경고</h2><p class="briefingLead">이벤트 구역에서 <b>태초의 거신</b>이 나타난다. 보스의 체력은 <b style="color:#ff899e">1000 HP</b>야.</p><div class="briefingRule"><b>전투 전 확인</b><ul class="briefingList"><li>보스에게 가까이 가면 강력한 공격을 준비해.</li><li>붉은 공격 예고가 보이면 이동해서 공격 범위를 벗어나.</li><li>일반 공격과 속성 스킬을 활용해 보스의 체력을 0으로 만들어.</li><li>제한 시간은 180초이며, 내 체력이 0이 되거나 시간이 끝나면 실패야.</li></ul></div><div class="row section"><button class="btn secondary" id="eventWarningCancel" type="button" style="flex:1">취소</button><button class="btn danger" id="eventWarningAccept" type="button" style="flex:1">위험을 확인하고 시작</button></div>');
- $('modalClose').style.display='none';
- $('eventWarningCancel').onclick=()=>{closeModal();};
+ const boss=getTodayBossSpec();
+ modal('<div class="eyebrow" style="color:#ff879d">⚠️ NEBULA BOSS WARNING</div><h2 style="font-size:28px;margin-top:9px">'+boss.name+' 출현 경고</h2><p class="briefingLead">'+boss.type+' <b>'+boss.name+'</b>이 나타난다. 보스 체력은 <b style="color:#ff899e">1000 HP</b>야.</p><div class="briefingRule"><b>전투 전 확인</b><ul class="briefingList"><li>보스는 기본 캐릭터보다 훨씬 크고, 7초마다 무작위 공격을 사용해.</li><li>공격 전 붉거나 푸른 범위가 표시되면 즉시 이동해 피해야 해.</li><li>일반 공격과 속성 스킬을 활용해 보스 체력을 0으로 만들어.</li><li>승리 보상: 승리 에너지 15개, 속성 연구 에너지 10개, 성운 에너지 1개.</li><li>제한 시간은 180초이며, 체력이 0이 되거나 시간이 끝나면 실패야.</li></ul></div><div class="row section"><button class="btn secondary" id="eventWarningCancel" type="button" style="flex:1">취소</button><button class="btn danger" id="eventWarningAccept" type="button" style="flex:1">위험을 확인하고 시작</button></div>');
+ $('modalClose').style.display='none';$('eventWarningCancel').onclick=()=>{closeModal();};
  $('eventWarningAccept').onclick=()=>{closeModal();startMatch('cpu',null,null,null,1,{eventBoss:true});};
 }
+
 function renderTutorialStep(){
  if(!tutorialSession)return;
  const step=TUTORIAL_STEPS[tutorialStepIndex];if(!step)return;
@@ -2075,10 +2123,9 @@ function finishTutorial(){
 }
 function showMatchBriefing(){
  if(eventModeActive){
-  modal('<div class="eyebrow">EVENT BOSS · READY CHECK</div><h2 style="font-size:27px;margin-top:9px">태초의 거신 · 1000 HP</h2><p class="briefingLead">보스가 플레이어를 추적해. 붉은 예고가 시작되면 공격 범위 밖으로 이동하고, 빈틈에 기본 공격과 속성 스킬을 사용해.</p><div class="briefingRule"><b>🎮 전투 규칙</b><ul class="briefingList"><li>공격 버튼 또는 F로 기본 공격을 해. 보스전에서는 공격 재사용 대기가 짧아져.</li><li>속성 능력 버튼 또는 Q로 보스에게 추가 피해를 줄 수 있어.</li><li>보스가 공격을 준비하는 동안 멀리 이동해 피해야 해.</li><li>보스 HP가 0이면 승리, 플레이어 전원이 탈락하거나 180초가 지나면 실패야.</li></ul></div><div id="briefingStatus" class="notice section">준비 상태를 확인해 줘.</div><button class="btn section" id="briefingConfirm" style="width:100%">확인하고 시작</button>');
-  $('modalClose').style.display='none';
-  $('briefingConfirm').onclick=confirmMatchReady;
-  updateBriefingStatus();return;
+  const bossName=world?.boss?.name||getTodayBossSpec().name;
+  modal('<div class="eyebrow">NEBULA BOSS · READY CHECK</div><h2 style="font-size:27px;margin-top:9px">'+bossName+' · 1000 HP</h2><p class="briefingLead">거대한 성운 보스가 플레이어를 추적해. 7초마다 무작위 공격을 예고하므로 범위 밖으로 이동하고, 빈틈에 기본 공격과 속성 스킬을 사용해.</p><div class="briefingRule"><b>전투 규칙</b><ul class="briefingList"><li>기본 공격과 속성 스킬로 보스에게 피해를 줘.</li><li>7초마다 무작위 공격이 시작되며, 공격 예고를 보고 범위 밖으로 이동해.</li><li>보스 HP가 0이면 승리, 모든 플레이어가 탈락하거나 180초가 지나면 실패야.</li></ul></div><div id="briefingStatus" class="notice section">준비 상태를 확인해 줘.</div><button class="btn section" id="briefingConfirm" style="width:100%">확인하고 시작</button>');
+  $('modalClose').style.display='none';$('briefingConfirm').onclick=confirmMatchReady;updateBriefingStatus();return;
  }
  if(tutorialSession){
   modal('<div class="eyebrow">FIRST VISIT · TUTORIAL</div><h2 style="font-size:27px;margin-top:9px">CPU 봇과 함께 아레나를 익혀 보자!</h2><p class="briefingLead">첫 입장을 환영해. 곧 연습용 봇과 대전이 시작돼. 전투 화면 위 안내창에서 에너지 구슬, 관측소, 장애구역, 스킬과 환경 경보를 차례대로 설명할게.</p><div class="briefingRule"><b>🎮 조작 방법</b><ul class="briefingList"><li>이동: 화면 방향키 또는 조이스틱 · 키보드 WASD / 방향키</li><li>수집 펄스: 버튼 또는 Space</li><li>속성 능력: 버튼 또는 Q</li><li>공격: 버튼 또는 F</li></ul></div><div id="briefingStatus" class="notice section">튜토리얼은 CPU 연습전으로 진행돼.</div><button class="btn section" id="briefingConfirm" style="width:100%">튜토리얼 전투 시작</button>');
@@ -2393,13 +2440,13 @@ function finishHost(result,winnerSlot){
 function finishClient(result,eventBoss=false){
  if(matchEnded)return;matchEnded=true;if(raf)cancelAnimationFrame(raf);
  if(!eventBoss)recordPromotionMatchResult(result,S.attr);
- if(result==='win'){matchVictoryReward=eventBoss?15:Math.floor(Math.random()*11)+10;S.wallet+=matchVictoryReward;S.wins++;addResearchEnergy(S.attr,10);}
+ if(result==='win'){matchVictoryReward=eventBoss?15:Math.floor(Math.random()*11)+10;S.wallet+=matchVictoryReward;S.wins++;addResearchEnergy(S.attr,10);if(eventBoss)S.nebulaEnergy=Math.max(0,Number(S.nebulaEnergy)||0)+1;}
  else if(result==='lose')S.losses++;
  save();renderAll();if(!battleExitRequested)showResult(result);recordResult(result);
 }
 function finishEventBoss(result){
  if(matchEnded)return;matchEnded=true;world.ended=true;if(simTimer)clearInterval(simTimer);simTimer=null;if(raf){cancelAnimationFrame(raf);raf=0;}
- if(result==='win'){matchVictoryReward=15;S.wallet+=matchVictoryReward;S.wins++;addResearchEnergy(S.attr,10);}else if(result==='lose')S.losses++;
+ if(result==='win'){matchVictoryReward=15;S.wallet+=matchVictoryReward;S.wins++;addResearchEnergy(S.attr,10);S.nebulaEnergy=Math.max(0,Number(S.nebulaEnergy)||0)+1;}else if(result==='lose')S.losses++;
  save();renderAll();
  if(battleMode==='onlineHost')(room.participants||[]).forEach(part=>{if(part.conn&&part.conn.open){try{part.conn.send({type:'matchEnd',result,eventBoss:true});}catch(e){}}});
  if(!battleExitRequested)showResult(result);recordResult(result);
@@ -2436,12 +2483,14 @@ function showPlayerElimination(){
  presentBattleResult('lose','체력이 모두 소진되어 탈락했어. 관전 버튼을 눌러 살아 있는 플레이어를 선택할 수 있어.',living.length>0);
 }
 function showResult(result){
+ const bossName=world?.boss?.name||'성운 보스';
  const msg=result==='win'
-  ?(eventModeActive?`태초의 거신을 쓰러뜨렸어! 승리 에너지 ${matchVictoryReward}개와 속성 연구 에너지 10을 받았어.`:battleMode==='cpu'?'연습장 승리! 승리 에너지는 지급되지 않아. 속성 연구 에너지 1을 받았어.':`친구 대전 승리! 승리 에너지 ${matchVictoryReward}개와 속성 연구 에너지 10을 받았어.`)
+  ?(eventModeActive?bossName+'을 쓰러뜨렸어! 승리 에너지 '+matchVictoryReward+'개, 속성 연구 에너지 10개, 성운 에너지 1개를 받았어.':battleMode==='cpu'?'연습장 승리! 승리 에너지는 지급되지 않아. 속성 연구 에너지 1을 받았어.':'친구 대전 승리! 승리 에너지 '+matchVictoryReward+'개와 속성 연구 에너지 10을 받았어.')
   :result==='draw'?'동점이야. 다음 대전에서 승부를 가려 보자.'
-  :(eventModeActive?'태초의 거신에게 패배했어. 장비를 점검하고 다시 도전해 봐.':'아쉽지만 이번 대전에서 패배했어. 다시 도전해 봐.');
+  :(eventModeActive?bossName+'에게 패배했어. 장비를 점검하고 다시 도전해 봐.':'아쉽지만 이번 대전에서 패배했어. 다시 도전해 봐.');
  presentBattleResult(result,msg,false);
 }
+
 function openSpectatorChooser(){
  if(!world||matchEnded)return;
  const living=world.players.filter(p=>p.hp>0&&p.slot!==side);
@@ -2904,7 +2953,7 @@ function init(){
  $('logout').onclick=()=>{if(confirm('현재 기기에서 닉네임을 로그아웃할까?')){endTelemetrySession();adminToken=null;normalStateBackup=null;try{localStorage.removeItem(LAST_PROFILE_KEY)}catch(e){}S=DEFAULTS();selectedStarter='chem';$('nickname').value='';show('welcome');renderStarter();renderAll();}};
  $('drawOne').onclick=$('drawOne2').onclick=()=>draw(1);$('drawTen').onclick=$('drawTen2').onclick=()=>draw(10);
  $('createRoom').onclick=createRoom;$('joinRoom').onclick=joinRoom;$('startOnline').onclick=startOnline;$('copyRoom').onclick=copyRoom;$('leaveRoom').onclick=()=>{disconnectRoom();};
- $('solo').onclick=()=>startMatch('cpu');$('eventModeOpen').onclick=openEventModeWindow;$('modalClose').onclick=closeModal;$('resultExit').onclick=returnFromBattleResult;$('resultSpectate').onclick=openSpectatorChooser;
+ $('solo').onclick=()=>startMatch('cpu');$('eventModeOpen').onclick=openEventModeWindow;$('shopOpenBtn').onclick=openShop;$('shopBack').onclick=()=>{show('home');renderAll();};$('shopBuyVictory').onclick=buyShopVictoryEnergy;$('modalClose').onclick=closeModal;$('resultExit').onclick=returnFromBattleResult;$('resultSpectate').onclick=openSpectatorChooser;
  $('adminExit').onclick=()=>{adminToken=null;if(normalStateBackup){S=normalStateBackup;normalStateBackup=null;renderAll();show(S.nick?'home':'welcome');}else show('welcome');};
  $('adminBag').onclick=openBag;$('adminGrantBigBang').onclick=grantAdminBigBang;$('adminTest').onclick=()=>{const card=CARD_BY_ID[$('adminWeapon').value];if(card){closeModal();startMatch('cpu',null,card);}};
  $('refreshRecords').onclick=loadRecords;bindControls();
