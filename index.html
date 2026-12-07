@@ -720,6 +720,7 @@ body.lobby-active.lobby-tier-expert::after{background:conic-gradient(from 20deg 
   <div class="panel"><h2>내 캐릭터</h2><div id="profile"></div><div id="lobbyThemeProgress" class="lobbyThemeProgress section" role="status" aria-live="polite"></div><div class="section"><h3>속성 캐릭터 선택</h3><div class="grid2" id="classSwitch"></div></div><div class="section"><h3>속성 단계 업그레이드</h3><div id="upgradeList"></div></div></div>
   <div class="panel"><h2>친구와 온라인 대전</h2><p class="sub tiny">6자리 방 코드로 최대 4명이 함께 접속해.</p><div class="row"><button class="btn" id="createRoom">＋ 방 만들기</button><input class="field" id="roomInput" maxlength="6" inputmode="numeric" placeholder="6자리 코드" style="max-width:140px"><button class="btn secondary" id="joinRoom">참가</button></div>
    <div id="roomPanel" class="card section"><div class="muted tiny">연결 상태</div><div id="roomStatus" class="section tiny">대기 중</div><div id="roomCodeView" class="roomCode hidden"></div><div class="row section"><button class="btn gold hidden" id="startOnline">대전 시작</button><button class="btn secondary hidden" id="copyRoom">코드 복사</button><button class="btn danger hidden" id="leaveRoom">방 나가기</button></div></div>
+   <div class="card section"><div class="eyebrow">SPECIAL EVENT</div><h3 style="margin:6px 0">🌌 이벤트 모드</h3><p class="tiny muted">혼자 거대 보스에 도전하거나 친구들과 힘을 합쳐 보스를 공략해.</p><button class="btn gold" id="eventModeOpen" type="button">이벤트 모드 열기</button></div>
    <div class="row section"><button class="btn secondary" id="solo">🤖 CPU 연습전</button><span class="tiny muted">혼자서 조작과 스킬을 익힐 수 있어.</span></div>
    <div class="notice section">무료 PeerJS 신호 서버를 통해 방 연결을 시도해. 공유기·학교 네트워크에 따라 연결이 제한되면 CPU 연습전을 이용하거나 다른 네트워크에서 시도해.</div>
   </div>
@@ -729,7 +730,7 @@ body.lobby-active.lobby-tier-expert::after{background:conic-gradient(from 20deg 
 <section id="bagView" class="hidden"><div class="row"><button class="btn secondary" id="bagBack">← 로비</button><h1 class="heroTitle" style="font-size:32px">🎒 아이템 보관함</h1></div><div class="panel section"><div class="tabs" id="bagTabs"></div><div class="tiny muted section" id="bagCount"></div><div id="fusionWorkbench" class="hidden section"></div><div class="grid3 section" id="bagItems"></div></div></section>
 <section id="gachaView" class="hidden"><div class="row"><button class="btn secondary" id="gachaBack">← 로비</button><h1 class="heroTitle" style="font-size:32px">🎲 기술 카드 연구소</h1></div><div class="panel section"><div class="row"><button class="btn" id="drawOne2">1회 뽑기 · 10⚡</button><button class="btn gold" id="drawTen2">10회 뽑기 · 100⚡ (+10⚡)</button></div><div class="probabilityPanel section"><b>🎲 등급별 출현 확률 (뽑기 1회마다 독립 적용)</b><div class="probabilityRows"><div><span>기본 등급</span><b>77.922%</b></div><div><span>응용 등급</span><b>17.982%</b></div><div><span>심화 등급</span><b>3.996%</b></div><div class="killerProbability"><span>킬러 · 블랙홀</span><b>0.05%</b></div><div class="killerProbability"><span>킬러 · 뉴트론스타</span><b>0.05%</b></div></div><div class="killerRevealDetails"><div><b>블랙홀</b><span>전 상대 강제 흡인 · 펄스 에너지 소멸 · 이동 속도 10초간 50% 감소 · 자신 최대 체력의 50% 회복 · 기본 공격 피해 10초간 2 감소</span></div><div><b>뉴트론스타</b><span>가장자리 4방향 중 무작위 3방향 발사 · 무작위 상대 현재 체력 50% 감소 · 자신 펄스 에너지 +5 · 이동 속도 10초간 50% 증가 · 기본 공격 피해 10초간 2 감소</span></div><p>두 카드 모두 재사용 대기시간 25초 · 전 속성 공용</p></div><p class="tiny muted">킬러 카드 전체 확률 0.1% · 두 카드는 전 속성 공용이야. 10회 뽑기는 각 회차의 확률이 동일하며, 킬러 카드 1장 이상을 얻을 확률은 약 0.996%야.</p></div><div class="feed section" id="gachaResult"></div><h3 class="section">기술 장비 도감</h3><div class="grid3" id="catalog"></div></div></section>
 <section id="battleView" class="hidden">
- <div class="battleTop"><div><div class="eyebrow">LIVE SCIENCE ARENA</div><b id="battleTitle">1 VS 1 MATCH</b><div class="tiny muted" id="battleMode">대전 중</div></div><div class="statPill">⏱ <b id="timer">90</b>s</div><div class="statPill" title="대전 중 수집한 구슬로 올라가는 경기 점수"><span class="pulseEnergyDot" aria-hidden="true"></span> 펄스 에너지　🔵 <b id="scoreMe">0</b>　|　🔴 <b id="scoreFoe">0</b></div><div class="statPill hpStat" id="hpMeWrap">내 HP <b class="healthNumber" id="hpMe">100</b><span class="hpTrack"><i id="hpMeBar"></i></span></div><div class="statPill hpStat" id="hpFoeWrap">상대 HP <b class="healthNumber" id="hpFoe">100</b><span class="hpTrack"><i id="hpFoeBar"></i></span></div><div class="statPill resourceStat" title="속성 캐릭터의 단계 승급에 사용하는 에너지">🧪 속성 연구 에너지 <b id="energyMe">0</b></div><button class="btn secondary small" id="quitBattle">나가기</button></div>
+ <div class="battleTop"><div><div class="eyebrow">LIVE SCIENCE ARENA</div><b id="battleTitle">1 VS 1 MATCH</b><div class="tiny muted" id="battleMode">대전 중</div></div><div class="statPill">⏱ <b id="timer">90</b>s</div><div class="statPill" id="pulseScorePill" title="대전 중 수집한 구슬로 올라가는 경기 점수"><span class="pulseEnergyDot" aria-hidden="true"></span> 펄스 에너지　🔵 <b id="scoreMe">0</b>　|　🔴 <b id="scoreFoe">0</b></div><div class="statPill hpStat" id="hpMeWrap">내 HP <b class="healthNumber" id="hpMe">100</b><span class="hpTrack"><i id="hpMeBar"></i></span></div><div class="statPill hpStat" id="hpFoeWrap"><span id="hpFoeLabel">상대 HP</span> <b class="healthNumber" id="hpFoe">100</b><span class="hpTrack"><i id="hpFoeBar"></i></span></div><div class="statPill resourceStat" title="속성 캐릭터의 단계 승급에 사용하는 에너지">🧪 속성 연구 에너지 <b id="energyMe">0</b></div><button class="btn secondary small" id="quitBattle">나가기</button></div>
  <div id="stationWarning" class="stationWarning hidden" role="alert" aria-live="assertive"><span class="warningIcon">⚠️</span><div><span id="stationWarningText">내 거점이 점령당하고 있어!</span><small>거점으로 이동해 상대의 점령을 저지해!</small></div></div>
  <div id="tutorialPanel" class="tutorialPanel hidden" aria-live="polite">
   <div class="tutorialText"><div id="tutorialStep" class="tutorialStep">NEW PLAYER GUIDE · 1/7</div><h3 id="tutorialTitle" class="tutorialTitle">아레나에 온 걸 환영해!</h3><p id="tutorialBody" class="tutorialBody"></p></div>
@@ -1153,7 +1154,7 @@ const DAILY_QUEST_POOL=[
 let S=DEFAULTS(), selectedStarter='chem', currentTab='all', activeView='splashScreen';
 let peer=null, conn=null, room={mode:null,code:null,isHost:false,connected:false,participants:[],clientSlot:2,ready:false};
 let splashTimer=null,tutorialSession=false,tutorialStepIndex=0;
-let world=null, side=1, battleMode=null, simTimer=null, raf=0, lastFrame=0, lastDrawAt=0, hudRenderTimer=0, arenaBackgroundCanvas=null, arenaBackgroundWidth=0, arenaBackgroundHeight=0, localInput={up:false,down:false,left:false,right:false}, pointerInput=null, joystickPointerId=null, joystickTouchId=null, joystickSource=null, controlMode='joystick', joystickActive=false, matchEnded=false, matchVictoryReward=0, spectatorMode=false, spectatorTarget=null, eliminationShown=false, battleExitRequested=false, adminToken=null, adminOverride=null, normalStateBackup=null, telemetryEnabled=false, telemetrySessionOpen=false, telemetrySessionId='', telemetryMatchRecorded=false;
+let world=null, side=1, battleMode=null, simTimer=null, raf=0, lastFrame=0, lastDrawAt=0, hudRenderTimer=0, arenaBackgroundCanvas=null, arenaBackgroundWidth=0, arenaBackgroundHeight=0, localInput={up:false,down:false,left:false,right:false}, pointerInput=null, joystickPointerId=null, joystickTouchId=null, joystickSource=null, controlMode='joystick', joystickActive=false, matchEnded=false, matchVictoryReward=0, eventModeActive=false, spectatorMode=false, spectatorTarget=null, eliminationShown=false, battleExitRequested=false, adminToken=null, adminOverride=null, normalStateBackup=null, telemetryEnabled=false, telemetrySessionOpen=false, telemetrySessionId='', telemetryMatchRecorded=false;
 let launchState={localReady:false,remoteReady:false,countdownStarted:false},countdownInterval=null,countdownTimeout=null;
 const canvas=()=> $('arena');
 function cleanNick(v){return String(v||'').trim().replace(/[<>]/g,'').slice(0,12)}
@@ -1172,7 +1173,7 @@ function telemetryUuid(){
 }
 function sendTelemetry(eventType,options={}){
  if(!telemetryEnabled||!S.nick||!telemetrySessionId)return;
- const modes=['cpu','onlineHost','onlineClient'];
+ const modes=['cpu','onlineHost','onlineClient','eventSolo','eventCoop'];
  const attrs=['chem','phys','earth','bio'];
  const results=['win','loss','draw','abandoned'];
  const mode=modes.includes(options.mode)?options.mode:'cpu';
@@ -1776,7 +1777,7 @@ function renderRoom(){
  if(room.code){$('roomCodeView').textContent=room.code;$('roomCodeView').classList.remove('hidden');$('copyRoom').classList.remove('hidden');$('leaveRoom').classList.remove('hidden')}
  else{$('roomCodeView').classList.add('hidden');$('copyRoom').classList.add('hidden');$('leaveRoom').classList.add('hidden')}
  const count=(room.participants||[]).length;
- if(room.isHost&&count>0){$('startOnline').classList.remove('hidden');$('startOnline').textContent='대전 시작 · '+(count+1)+'명'}
+ if(room.isHost&&count>0){$('startOnline').classList.remove('hidden');$('startOnline').textContent=(room.eventMode?'보스 이벤트 시작 · ':'대전 시작 · ')+(count+1)+'명'}
  else $('startOnline').classList.add('hidden');
 }
 function setRoomStatus(html){$('roomStatus').innerHTML=html}
@@ -1821,7 +1822,7 @@ function makePeer(id){
   });
  });
 }
-async function createRoom(){
+async function createRoom(eventMode=false){
  if(peer)disconnectRoom();
  setRoomStatus('<span class="statusDot"></span>방을 만들고 있어…');
  let lastError=null;
@@ -1830,7 +1831,7 @@ async function createRoom(){
   try{
    const newPeer=await makePeer('sa'+code);
    peer=newPeer;
-   room={mode:'host',code,isHost:true,connected:false,participants:[],clientSlot:1,ready:false};conn=null;
+   room={mode:'host',code,isHost:true,connected:false,participants:[],clientSlot:1,ready:false,eventMode:!!eventMode};conn=null;
    peer.on('connection',c=>bindConnection(c,true));
    renderRoom();$('roomInput').value='';
    setRoomStatus('방 생성 완료 · 현재 1/4명<div class="tiny muted">방 코드를 최대 세 명에게 공유해 줘.</div>');
@@ -1852,14 +1853,14 @@ async function createRoom(){
  peer=null;room={mode:null,code:null,isHost:false,participants:[],clientSlot:2,ready:false};renderRoom();
  setRoomStatus('방 생성 실패 · '+escapeHtml(peerErrorMessage(lastError)));
 }
-async function joinRoom(){
+async function joinRoom(eventMode=false){
  const code=String($('roomInput').value||'').replace(/\D/g,'').slice(0,6);
  if(code.length!==6){alert('6자리 방 코드를 입력해 줘.');return;}
  if(peer)disconnectRoom();
  setRoomStatus('<span class="statusDot"></span>방에 접속하는 중…');
  try{
   peer=await makePeer(null);
-  room={mode:'client',code,isHost:false,connected:false,participants:[],clientSlot:2,ready:false};
+  room={mode:'client',code,isHost:false,connected:false,participants:[],clientSlot:2,ready:false,eventMode:!!eventMode};
   conn=peer.connect('sa'+code,{reliable:true,serialization:'json'});
   bindConnection(conn,false);renderRoom();
  }catch(e){peer=null;conn=null;room={mode:null,code:null,isHost:false,participants:[],clientSlot:2};setRoomStatus('접속 실패: '+escapeHtml(e.message||e.type||'연결 오류'));}
@@ -1940,7 +1941,7 @@ function handlePeerData(m,isHost,c){
 }
 function disconnectRoom(){
  try{if(conn)conn.close();if(peer)peer.destroy();}catch{}
- peer=null;conn=null;room={mode:null,code:null,isHost:false,connected:false,participants:[],clientSlot:2,ready:false};renderRoom();setRoomStatus('대기 중');
+ peer=null;conn=null;room={mode:null,code:null,isHost:false,connected:false,participants:[],clientSlot:2,ready:false,eventMode:false};renderRoom();setRoomStatus('대기 중');
 }
 function allRemoteReady(){return (room.participants||[]).length>0&&room.participants.every(p=>p.ready);}
 function broadcastReadiness(){
@@ -1956,7 +1957,7 @@ function startOnline(){
  room.participants.forEach(p=>{p.ready=false;});
  const profiles=room.participants.slice().sort((a,b)=>a.slot-b.slot).map(p=>({...p.profile,slot:p.slot}));
  startMatch('onlineHost',profiles);
- room.participants.forEach(p=>{if(p.conn&&p.conn.open)p.conn.send({type:'matchStart',world:world,slot:p.slot});});
+ room.participants.forEach(p=>{if(p.conn&&p.conn.open)p.conn.send({type:'matchStart',world:world,slot:p.slot,eventMode:!!world.boss});});
 }
 function copyRoom(){if(room.code)navigator.clipboard?.writeText(room.code).then(()=>setRoomStatus('방 코드를 복사했어.')).catch(()=>alert('방 코드: '+room.code));}
 function equippedFor(attr){const id=S.equipped[attr];return CARD_BY_ID[id]||null}
@@ -1985,12 +1986,12 @@ function removeEliminatedPlayerStations(){
  if(!world||!Array.isArray(world.players))return;
  world.players.filter(player=>player.hp<=0).forEach(removePlayerStation);
 }
-function startMatch(mode,opponent=null,cardOverride=null,sharedWorld=null,clientSlot=2){
+function startMatch(mode,opponent=null,cardOverride=null,sharedWorld=null,clientSlot=2,options={}){
  if(simTimer)clearInterval(simTimer);
  if(countdownInterval)clearInterval(countdownInterval);
  if(countdownTimeout)clearTimeout(countdownTimeout);
  if(raf)cancelAnimationFrame(raf);
- battleMode=mode;side=mode==='onlineClient'?clientSlot:1;matchEnded=false;matchVictoryReward=0;telemetryMatchRecorded=false;lastDrawAt=0;hudRenderTimer=0;spectatorMode=false;spectatorTarget=null;eliminationShown=false;battleExitRequested=false;document.body.classList.remove('spectator-view');$('resultScreen').classList.add('hidden');$('resultSpectateOptions').classList.add('hidden');
+ battleMode=mode;eventModeActive=!!options.eventBoss||!!sharedWorld?.boss||(mode==='onlineHost'&&!!room.eventMode);side=mode==='onlineClient'?clientSlot:1;matchEnded=false;matchVictoryReward=0;telemetryMatchRecorded=false;lastDrawAt=0;hudRenderTimer=0;spectatorMode=false;spectatorTarget=null;eliminationShown=false;battleExitRequested=false;document.body.classList.remove('spectator-view');$('resultScreen').classList.add('hidden');$('resultSpectateOptions').classList.add('hidden');
  launchState={localReady:false,remoteReady:false,countdownStarted:false};
  localInput={up:false,down:false,left:false,right:false};
  const overrideAttr=cardOverride?(cardOverride.attr==='all'?S.attr:cardOverride.attr):S.attr;
@@ -1999,17 +2000,19 @@ function startMatch(mode,opponent=null,cardOverride=null,sharedWorld=null,client
  const baseForAttr=attr=>{const pos=STATION_LAYOUT[attr]||{x:900,y:550};return [pos.x,pos.y];};
  const newPlayers=[createPlayer(meProfile,1,...baseForAttr(meProfile.attr))];
  foeProfiles.forEach((profile,i)=>{const slot=Number(profile.slot)||i+2;newPlayers.push(createPlayer(profile,slot,...baseForAttr(profile.attr)));});
- if(mode==='cpu'&&!foeProfiles.length){
+ if(mode==='cpu'&&!foeProfiles.length&&!eventModeActive){
   const attr=ORDER[(ORDER.indexOf(meProfile.attr)+1+Math.floor(Math.random()*3))%4];
   newPlayers.push(createPlayer({nick:'ARENA BOT',attr:attr,tier:Math.floor(Math.random()*2),cardId:null},2,...baseForAttr(attr),true));
  }
  world=sharedWorld||{width:1800,height:1100,time:90,players:newPlayers,orbs:[],skillEffects:[],stations:Array.from(new Set(newPlayers.map(player=>player.attr)),createAttributeStation).filter(Boolean),hazards:[{id:'acid',x:520,y:700,r:65,phase:0,type:'acid'},{id:'thermal1',x:900,y:520,r:70,phase:0,type:'thermal'},{id:'thermal2',x:1300,y:800,r:75,phase:2,type:'thermal'},{id:'thermal3',x:300,y:350,r:60,phase:1,type:'thermal'},{id:'acid2',x:1500,y:420,r:58,phase:2,type:'acid'}],tick:0,eventSchedule:makeEventSchedule(),eventIndex:0,activeEvent:null,ended:false,playerContact:false,collisionContacts:{}};
- if(!sharedWorld){for(let i=0;i<5;i++)spawnOrb();}
- $('battleTitle').textContent=mode==='cpu'?'CPU PRACTICE':(mode==='onlineHost'||mode==='onlineClient'?'MULTIPLAYER MATCH':'FRIEND MATCH');
- $('battleMode').textContent=mode==='cpu'?'CPU 연습전 · 90초':(mode==='onlineHost'||mode==='onlineClient'?'온라인 최대 4명 대전 · 90초':'실시간 1:1 대전 · 90초');
- $('combatLog').textContent='대전 준비 중';
- $('scienceTip').textContent='16점 선취 또는 90초 종료 시 1등이 승리해. HP가 0이면 탈락해. 환경 경보는 무작위로 두 번 발생하고, 보호 속성이 아닌 캐릭터는 5초 동안 움직이면 즉시 탈락해.';
- show('battleView');$('countdownOverlay').classList.add('hidden');$('eventOverlay').classList.add('hidden');$('tutorialPanel').classList.add('hidden');sendTelemetry('match_start',{mode,attribute:meProfile.attr});
+ if(eventModeActive){const cx=900,cy=550;newPlayers.forEach((player,index)=>{const angle=Math.PI+(Math.PI*2*index/Math.max(1,newPlayers.length));player.x=clamp(cx+Math.cos(angle)*270,70,1730);player.y=clamp(cy+Math.sin(angle)*205,70,1030);});}
+ world=sharedWorld||{width:1800,height:1100,time:eventModeActive?180:90,players:newPlayers,orbs:[],skillEffects:[],boss:eventModeActive?createEventBoss():null,stations:eventModeActive?[]:Array.from(new Set(newPlayers.map(player=>player.attr)),createAttributeStation).filter(Boolean),hazards:eventModeActive?[]:[{id:'acid',x:520,y:700,r:65,phase:0,type:'acid'},{id:'thermal1',x:900,y:520,r:70,phase:0,type:'thermal'},{id:'thermal2',x:1300,y:800,r:75,phase:2,type:'thermal'},{id:'thermal3',x:300,y:350,r:60,phase:1,type:'thermal'},{id:'acid2',x:1500,y:420,r:58,phase:2,type:'acid'}],tick:0,eventSchedule:eventModeActive?[]:makeEventSchedule(),eventIndex:0,activeEvent:null,ended:false,playerContact:false,collisionContacts:{}};
+ if(!sharedWorld){for(let i=0;i<(eventModeActive?8:5);i++)spawnOrb();}
+ $('battleTitle').textContent=eventModeActive?'🌌 EVENT BOSS RAID':(mode==='cpu'?'CPU PRACTICE':(mode==='onlineHost'||mode==='onlineClient'?'MULTIPLAYER MATCH':'FRIEND MATCH'));
+ $('battleMode').textContent=eventModeActive?(mode==='cpu'?'솔로 보스전 · 180초':'친구 협동 보스전 · 180초'):(mode==='cpu'?'CPU 연습전 · 90초':(mode==='onlineHost'||mode==='onlineClient'?'온라인 최대 4명 대전 · 90초':'실시간 1:1 대전 · 90초'));
+ $('combatLog').textContent=eventModeActive?'태초의 거신 출현! 공격 예고를 피하면서 보스를 공략해.':'대전 준비 중';
+ $('scienceTip').textContent=eventModeActive?'보스 체력은 1000이야. 공격 버튼으로 타격하고 속성 스킬로 큰 피해를 줘. 보스의 붉은 공격 예고가 끝나기 전에 거리를 벌려!':'16점 선취 또는 90초 종료 시 1등이 승리해. HP가 0이면 탈락해. 환경 경보는 무작위로 두 번 발생하고, 보호 속성이 아닌 캐릭터는 5초 동안 움직이면 즉시 탈락해.';
+ show('battleView');$('countdownOverlay').classList.add('hidden');$('eventOverlay').classList.add('hidden');$('tutorialPanel').classList.add('hidden');sendTelemetry('match_start',{mode:eventModeActive?(mode==='cpu'?'eventSolo':'eventCoop'):mode,attribute:meProfile.attr});
  startRenderOnly();showMatchBriefing();
 }
 const TUTORIAL_STEPS=[
@@ -2042,6 +2045,19 @@ function startSplashLoading(){
   }
  },50);
 }
+function createEventBoss(){return {name:'태초의 거신',x:900,y:550,hp:1000,maxHp:1000,radius:82,attackCooldown:1.7,windup:0,slamFX:0,hitFlash:0,attackTarget:1};}
+function openEventModeWindow(){
+ modal('<div class="eyebrow">SPECIAL EVENT · CO-OP RAID</div><h2 style="font-size:27px;margin-top:9px">🌌 이벤트 모드</h2><p class="briefingLead">거대한 보스 <b>태초의 거신</b>이 등장해. 보스의 체력은 1000이며, 공격과 속성 스킬을 조합해 제한 시간 안에 쓰러뜨려야 해.</p><div class="briefingRule"><b>혼자 도전</b><p class="tiny muted" style="margin:5px 0 0">경고를 확인한 뒤 혼자 보스전에 입장해.</p><button class="btn gold section" id="eventSoloStart" style="width:100%">⚔️ 솔로 보스전 시작</button></div><div class="briefingRule"><b>친구와 협동</b><p class="tiny muted" style="margin:5px 0 0">방장이 방을 만들고 6자리 코드를 공유해. 친구는 이벤트 모드에서 해당 코드로 참가하면 함께 보스전에 입장할 수 있어.</p><div class="grid2 section"><button class="btn section" id="eventHostRoom" type="button">협동 방 만들기</button><button class="btn secondary section" id="eventJoinRoom" type="button">코드로 참가</button></div></div>');
+ $('eventSoloStart').onclick=showSoloEventWarning;
+ $('eventHostRoom').onclick=()=>{closeModal();createRoom(true);};
+ $('eventJoinRoom').onclick=()=>{modal('<div class="eyebrow">JOIN EVENT RAID</div><h2>친구의 이벤트 방 참가</h2><p class="tiny muted">방장이 공유한 6자리 코드를 입력해 줘.</p><input class="field section" id="eventRoomCode" inputmode="numeric" maxlength="6" placeholder="6자리 방 코드"><button class="btn section" id="eventJoinConfirm" style="width:100%">협동 방 참가</button>');$('modalClose').style.display='';$('eventJoinConfirm').onclick=()=>{const code=String($('eventRoomCode').value||'').replace(/\D/g,'').slice(0,6);if(code.length!==6){alert('6자리 방 코드를 입력해 줘.');return;}$('roomInput').value=code;closeModal();joinRoom(true);};};
+}
+function showSoloEventWarning(){
+ modal('<div class="eyebrow" style="color:#ff879d">⚠️ BOSS RAID WARNING</div><h2 style="font-size:28px;margin-top:9px">거대 보스 출현 경고</h2><p class="briefingLead">이벤트 구역에서 <b>태초의 거신</b>이 나타난다. 보스의 체력은 <b style="color:#ff899e">1000 HP</b>야.</p><div class="briefingRule"><b>전투 전 확인</b><ul class="briefingList"><li>보스에게 가까이 가면 강력한 공격을 준비해.</li><li>붉은 공격 예고가 보이면 이동해서 공격 범위를 벗어나.</li><li>일반 공격과 속성 스킬을 활용해 보스의 체력을 0으로 만들어.</li><li>제한 시간은 180초이며, 내 체력이 0이 되거나 시간이 끝나면 실패야.</li></ul></div><div class="row section"><button class="btn secondary" id="eventWarningCancel" type="button" style="flex:1">취소</button><button class="btn danger" id="eventWarningAccept" type="button" style="flex:1">위험을 확인하고 시작</button></div>');
+ $('modalClose').style.display='none';
+ $('eventWarningCancel').onclick=()=>{closeModal();};
+ $('eventWarningAccept').onclick=()=>{closeModal();startMatch('cpu',null,null,null,1,{eventBoss:true});};
+}
 function renderTutorialStep(){
  if(!tutorialSession)return;
  const step=TUTORIAL_STEPS[tutorialStepIndex];if(!step)return;
@@ -2058,6 +2074,12 @@ function finishTutorial(){
  $('combatLog').textContent='튜토리얼을 마쳤어! 이제 자유롭게 연습해 봐.';
 }
 function showMatchBriefing(){
+ if(eventModeActive){
+  modal('<div class="eyebrow">EVENT BOSS · READY CHECK</div><h2 style="font-size:27px;margin-top:9px">태초의 거신 · 1000 HP</h2><p class="briefingLead">보스가 플레이어를 추적해. 붉은 예고가 시작되면 공격 범위 밖으로 이동하고, 빈틈에 기본 공격과 속성 스킬을 사용해.</p><div class="briefingRule"><b>🎮 전투 규칙</b><ul class="briefingList"><li>공격 버튼 또는 F로 기본 공격을 해. 보스전에서는 공격 재사용 대기가 짧아져.</li><li>속성 능력 버튼 또는 Q로 보스에게 추가 피해를 줄 수 있어.</li><li>보스가 공격을 준비하는 동안 멀리 이동해 피해야 해.</li><li>보스 HP가 0이면 승리, 플레이어 전원이 탈락하거나 180초가 지나면 실패야.</li></ul></div><div id="briefingStatus" class="notice section">준비 상태를 확인해 줘.</div><button class="btn section" id="briefingConfirm" style="width:100%">확인하고 시작</button>');
+  $('modalClose').style.display='none';
+  $('briefingConfirm').onclick=confirmMatchReady;
+  updateBriefingStatus();return;
+ }
  if(tutorialSession){
   modal('<div class="eyebrow">FIRST VISIT · TUTORIAL</div><h2 style="font-size:27px;margin-top:9px">CPU 봇과 함께 아레나를 익혀 보자!</h2><p class="briefingLead">첫 입장을 환영해. 곧 연습용 봇과 대전이 시작돼. 전투 화면 위 안내창에서 에너지 구슬, 관측소, 장애구역, 스킬과 환경 경보를 차례대로 설명할게.</p><div class="briefingRule"><b>🎮 조작 방법</b><ul class="briefingList"><li>이동: 화면 방향키 또는 조이스틱 · 키보드 WASD / 방향키</li><li>수집 펄스: 버튼 또는 Space</li><li>속성 능력: 버튼 또는 Q</li><li>공격: 버튼 또는 F</li></ul></div><div id="briefingStatus" class="notice section">튜토리얼은 CPU 연습전으로 진행돼.</div><button class="btn section" id="briefingConfirm" style="width:100%">튜토리얼 전투 시작</button>');
   $('modalClose').style.display='none';
@@ -2125,6 +2147,16 @@ function teleportToStation(p){if(!p||!world||(p.teleportCooldown||0)>0)return;if
 function attackPlayer(p){
  if(!p||!world||p.hp<=0)return;
  if((p.attackCooldown||0)>0){$('combatLog').textContent='공격 재사용까지 '+p.attackCooldown.toFixed(1)+'초 남았어.';return;}
+ if(world.boss){
+  const boss=world.boss,distance=Math.hypot(boss.x-p.x,boss.y-p.y);
+  if(distance>boss.radius+48){$('combatLog').textContent='보스가 사거리 밖이야. 조금 더 가까이 이동해 줘!';return;}
+  const dealtDamage=28+(p.tier||0)*4;
+  p.attackFX={time:.62,duration:.62,attr:p.attr,angle:Math.atan2(boss.y-p.y,boss.x-p.x),distance:distance};
+  boss.hp=Math.max(0,boss.hp-dealtDamage);boss.hitFlash=.45;p.attackCooldown=1.35;
+  playGameSfx('attack');playGameSfx('hit');
+  $('combatLog').textContent='보스에게 '+dealtDamage+' 피해! 남은 보스 체력 '+Math.ceil(boss.hp)+' / 1000';
+  return;
+ }
  const target=world.players.filter(q=>q.slot!==p.slot&&q.hp>0).map(q=>({p:q,d:Math.hypot(q.x-p.x,q.y-p.y)})).filter(x=>x.d<=88).sort((a,b)=>a.d-b.d)[0];
  if(!target){$('combatLog').textContent='상대가 사거리 밖이야. 더 가까이 다가가 줘!';return;}
  const dx=target.p.x-p.x,dy=target.p.y-p.y;
@@ -2202,6 +2234,12 @@ function applyBigBangEffect(p,opponents){
  addUltimateEffect({type:'bigbang-flash',x:p.x,y:p.y,age:0,duration:1.85});
  return {pulled:blackhole.pulled,energyDrained:blackhole.energyDrained,neutron};
 }
+function damageEventBoss(p,amount,source='속성 스킬'){
+ const boss=world?.boss;if(!boss||!p)return 0;
+ const damage=Math.max(0,Math.round(Number(amount)||0));boss.hp=Math.max(0,boss.hp-damage);boss.hitFlash=.5;
+ $('combatLog').textContent=source+' 발동! 보스에게 '+damage+' 피해 · 남은 체력 '+Math.ceil(boss.hp)+' / 1000';
+ return damage;
+}
 function activateSkill(p){
  if(!p||p.cooldown>0||!world)return;
  const card=CARD_BY_ID[p.cardId]||CARDS.find(c=>c.attr===p.attr&&c.tier==='basic');if(!card)return;
@@ -2209,12 +2247,12 @@ function activateSkill(p){
  const kind=card.kind,opponents=world.players.filter(q=>q.slot!==p.slot&&q.hp>0),killer=card.tier==='killer',fxDuration=kind==='killer_bigbang'?3.6:killer?2.7:.9;
  p.activeName=card.name;p.activeTimer=killer?10:duration;p.skillNoticeTimer=killer?3.5:1.6;p.cooldown=cooldown(card);p.skillTier=tier;
  p.skillMotion=fxDuration;p.skillMotionDuration=fxDuration;p.skillMotionKind=kind;p.skillMotionColor=card.color||ATTR[p.attr].color;
- let blackholeTargetCount=0,blackholeEnergyDrained=0,neutronResult=null,bigBangResult=null;
- if(kind==='killer_blackhole'){const result=applyBlackholeEffect(p,opponents);blackholeTargetCount=result.pulled;blackholeEnergyDrained=result.energyDrained;playGameSfx('killerBlack');}
- else if(kind==='killer_neutronstar'){neutronResult=launchNeutronStar(p,opponents);playGameSfx('neutronStar');}
- else if(kind==='killer_bigbang'){bigBangResult=applyBigBangEffect(p,opponents);blackholeTargetCount=bigBangResult.pulled;blackholeEnergyDrained=bigBangResult.energyDrained;neutronResult=bigBangResult.neutron;playGameSfx('bigBang');}
+ let blackholeTargetCount=0,blackholeEnergyDrained=0,neutronResult=null,bigBangResult=null,bossDamage=0;
+ if(kind==='killer_blackhole'){const result=applyBlackholeEffect(p,opponents);blackholeTargetCount=result.pulled;blackholeEnergyDrained=result.energyDrained;playGameSfx('killerBlack');if(world.boss)bossDamage=damageEventBoss(p,145+tier*12,card.name);}
+ else if(kind==='killer_neutronstar'){neutronResult=launchNeutronStar(p,opponents);playGameSfx('neutronStar');if(world.boss)bossDamage=damageEventBoss(p,165+tier*12,card.name);}
+ else if(kind==='killer_bigbang'){bigBangResult=applyBigBangEffect(p,opponents);blackholeTargetCount=bigBangResult.pulled;blackholeEnergyDrained=bigBangResult.energyDrained;neutronResult=bigBangResult.neutron;playGameSfx('bigBang');if(world.boss)bossDamage=damageEventBoss(p,225+tier*15,card.name);}
  else{
-  opponents.forEach(q=>{q.hp=Math.max(0,q.hp*0.5);q.damageFlash=.55;});
+  opponents.forEach(q=>{q.hp=Math.max(0,q.hp*0.5);q.damageFlash=.55;});if(world.boss)bossDamage=damageEventBoss(p,68+tier*14,card.name);
   if(opponents.length)playGameSfx('hit');playGameSfx('skill');
   if(kind==='boost'){p.boost=duration;p.speedFactor=1.45+tier*.12;}
   if(kind==='shield')p.shield=duration;
@@ -2232,7 +2270,7 @@ function activateSkill(p){
    : kind==='killer_bigbang'
     ? `블랙홀 흡인 ${blackholeTargetCount}명 · 상대 펄스 에너지 ${blackholeEnergyDrained} 감소 · 중성자 광선으로 상대 전원 ${neutronResult?.displaced||0}명 넉백 배치 · 무작위 상대 ${neutronResult?.target?neutronResult.target.nick+' 현재 체력 50% 감소':'없음'} · 자신 최대 체력의 50% 회복 · 펄스 에너지 +${neutronResult?.energyGained||0} (현재 ${p.score}) · 이동 속도 10초간 50% 증가 · 기본 공격 피해 10초간 2 감소`
     : '상대의 남은 체력이 50% 감소했어.';
- $('combatLog').textContent=(kind==='killer_bigbang'?'🌌 ':ATTR[p.attr].icon+' ')+card.name+' 발동! '+resultText;
+ $('combatLog').textContent=(kind==='killer_bigbang'?'🌌 ':ATTR[p.attr].icon+' ')+card.name+' 발동! '+resultText+(world.boss?' · 보스 피해 '+bossDamage:'');
  if(activeView==='battleView')renderHud();
 }function collectPulse(p){
  if(!p||p.pulseCD>0)return;
