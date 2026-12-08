@@ -714,6 +714,22 @@ body.lobby-active main.wrap{max-width:1540px;padding:13px 15px 24px}
 @media(max-width:760px){#home.lobbyHome{padding:12px;border-radius:18px;min-height:0}.lobbySceneHeader{align-items:flex-start;flex-direction:column;gap:10px}.lobbyHeaderActions{width:100%;justify-content:space-between}.lobbyMenuButton{flex:1;min-width:0;min-height:51px;padding:5px 3px}.lobbyMenuButton>span{font-size:18px}.lobbyMenuButton small{font-size:8px}.lobbyMainGrid{grid-template-columns:1fr;gap:10px}.lobbyLeftColumn,.lobbyHeroColumn,.lobbyRightColumn{grid-column:auto;grid-row:auto}.lobbyHeroColumn{grid-row:1;padding:2px 4px 12px}.lobbyCenterScene{height:300px;min-height:260px}.lobbyExplorerFigure{height:210px;width:112px}.lobbyHeroCopy h2{font-size:27px}.lobbyRightColumn{display:flex}.lobbyLowerGrid{grid-template-columns:1fr}.lobbyDock{flex-wrap:wrap;padding:9px}.lobbyDockCaption{display:none}.lobbyDockLinks{flex:1;justify-content:center;gap:8px;font-size:9px}.lobbyDockStatus{font-size:8px}.lobbyResearchPanel .killerRevealDetails{grid-template-columns:1fr}.lobbyProfilePanel #profile .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}.lobbyResourceGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-height:620px) and (orientation:landscape) and (min-width:761px){body.lobby-active main.wrap{padding-top:7px}.lobbyContent{gap:10px}.lobbySceneHeader{padding-bottom:7px}.lobbyWordmark{font-size:25px}.lobbyMainGrid{grid-template-columns:minmax(190px,.78fr) minmax(250px,1fr) minmax(220px,.85fr);gap:9px}.lobbyGlassPanel{padding:10px}.lobbyCenterScene{height:230px;min-height:220px}.lobbyExplorerFigure{height:185px;width:98px}.lobbyHeroCopy h2{font-size:24px}.lobbyHeroCopy p{margin-bottom:7px}.lobbyMissionArt{min-height:66px}.lobbyLowerGrid{gap:9px}.lobbyDock{padding:7px 10px}}
 @media(prefers-reduced-motion:reduce){.lobbyMenuButton{transition:none}}
+
+/* Login directly on the cinematic intro: no intermediate welcome page. */
+#splashScreen .splashActionCover{top:72%;width:min(88vw,470px);height:auto;min-height:96px;padding:16px 18px;border-radius:22px;display:block;background:rgba(7,14,39,.96);box-shadow:0 0 32px rgba(69,190,255,.2);border:1px solid rgba(111,184,255,.3)}
+.splashLoginPanel{width:100%;display:grid;gap:9px;text-align:left}
+.splashLoginHeading{text-align:center;margin-bottom:2px}.splashLoginKicker{font-size:9px;font-weight:1000;letter-spacing:.2em;color:#8ceaff}
+.splashLoginHeading h2{margin:4px 0 2px;color:#f2fbff;font-size:clamp(17px,2.3vw,21px);font-weight:950}.splashLoginHeading p{margin:0;color:#b7cbe5;font-size:10px}
+.splashLoginFields{display:grid;grid-template-columns:1fr 1fr;gap:8px}.splashLoginField{display:grid;gap:4px;min-width:0;color:#cce4f7;font-size:10px;font-weight:850}
+.splashLoginField .field{min-width:0;padding:10px 11px;border-radius:10px;background:#071327;border-color:#4d7299;font-size:13px}
+.splashLoginHelp{font-size:9px;color:#a8c4e3;text-align:center}.splashLoginHelp b{color:#ffe19a;letter-spacing:.12em}
+.splashAdminHint{font-size:10px;text-align:center;color:#ffd166;min-height:0}.splashConsent{display:flex;align-items:flex-start;gap:7px;color:#96abc8;font-size:9px;line-height:1.4}
+.splashConsent input{width:15px;height:15px;flex:0 0 15px;margin:0;accent-color:#68dfea}
+#splashScreen .splashStart{width:100%;min-height:48px;margin-top:2px;border-radius:12px;font-size:16px}
+#splashScreen .splashStart:not(.hidden){animation:splashReadyPulse 1.8s ease-in-out infinite alternate}
+@keyframes splashReadyPulse{from{box-shadow:0 0 12px #58d5ff44,inset 0 0 12px #82aaff13}to{box-shadow:0 0 25px #58d5ff99,inset 0 0 17px #82aaff35}}
+@media(max-width:520px){#splashScreen .splashActionCover{top:70%;width:min(92vw,420px);padding:13px;border-radius:18px}.splashLoginFields{gap:7px}.splashLoginField .field{padding:9px 8px;font-size:12px}.splashLoginHeading h2{font-size:17px}}
+@media(max-height:560px) and (orientation:landscape){#splashScreen .splashActionCover{top:69%;width:min(66vw,560px);padding:9px 14px}.splashLoginHeading h2{font-size:16px}.splashLoginHeading p{font-size:9px}.splashConsent{font-size:8px}#splashScreen .splashStart{min-height:40px}}
 </style>
 <script async src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 
@@ -722,48 +738,24 @@ body.lobby-active main.wrap{max-width:1540px;padding:13px 15px 24px}
 <header class="top"><div class="brand">⚡ SCIENCE <b>ARENA</b></div><div class="topright"><span class="chip" title="대전 보상과 카드 뽑기에 사용하는 재화">⚡ 승리 에너지 <b id="walletTop">100</b></span><span class="chip" title="보스전 승리와 성운 상점에 사용하는 재화">☄️ 성운 에너지 <b id="nebulaTop">0</b></span><span class="chip">🧬 <b id="classTop">미등록</b></span><button class="btn secondary small" id="audioToggle" type="button" aria-pressed="false" title="배경음악과 효과음 켜기/끄기">♪ 소리 켜기</button><button class="btn secondary small" id="topBag">🎒 아이템</button></div></header>
 <main class="wrap">
 <section id="splashScreen" class="splashScreen" aria-label="SCIENCE ARENA 시작 화면">
- <div class="introCosmicScene" id="introCosmicScene" aria-hidden="true">
-  <div class="introSpaceBackdrop"></div>
-  <div class="introOrbit"></div>
-  <div class="introBlackHole introCosmicBody">
-   <div class="introBlackHoleHalo"></div><div class="introBlackHoleDisk"></div><div class="introBlackHoleCore"></div>
-  </div>
-  <div class="introNeutronStar introCosmicBody">
-   <div class="introNeutronRay"></div><div class="introNeutronBand"></div><div class="introNeutronCore"></div>
-  </div>
+ <div class="introCosmicScene" id="introCosmicScene" aria-hidden="true"><div class="introSpaceBackdrop"></div><div class="introOrbit"></div>
+  <div class="introBlackHole introCosmicBody"><div class="introBlackHoleHalo"></div><div class="introBlackHoleDisk"></div><div class="introBlackHoleCore"></div></div>
+  <div class="introNeutronStar introCosmicBody"><div class="introNeutronRay"></div><div class="introNeutronBand"></div><div class="introNeutronCore"></div></div>
   <div class="introImpact"></div><div class="introShockwave"></div><div class="introCollisionFlash"></div>
-  <i class="introParticle" style="--angle:0deg"></i><i class="introParticle" style="--angle:30deg"></i>
-  <i class="introParticle" style="--angle:60deg"></i><i class="introParticle" style="--angle:90deg"></i>
-  <i class="introParticle" style="--angle:120deg"></i><i class="introParticle" style="--angle:150deg"></i>
-  <i class="introParticle" style="--angle:180deg"></i><i class="introParticle" style="--angle:210deg"></i>
-  <i class="introParticle" style="--angle:240deg"></i><i class="introParticle" style="--angle:270deg"></i>
-  <i class="introParticle" style="--angle:300deg"></i><i class="introParticle" style="--angle:330deg"></i>
+  <i class="introParticle" style="--angle:0deg"></i><i class="introParticle" style="--angle:30deg"></i><i class="introParticle" style="--angle:60deg"></i><i class="introParticle" style="--angle:90deg"></i>
+  <i class="introParticle" style="--angle:120deg"></i><i class="introParticle" style="--angle:150deg"></i><i class="introParticle" style="--angle:180deg"></i><i class="introParticle" style="--angle:210deg"></i>
+  <i class="introParticle" style="--angle:240deg"></i><i class="introParticle" style="--angle:270deg"></i><i class="introParticle" style="--angle:300deg"></i><i class="introParticle" style="--angle:330deg"></i>
   <div class="introSceneCaption">SCIENCE ARENA</div>
  </div>
  <div class="splashActionCover">
-  <div id="splashLoading" class="splashLoading">
-   <div class="splashLoadingLabel">SCIENCE ARENA INITIALIZING</div>
-   <div class="splashProgressTrack"><i id="splashProgress"></i></div>
-   <span id="splashPercent" class="splashPercent">0%</span>
-  </div>
-  <button id="splashStart" class="splashStart hidden" type="button">PRESS TO START</button>
- </div>
-</section>
-<section id="welcome" class="panel hidden">
- <div class="eyebrow">INTEGRATED SCIENCE · 1 VS 1 REAL-TIME ARENA</div><h1 class="heroTitle">과학을 선택하고<br><span>아레나를 지배하라.</span></h1>
- <p class="sub">통합과학 1·2의 개념으로 능력을 구성하고, 친구와 실시간 1:1 대전을 펼쳐 봐.</p><div class="notice section"><b>GitHub Pages 공개 버전</b><br>플레이어 성장 정보는 현재 브라우저에 저장돼. 온라인 대전은 PeerJS 연결 상태와 네트워크 환경에 따라 달라질 수 있어. 서버 관리자 인증과 전체 플레이 기록은 이 공개 버전에 포함되지 않아.</div>
- <div class="grid2 section">
-  <div class="card"><h2>플레이어 등록</h2><label class="tiny muted" for="nickname">게임 닉네임</label><input class="field section" id="nickname" maxlength="12" placeholder="닉네임 입력 (최대 12자)" autocomplete="off"><label class="tiny muted section" for="playerPassword">비밀번호</label><input class="field section" id="playerPassword" type="password" inputmode="numeric" maxlength="4" placeholder="비밀번호 입력" autocomplete="off"><p class="tiny muted" style="margin:7px 0 0">일반 입장 비밀번호는 0908로 입력해.</p><div id="adminHint" class="tiny" style="color:var(--gold);margin-top:7px"></div>
-    <div class="notice section" style="margin-top:12px">
-     <b>선택적 플레이 통계 수집</b>
-     <p style="margin:5px 0 8px">동의하면 닉네임, 접속 시각, 게임 모드, 속성, 경기 결과와 점수를 게임 개선용 통계로 보냅니다. 비밀번호·이메일·실명·위치 정보는 게임 통계에 포함하지 않습니다. 실명을 닉네임으로 사용하지 마세요.</p>
-     <label class="row tiny" style="align-items:flex-start;gap:8px"><input id="telemetryConsent" type="checkbox" style="width:18px;height:18px;flex-shrink:0;margin-top:2px"><span>플레이 통계 수집에 동의합니다. 선택하지 않아도 게임을 이용할 수 있습니다.</span></label>
-    </div>
-   <h3 class="section">첫 캐릭터 선택 <span class="tierBadge">기본 단계</span></h3><div class="grid2" id="starterChoices"></div><button class="btn section" id="startBtn" style="width:100%">아레나 입장</button><p class="tiny muted section">실명·연락처 대신 게임 닉네임을 사용해.</p>
-  </div>
-  <div class="card"><h2>게임 안내</h2><div class="notice">친구와 다른 기기에서 대전하려면 두 기기 모두 인터넷에 연결되어 있어야 해. 방장이 만든 6자리 코드로 최대 3명이 추가 접속해 4명이 함께 대전할 수 있어. 네 명은 서로 다른 속성 캐릭터를 선택해야 해.</div>
-   <ul class="sub tiny" style="line-height:1.9;padding-left:18px"><li>이동: WASD / 방향키 또는 화면 방향키. 넓은 맵에서 화면은 내 캐릭터를 따라가.</li><li>수집 펄스: Space / 수집 버튼</li><li>속성 능력: Q / 능력 버튼</li><li>공격: F / 공격 버튼 — 누를 때 사거리 안의 상대에게 체력 5 피해. 재사용 7초이며 접촉만으로는 피해가 없어.</li><li>온라인 승리 보상: 승리 에너지 10~20 + 속성 연구 에너지 10 · CPU 승리 보상: 승리 에너지 없음 + 속성 연구 에너지 1</li></ul>
-   <p class="footerNote">게임 속 기술 장비와 상성은 통합과학 개념을 바탕으로 단순화한 가상 규칙이야. 실제 물질·장치의 성능이나 반응을 그대로 재현하지 않아.</p>
+  <div id="splashLoading" class="splashLoading"><div class="splashLoadingLabel">SCIENCE ARENA INITIALIZING</div><div class="splashProgressTrack"><i id="splashProgress"></i></div><span id="splashPercent" class="splashPercent">0%</span></div>
+  <div id="splashLoginPanel" class="splashLoginPanel hidden">
+   <div class="splashLoginHeading"><div class="splashLoginKicker">EXPLORER ACCESS</div><h2>탐사자 정보를 입력해 줘</h2><p>닉네임과 비밀번호를 입력하면 시작 버튼이 나타나.</p></div>
+   <div class="splashLoginFields"><label class="splashLoginField" for="nickname"><span>게임 닉네임</span><input class="field" id="nickname" maxlength="12" placeholder="닉네임 입력" autocomplete="username"></label>
+    <label class="splashLoginField" for="playerPassword"><span>비밀번호</span><input class="field" id="playerPassword" type="password" inputmode="numeric" maxlength="4" placeholder="4자리 비밀번호" autocomplete="current-password"></label></div>
+   <div class="splashLoginHelp">일반 입장 비밀번호는 <b>0908</b>이야.</div><div id="adminHint" class="splashAdminHint" aria-live="polite"></div>
+   <label class="splashConsent"><input id="telemetryConsent" type="checkbox"><span>플레이 통계 수집에 동의합니다. 선택 사항이며 동의하지 않아도 이용할 수 있어.</span></label>
+   <button id="splashStart" class="splashStart hidden" type="button">PRESS TO START</button>
   </div>
  </div>
 </section>
@@ -1379,7 +1371,7 @@ function loadPlayerProfile(nick){
  S.nick=nick;
  save();
 }
-function show(id){if(id==='adminView'&&adminToken!=='local-admin')id='welcome';document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');activeView=id;document.body.classList.toggle('battle-active',id==='battleView');document.body.classList.toggle('lobby-active',id==='home');syncLobbyTierTheme();if(id==='battleView')adaptLandscapeControls();setSceneMusic(id==='battleView'?'battle':'lobby');}
+function show(id){if(id==='adminView'&&adminToken!=='local-admin')id='splashScreen';document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');activeView=id;document.body.classList.toggle('battle-active',id==='battleView');document.body.classList.toggle('lobby-active',id==='home');syncLobbyTierTheme();if(id==='battleView')adaptLandscapeControls();setSceneMusic(id==='battleView'?'battle':'lobby');}
 function modal(html){$('modalBody').innerHTML=html;$('modal').classList.remove('hidden')}
 function closeModal(){$('modal').classList.add('hidden');$('modalClose').style.display=''}
 function resourceCount(attr){return Number(S.resources[attr]||0)}
@@ -1795,6 +1787,7 @@ function begin(){
  const nick=cleanNick($('nickname').value),password=$('playerPassword').value;
  if(!nick){alert('닉네임을 입력해 줘.');return;}
  if(nick==='jjj'&&password==='8564'){
+  const top=document.querySelector('.top');if(top)top.classList.remove('hidden');
   normalStateBackup=JSON.parse(JSON.stringify(S));
   S=DEFAULTS();S.nick='jjj';S.attr=selectedStarter;S.wallet=999999;
   S.levels={chem:2,phys:2,earth:2,bio:2};
@@ -1805,13 +1798,14 @@ function begin(){
  }
  if(password!=='0908'){alert('비밀번호가 올바르지 않아. 일반 입장 비밀번호는 0908이야.');return;}
  if(nick==='황지운'&&!confirm('일반 플레이어로 입장할까?'))return;
+ const top=document.querySelector('.top');if(top)top.classList.remove('hidden');
  if(adminToken==='local-admin'){
   if(normalStateBackup)S=normalStateBackup;
   normalStateBackup=null;adminToken=null;
  }
  loadPlayerProfile(nick);
  const needsTutorial=!S.tutorialCompleted;
- S.nick=nick;S.attr=selectedStarter;save();$('playerPassword').value='';startTelemetrySession();
+ S.nick=nick;selectedStarter=ORDER.includes(S.attr)?S.attr:'chem';save();$('playerPassword').value='';startTelemetrySession();
  registerDailyLogin();deferPromotionQuizPopup=true;if(needsTutorial){tutorialSession=true;tutorialStepIndex=0;startMatch('cpu');}
  else enterHome();showLoginRewardBanner();deferPromotionQuizPopup=false;
 }
@@ -2162,13 +2156,19 @@ const TUTORIAL_STEPS=[
  {title:'속성 스킬과 관측소 이동',body:'속성 능력 버튼 또는 Q로 장착 기술을 발동해. 스킬은 고유 효과와 함께 상대의 남은 체력을 50% 줄여. 관측소 이동 버튼은 내 속성 관측소로 즉시 이동하며 재사용 대기는 12초야.'},
  {title:'환경 경보와 승리 조건',body:'경기는 무작위 환경 이벤트가 두 번 발생해. 2초 전 경보가 나오고, 발생 후 5초 동안 보호 속성만 자유롭게 움직일 수 있어. 나머지 속성은 정지해야 해. 16점을 먼저 얻거나 90초 후 점수가 높은 쪽이 이기며, 체력이 0이면 탈락해.'}
 ];
+function updateSplashStartVisibility(){
+ const nick=cleanNick($('nickname')?.value||''),password=String($('playerPassword')?.value||''),start=$('splashStart');
+ if(start)start.classList.toggle('hidden',!(nick&&password.length>0));
+ const hint=$('adminHint');if(hint)hint.textContent=$('nickname')?.value.trim()==='jjj'?'관리자 계정으로 입장할 수 있어.':'';
+}
 function startSplashLoading(){
  const introScene=$('introCosmicScene');if(introScene){introScene.classList.remove('is-ready','is-running');void introScene.offsetWidth;introScene.classList.add('is-running');}
  const top=document.querySelector('.top');if(top)top.classList.add('hidden');
- const loading=$('splashLoading'),start=$('splashStart'),bar=$('splashProgress'),percent=$('splashPercent');
+ const loading=$('splashLoading'),login=$('splashLoginPanel'),start=$('splashStart'),bar=$('splashProgress'),percent=$('splashPercent');
  if(splashTimer)clearInterval(splashTimer);
  let elapsed=0;const total=5000;
  if(loading)loading.classList.remove('hidden');
+ if(login)login.classList.add('hidden');
  if(start)start.classList.add('hidden');
  if(bar)bar.style.width='0%';if(percent)percent.textContent='0%';
  splashTimer=setInterval(()=>{
@@ -2179,7 +2179,8 @@ function startSplashLoading(){
    clearInterval(splashTimer);splashTimer=null;
    if(loading)loading.classList.add('hidden');
    if(introScene){introScene.classList.remove('is-running');introScene.classList.add('is-ready');}
-   if(start)start.classList.remove('hidden');
+   if(login)login.classList.remove('hidden');
+   updateSplashStartVisibility();
   }
  },50);
 }
@@ -3206,33 +3207,34 @@ function init(){
  window.addEventListener('pagehide',()=>{stopAudioPlayback();endTelemetrySession();});
  window.addEventListener('freeze',stopAudioPlayback);
  $('splashScreen').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){unlockAudioFromGesture('loading');}},{once:true});
- $('splashStart').onclick=()=>{unlockAudioFromGesture('lobby');if(top)top.classList.remove('hidden');show('welcome');};
  startSplashLoading();
 
  try{
-  load();renderStarter();
-  if(S.nick){selectedStarter=S.attr;$('nickname').value=S.nick;}
+  load();selectedStarter=ORDER.includes(S.attr)?S.attr:'chem';
+  if(S.nick)$('nickname').value=S.nick;
   renderAll();
  }catch(error){
   console.error('SCIENCE ARENA startup error:',error);
   $('splashLoading').classList.add('hidden');
-  $('splashStart').classList.remove('hidden');
-  $('splashStart').textContent='PRESS TO OPEN';
+  $('splashLoginPanel').classList.remove('hidden');
+  $('splashStart').classList.add('hidden');
  }
 
  $('tutorialPrev').onclick=()=>{tutorialStepIndex=Math.max(0,tutorialStepIndex-1);renderTutorialStep();};
  $('tutorialNext').onclick=()=>{if(tutorialStepIndex>=TUTORIAL_STEPS.length-1)finishTutorial();else{tutorialStepIndex++;renderTutorialStep();}};
  $('tutorialSkip').onclick=()=>finishTutorial();
- $('startBtn').onclick=begin;
- $('nickname').addEventListener('input',()=>{$('adminHint').textContent=$('nickname').value.trim()==='jjj'?'관리자 계정은 관리자 비밀번호로 입장해.':' ';});
+ $('splashStart').onclick=()=>{unlockAudioFromGesture('lobby');begin();};
+ $('nickname').addEventListener('input',updateSplashStartVisibility);
+ $('playerPassword').addEventListener('input',updateSplashStartVisibility);
+ ['nickname','playerPassword'].forEach(id=>$(id).addEventListener('keydown',event=>{if(event.key==='Enter'&&!$('splashStart').classList.contains('hidden'))$('splashStart').click();}));
  $('audioToggle').onclick=toggleAudio;$('tierTableBtn').onclick=showTierTable;$('topBag').onclick=openBag;$('openBag').onclick=openBag;$('openGacha').onclick=showGacha;$('dailyQuestBtn').onclick=openDailyQuests;$('challengeBtn').onclick=openScienceChallenge;
  $('bagBack').onclick=()=>{show(adminToken?'adminView':'home');renderAll()};
  $('gachaBack').onclick=()=>{show('home');renderAll()};
- $('logout').onclick=()=>{if(confirm('현재 기기에서 닉네임을 로그아웃할까?')){endTelemetrySession();adminToken=null;normalStateBackup=null;try{localStorage.removeItem(LAST_PROFILE_KEY)}catch(e){}S=DEFAULTS();selectedStarter='chem';$('nickname').value='';show('welcome');renderStarter();renderAll();}};
+ $('logout').onclick=()=>{if(confirm('현재 기기에서 닉네임을 로그아웃할까?')){endTelemetrySession();adminToken=null;normalStateBackup=null;try{localStorage.removeItem(LAST_PROFILE_KEY)}catch(e){}S=DEFAULTS();selectedStarter='chem';$('nickname').value='';$('playerPassword').value='';const top=document.querySelector('.top');if(top)top.classList.add('hidden');show('splashScreen');startSplashLoading();renderAll();}};
  $('drawOne').onclick=$('drawOne2').onclick=()=>draw(1);$('drawTen').onclick=$('drawTen2').onclick=()=>draw(10);
  $('createRoom').onclick=createRoom;$('joinRoom').onclick=joinRoom;$('startOnline').onclick=startOnline;$('copyRoom').onclick=copyRoom;$('leaveRoom').onclick=()=>{disconnectRoom();};
  $('solo').onclick=()=>startMatch('cpu');$('eventModeOpen').onclick=openEventModeWindow;$('shopOpenBtn').onclick=openShop;$('shopBack').onclick=()=>{show('home');renderAll();};$('shopBuyVictory').onclick=buyShopVictoryEnergy;$('modalClose').onclick=closeModal;$('resultExit').onclick=returnFromBattleResult;$('resultSpectate').onclick=openSpectatorChooser;
- $('adminExit').onclick=()=>{adminToken=null;if(normalStateBackup){S=normalStateBackup;normalStateBackup=null;renderAll();show(S.nick?'home':'welcome');}else show('welcome');};
+ $('adminExit').onclick=()=>{adminToken=null;if(normalStateBackup){S=normalStateBackup;normalStateBackup=null;renderAll();}const top=document.querySelector('.top');if(top)top.classList.add('hidden');$('nickname').value='';$('playerPassword').value='';show('splashScreen');startSplashLoading();};
  $('adminBag').onclick=openBag;$('adminGrantBigBang').onclick=grantAdminBigBang;$('adminTest').onclick=()=>{const card=CARD_BY_ID[$('adminWeapon').value];if(card){closeModal();startMatch('cpu',null,card);}};
  $('refreshRecords').onclick=loadRecords;bindControls();
  try{renderRoom();catalog();}catch(error){console.error('SCIENCE ARENA lobby init error:',error);}
