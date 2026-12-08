@@ -2123,7 +2123,7 @@ function handlePeerData(m,isHost,c){
  }
  if(m.type==='action'&&isHost&&world&&battleMode==='onlineHost'){
   const p=world.players.find(x=>x.slot===c.playerSlot);if(!p||p.hp<=0)return;
-  if(m.action==='skill')activateSkill(p);if(m.action==='attack')attackPlayer(p);if(m.action==='pulse')collectPulse(p);if(m.action==='teleport')teleportToStation(p);if(m.action==='lifeWings')activateLifeWings(p);if(m.action==='absorb')absorbPulse(p);return;
+  if(m.action==='skill')activateSkill(p);if(m.action==='attack')attackPlayer(p);if(m.action==='pulse')collectPulse(p);if(m.action==='teleport')teleportToStation(p);if(m.action==='lifeWings')activateLifeWings(p);if(m.action==='special')activateAttributeSpecial(p);if(m.action==='freefallLand')landFreefallAt(p,m.target);if(m.action==='absorb')absorbPulse(p);return;
  }
  if(m.type==='questProgress'&&!isHost&&battleMode==='onlineClient'){addDailyQuestProgress(String(m.metric||''),Number(m.amount)||0);return;}
   if(m.type==='matchEnd'&&!isHost&&battleMode==='onlineClient'){finishClient(m.result||'draw',!!m.eventBoss);}
@@ -2362,7 +2362,7 @@ function spawnOrb(){if(!world||world.orbs.length>=18)return;let x=70+Math.random
 function startSimulation(){if(simTimer)clearInterval(simTimer);lastFrame=performance.now();lastDrawAt=0;hudRenderTimer=0;simTimer=setInterval(()=>{const now=performance.now(),dt=Math.min(.05,(now-lastFrame)/1000);lastFrame=now;if(battleMode==='onlineHost'||battleMode==='cpu')stepWorld(dt);},20);if(raf)cancelAnimationFrame(raf);drawLoop();}
 function startRenderOnly(){if(simTimer)clearInterval(simTimer);if(raf)cancelAnimationFrame(raf);lastDrawAt=0;drawLoop();}
 function drawLoop(timestamp=performance.now()){if(timestamp-lastDrawAt>=1000/30){lastDrawAt=timestamp;drawArena();}if(!matchEnded)raf=requestAnimationFrame(drawLoop);}
-function setInput(name,val){if(!world||matchEnded||spectatorMode||battleExitRequested)return;if(battleMode==='onlineClient'){if(name==='skill'||name==='attack'||name==='pulse'||name==='teleport'||name==='lifeWings'){conn?.send({type:'action',action:name});return;}localInput[name]=val;conn?.send({type:'input',input:{...localInput}});return;}const p=world.players.find(x=>x.slot===side)||world.players[0];if(name==='skill'){activateSkill(p);return;}if(name==='attack'){attackPlayer(p);return;}if(name==='pulse'){collectPulse(p);return;}if(name==='teleport'){teleportToStation(p);return;}if(name==='lifeWings'){activateLifeWings(p);return;}p.input[name]=val;}
+function setInput(name,val){if(!world||matchEnded||spectatorMode||battleExitRequested)return;if(battleMode==='onlineClient'){if(name==='skill'||name==='attack'||name==='pulse'||name==='teleport'||name==='lifeWings'||name==='special'){conn?.send({type:'action',action:name});return;}if(name==='freefallLand'){conn?.send({type:'action',action:name,target:{x:val.x,y:val.y}});return;}localInput[name]=val;conn?.send({type:'input',input:{...localInput}});return;}const p=world.players.find(x=>x.slot===side)||world.players[0];if(name==='skill'){activateSkill(p);return;}if(name==='attack'){attackPlayer(p);return;}if(name==='pulse'){collectPulse(p);return;}if(name==='teleport'){teleportToStation(p);return;}if(name==='lifeWings'){activateLifeWings(p);return;}if(name==='special'){activateAttributeSpecial(p);return;}if(name==='freefallLand'){landFreefallAt(p,val);return;}p.input[name]=val;}
 function teleportToStation(p){if(!p||!world||(p.teleportCooldown||0)>0)return;if(world.activeEvent&&p.attr!==world.activeEvent.safeAttr){eliminateForMovingDuringEvent(p);return;}const station=world.stations.find(s=>s.attr===p.attr);if(!station){$('combatLog').textContent='현재 속성의 관측소를 찾지 못했어.';return;}p.x=station.x;p.y=station.y;p.teleportCooldown=12;p.teleportFlash=.7;$('combatLog').textContent=ATTR[p.attr].icon+' '+p.nick+' · '+({chem:'중화 관측소',phys:'유도 관측소',earth:'기후 관측소',bio:'유전 관측소'}[p.attr])+'로 순간 이동!';}
 function attackPlayer(p){
  if(!p||!world||p.hp<=0)return;
@@ -2633,18 +2633,21 @@ function stepWorld(dt){
  if(!Array.isArray(world.skillEffects))world.skillEffects=[];world.skillEffects.forEach(fx=>fx.age=(fx.age||0)+dt);world.skillEffects=world.skillEffects.filter(fx=>fx.age<(fx.duration||1));
  processEnvironmentEvent();
  for(const p of world.players){
-  p.cooldown=Math.max(0,p.cooldown-dt);p.attackCooldown=Math.max(0,(p.attackCooldown||0)-dt);p.pulseCD=Math.max(0,(p.pulseCD||0)-dt);p.teleportCooldown=Math.max(0,(p.teleportCooldown||0)-dt);p.teleportFlash=Math.max(0,(p.teleportFlash||0)-dt);p.skillNoticeTimer=Math.max(0,(p.skillNoticeTimer||0)-dt);p.energyChangeTimer=Math.max(0,(p.energyChangeTimer||0)-dt);p.lifeWingsCooldown=Math.max(0,(p.lifeWingsCooldown||0)-dt);
+  p.cooldown=Math.max(0,p.cooldown-dt);p.attackCooldown=Math.max(0,(p.attackCooldown||0)-dt);p.pulseCD=Math.max(0,(p.pulseCD||0)-dt);p.teleportCooldown=Math.max(0,(p.teleportCooldown||0)-dt);p.teleportFlash=Math.max(0,(p.teleportFlash||0)-dt);p.skillNoticeTimer=Math.max(0,(p.skillNoticeTimer||0)-dt);p.energyChangeTimer=Math.max(0,(p.energyChangeTimer||0)-dt);p.lifeWingsCooldown=Math.max(0,(p.lifeWingsCooldown||0)-dt);p.freefallCooldown=Math.max(0,(p.freefallCooldown||0)-dt);p.alchemyCooldown=Math.max(0,(p.alchemyCooldown||0)-dt);p.climateCooldown=Math.max(0,(p.climateCooldown||0)-dt);p.climateSlowTimer=Math.max(0,(p.climateSlowTimer||0)-dt);
   p.boost=Math.max(0,p.boost-dt);p.shield=Math.max(0,p.shield-dt);p.magnet=Math.max(0,p.magnet-dt);p.zone=Math.max(0,p.zone-dt);p.sense=Math.max(0,p.sense-dt);p.boostDash=Math.max(0,(p.boostDash||0)-dt);p.killerSlowTimer=Math.max(0,(p.killerSlowTimer||0)-dt);p.killerControlLock=Math.max(0,(p.killerControlLock||0)-dt);p.attackGuardTimer=Math.max(0,(p.attackGuardTimer||0)-dt);
   p.activeTimer=Math.max(0,p.activeTimer-dt);p.skillMotion=Math.max(0,(p.skillMotion||0)-dt);if(p.attackFX){p.attackFX.time=Math.max(0,p.attackFX.time-dt);if(p.attackFX.time<=0)p.attackFX=null;}p.damageFlash=Math.max(0,(p.damageFlash||0)-dt);p.resourceFlash=Math.max(0,(p.resourceFlash||0)-dt);p.healFlash=Math.max(0,(p.healFlash||0)-dt);
   if(p.hp<=0){p.lifeWingsActive=0;continue;}
   if(p.lifeWingsActive>0){const previousHp=p.hp;p.hp=Math.min(100,p.hp+10*dt);if(p.hp>previousHp)p.healFlash=Math.max(p.healFlash||0,.22);if(p.hp>=100)p.lifeWingsActive=0;}
+  if(p.freefallLanding){p.freefallLanding.elapsed+=dt;if(p.freefallLanding.elapsed>=p.freefallLanding.duration)completeFreefallLanding(p);}
+  else if(p.freefallActive>0){p.freefallActive=Math.max(0,p.freefallActive-dt);if(p.freefallActive<=0)beginFreefallLanding(p,p.x,p.y,true);}
+  updateAlchemyClone(p,dt);
   if(p.isCPU&&p.killerControlLock<=0)cpuThink(p,dt);
   const dx=p.killerControlLock>0?0:(p.input.right?1:0)-(p.input.left?1:0),dy=p.killerControlLock>0?0:(p.input.down?1:0)-(p.input.up?1:0);
   if(world.activeEvent&&p.attr!==world.activeEvent.safeAttr&&p.killerControlLock<=0&&Math.hypot(dx,dy)>.01){eliminateForMovingDuringEvent(p);if(world.ended)return;continue;}
-  let speed=190*(p.boost>0?(p.speedFactor||1.45):1);if(p.killerSlowTimer>0)speed*=.5;
+  let speed=190*(p.boost>0?(p.speedFactor||1.45):1);if(p.killerSlowTimer>0)speed*=.5;if(p.climateSlowTimer>0)speed*=.5;if(p.freefallActive>0)speed*=1.16;
   const inHot=world.hazards.some(h=>Math.hypot(p.x-h.x,p.y-h.y)<h.r);if(inHot&&p.shield<=0)speed*=.72;
-  let beingMoved=false;
-  if(p.killerPull){
+  let beingMoved=!!p.freefallLanding;
+  if(p.killerPull&&!p.freefallLanding){
    const pull=p.killerPull;pull.elapsed+=dt;const t=clamp(pull.elapsed/pull.duration,0,1),ease=1-Math.pow(1-t,3);
    p.x=clamp(pull.fromX+(pull.toX-pull.fromX)*ease,30,world.width-30);p.y=clamp(pull.fromY+(pull.toY-pull.fromY)*ease,30,world.height-30);
    beingMoved=true;if(t>=1)p.killerPull=null;
@@ -2666,7 +2669,7 @@ function stepWorld(dt){
  if(!world.collisionContacts)world.collisionContacts={};
  for(let i=0;i<world.players.length;i++)for(let j=i+1;j<world.players.length;j++){
   const p1=world.players[i],p2=world.players[j];
-  if(p1.hp<=0||p2.hp<=0)continue;
+  if(p1.hp<=0||p2.hp<=0||p1.freefallActive>0||p2.freefallActive>0||p1.freefallLanding||p2.freefallLanding)continue;
   const dx=p2.x-p1.x,dy=p2.y-p1.y,distance=Math.hypot(dx,dy);
   const key=[p1.slot,p2.slot].sort((x,y)=>x-y).join(':');
   const touching=distance<=62;
@@ -2695,7 +2698,7 @@ function stepWorld(dt){
  }
  removeEliminatedPlayerStations();
  for(const st of world.stations){
-  const near=world.players.filter(p=>p.hp>0&&Math.hypot(p.x-st.x,p.y-st.y)<(p.zone>0?92:66));
+  const near=world.players.filter(p=>p.hp>0&&!(p.freefallActive>0||p.freefallLanding)&&Math.hypot(p.x-st.x,p.y-st.y)<(p.zone>0?92:66));
   if(near.length===1){const p=near[0];if(st.owner===p.slot){if(st.attr===p.attr){p.hp=Math.min(100,p.hp+10*dt);if(p.hp<100)p.healFlash=.15;}}else{if(st.capture!==p.slot){st.capture=p.slot;st.progress=0;}st.progress+=dt;if(st.progress>=1.3){st.owner=p.slot;st.progress=0;st.hold=0;}}}
   else if(near.length>1)st.progress=Math.max(0,st.progress-dt*.5);
   const defender=world.players.find(p=>p.attr===st.attr),invader=world.players.find(p=>p.slot===st.owner&&p.slot!==defender?.slot);
@@ -2924,10 +2927,16 @@ function renderHud(){
  if(lifeButton){
   lifeButton.classList.toggle('hidden',!canUseLifeWings);
   lifeButton.classList.toggle('is-healing',!!me.lifeWingsActive);
-  lifeButton.innerHTML='🪽 유전자 재조합<br><small>'+(me.lifeWingsActive?'회복 중 · +10 HP/초':(me.lifeWingsCooldown||0)>0?me.lifeWingsCooldown.toFixed(1)+'초 대기':me.hp>=100?'체력 가득 참':'E · 재사용 25초')+'</small>';
+  lifeButton.innerHTML='🧬 유전자 재조합<br><small>'+(me.lifeWingsActive?'회복 중 · +10 HP/초':(me.lifeWingsCooldown||0)>0?me.lifeWingsCooldown.toFixed(1)+'초 대기':me.hp>=100?'체력 가득 참':'E · 재사용 25초')+'</small>';
   lifeButton.disabled=!canUseLifeWings||spectatorMode||!!me.lifeWingsActive||(me.lifeWingsCooldown||0)>0||me.hp>=100;
  }
- const activeBuffs=[];if(me.invisible)activeBuffs.push('성운 은폐 · 본인에게만 점선 표시');if(me.attackPower10)activeBuffs.push('기본 공격 피해 강화');if(me.damageHalf)activeBuffs.push('받는 피해 50% 감소');if(me.lifeWingsActive)activeBuffs.push('유전자 재조합 · 초당 체력 10 회복');
+ const freefallButton=$('physFreefallBtn'),canUseFreefall=me.attr==='phys'&&Number(me.tier)>=2;
+ if(freefallButton){freefallButton.classList.toggle('hidden',!canUseFreefall);freefallButton.innerHTML='🪂 자유낙하<br><small>'+(me.freefallLanding?'착지 중…':(me.freefallActive||0)>0?'비행 중 · '+me.freefallActive.toFixed(1)+'초 · 화면 터치':(me.freefallCooldown||0)>0?me.freefallCooldown.toFixed(1)+'초 대기':'E · 재사용 25초')+'</small>';freefallButton.disabled=!canUseFreefall||spectatorMode||!!me.freefallLanding||(me.freefallCooldown||0)>0||(me.freefallActive||0)>0;}
+ const alchemyButton=$('chemAlchemyBtn'),canUseAlchemy=me.attr==='chem'&&Number(me.tier)>=2;
+ if(alchemyButton){alchemyButton.classList.toggle('hidden',!canUseAlchemy);alchemyButton.innerHTML='⚗️ 연금술<br><small>'+(me.alchemyClone?'금빛 분신 활동 중 · '+me.alchemyClone.life.toFixed(1)+'초':(me.alchemyCooldown||0)>0?me.alchemyCooldown.toFixed(1)+'초 대기':'E · 재사용 25초 · 분신 12초')+'</small>';alchemyButton.disabled=!canUseAlchemy||spectatorMode||!!me.alchemyClone||(me.alchemyCooldown||0)>0;}
+ const climateButton=$('earthClimateBtn'),canUseClimate=me.attr==='earth'&&Number(me.tier)>=2;
+ if(climateButton){climateButton.classList.toggle('hidden',!canUseClimate);climateButton.innerHTML='🌍 기후위기<br><small>'+(me.climateSlowTimer>0?'전장 기후 교란 · '+me.climateSlowTimer.toFixed(1)+'초':(me.climateCooldown||0)>0?me.climateCooldown.toFixed(1)+'초 대기':'E · 재사용 25초 · 전원 10초 둔화')+'</small>';climateButton.disabled=!canUseClimate||spectatorMode||(me.climateCooldown||0)>0;}
+ const activeBuffs=[];if(me.invisible)activeBuffs.push('성운 은폐 · 본인에게만 점선 표시');if(me.attackPower10)activeBuffs.push('기본 공격 피해 강화');if(me.damageHalf)activeBuffs.push('받는 피해 50% 감소');if(me.lifeWingsActive)activeBuffs.push('유전자 재조합 · 초당 체력 10 회복');if(me.climateSlowTimer>0)activeBuffs.push('기후위기 효과 · 이동 속도 50% 감소');if(me.alchemyClone)activeBuffs.push('연금술 분신 활동 중');if(me.freefallActive>0)activeBuffs.push('자유낙하 공중 조준 중');
  const buffPanel=$('nebulaUpgradeStatus');if(buffPanel){buffPanel.classList.toggle('hidden',activeBuffs.length===0);buffPanel.textContent=activeBuffs.length?'☄️ 영구 강화 적용 중 · '+activeBuffs.join(' · '):'';}
  $('stationBtn').innerHTML='관측소 이동<br><small>'+(me.teleportCooldown>0?me.teleportCooldown.toFixed(1)+'s':ATTR[me.attr].name+' 전용')+'</small>';
  $('stationBtn').disabled=(me.teleportCooldown||0)>0;
@@ -3553,7 +3562,9 @@ function bindControls(){
  base.addEventListener('pointermove',e=>{if(joystickActive&&controlMode==='joystick'){e.preventDefault();moveJoystick(e);}});
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>base.addEventListener(ev,()=>{if(joystickActive){joystickActive=false;resetJoystick();}}));
  setControlMode(controlMode);
- pressAction($('pulseBtn'),'pulse');pressAction($('skillBtn'),'skill');pressAction($('attackActionBtn'),'attack');pressAction($('stationBtn'),'teleport');pressAction($('lifeWingsBtn'),'lifeWings');$('quitBattle').onclick=()=>{if(confirm('대전을 나갈까?')){if(world&&!matchEnded)recordResult('abandoned');if(simTimer)clearInterval(simTimer);if(raf)cancelAnimationFrame(raf);if(battleMode==='onlineHost')conn?.send({type:'matchEnd',result:'draw'});world=null;battleMode=null;if(tutorialSession){tutorialSession=false;$('tutorialPanel').classList.add('hidden');}show('home');}};window.addEventListener('keydown',e=>{if(activeView!=='battleView'||e.repeat)return;const tag=document.activeElement?.tagName;if(tag==='INPUT'||tag==='TEXTAREA')return;const map={w:'up',ArrowUp:'up',s:'down',ArrowDown:'down',a:'left',ArrowLeft:'left',d:'right',ArrowRight:'right'};if(map[e.key]){e.preventDefault();setInput(map[e.key],true);}if(e.code==='Space'){e.preventDefault();setInput('pulse',true);}if(e.key.toLowerCase()==='q'){e.preventDefault();setInput('skill',true);}if(e.key.toLowerCase()==='f'){e.preventDefault();setInput('attack',true);}if(e.key.toLowerCase()==='e'){e.preventDefault();setInput('lifeWings',true);}});window.addEventListener('keyup',e=>{const map={w:'up',ArrowUp:'up',s:'down',ArrowDown:'down',a:'left',ArrowLeft:'left',d:'right',ArrowRight:'right'};if(map[e.key])setInput(map[e.key],false);});}
+ pressAction($('pulseBtn'),'pulse');pressAction($('skillBtn'),'skill');pressAction($('attackActionBtn'),'attack');pressAction($('stationBtn'),'teleport');pressAction($('lifeWingsBtn'),'special');pressAction($('physFreefallBtn'),'special');pressAction($('chemAlchemyBtn'),'special');pressAction($('earthClimateBtn'),'special');
+ const arena=$('arena');arena.addEventListener('pointerdown',e=>{if(activeView!=='battleView'||!world||spectatorMode)return;const me=world.players.find(p=>p.slot===side)||world.players[0];if(!me||me.attr!=='phys'||!(me.freefallActive>0)||me.freefallLanding)return;e.preventDefault();const rect=arena.getBoundingClientRect(),px=(e.clientX-rect.left)/Math.max(1,rect.width)*arena.width,py=(e.clientY-rect.top)/Math.max(1,rect.height)*arena.height,camX=clamp(me.x-arena.width/2,0,Math.max(0,world.width-arena.width)),camY=clamp(me.y-arena.height/2,0,Math.max(0,world.height-arena.height));setInput('freefallLand',{x:clamp(px+camX,30,world.width-30),y:clamp(py+camY,30,world.height-30)});},{passive:false});
+ $('quitBattle').onclick=()=>{if(confirm('대전을 나갈까?')){if(world&&!matchEnded)recordResult('abandoned');if(simTimer)clearInterval(simTimer);if(raf)cancelAnimationFrame(raf);if(battleMode==='onlineHost')conn?.send({type:'matchEnd',result:'draw'});world=null;battleMode=null;if(tutorialSession){tutorialSession=false;$('tutorialPanel').classList.add('hidden');}show('home');}};window.addEventListener('keydown',e=>{if(activeView!=='battleView'||e.repeat)return;const tag=document.activeElement?.tagName;if(tag==='INPUT'||tag==='TEXTAREA')return;const map={w:'up',ArrowUp:'up',s:'down',ArrowDown:'down',a:'left',ArrowLeft:'left',d:'right',ArrowRight:'right'};if(map[e.key]){e.preventDefault();setInput(map[e.key],true);}if(e.code==='Space'){e.preventDefault();setInput('pulse',true);}if(e.key.toLowerCase()==='q'){e.preventDefault();setInput('skill',true);}if(e.key.toLowerCase()==='f'){e.preventDefault();setInput('attack',true);}if(e.key.toLowerCase()==='e'){e.preventDefault();setInput('special',true);}});window.addEventListener('keyup',e=>{const map={w:'up',ArrowUp:'up',s:'down',ArrowDown:'down',a:'left',ArrowLeft:'left',d:'right',ArrowRight:'right'};if(map[e.key])setInput(map[e.key],false);});}
 function releaseMoveInputs(){
  if(!world)return;
  ['up','down','left','right'].forEach(k=>{
