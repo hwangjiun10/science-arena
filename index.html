@@ -882,7 +882,7 @@ body.lobby-active main.wrap{max-width:1540px;padding:13px 15px 24px}
    </aside>
   </div>
 </section>
-<section id="adminView" class="hidden"><div class="row between"><div><div class="eyebrow">ADMIN ITEM ROOM</div><h1 class="heroTitle" style="font-size:34px">관리자 아이템 룸</h1><p class="tiny muted">38종의 기술 카드와 모든 속성 연구 자원을 보유한 테스트 공간이야.</p></div><div class="row"><a class="btn secondary" href="https://science-arena-pulse.lovable.app/admin" target="_blank" rel="noopener noreferrer">📊 전체 이용 통계</a><button class="btn secondary" id="adminBag">🎒 전체 아이템 보관함</button><button class="btn danger" id="adminExit">나가기</button></div></div><div class="panel section"><h2>전체 기술 장비 · 킬러 및 히든 포함</h2><div class="row section"><select id="adminWeapon" class="field" style="max-width:340px"></select><button class="btn" id="adminTest" type="button">선택 카드로 CPU 테스트</button><button class="btn gold" id="adminGrantBigBang" type="button">🌌 히든 빅뱅 지급·장착</button><span class="tag">전체 카드 보유</span></div><div class="grid3 section" id="adminPreview"></div><div id="adminFusionWorkbench" class="section hidden"></div></div><div class="panel section"><div class="row between"><h2>이 기기의 플레이 기록</h2><button class="btn secondary small" id="refreshRecords">새로고침</button></div><p id="recordState" class="tiny muted">최근 기록은 현재 브라우저에만 저장돼.</p><div style="overflow:auto"><table class="adminTable"><thead><tr><th>일시</th><th>플레이어</th><th>모드</th><th>속성</th><th>결과</th></tr></thead><tbody id="recordRows"></tbody></table></div></div></section>
+<section id="adminView" class="hidden"><div class="row between"><div><div class="eyebrow">ADMIN ITEM ROOM</div><h1 class="heroTitle" style="font-size:34px">관리자 아이템 룸</h1><p class="tiny muted">38종의 기술 카드와 모든 속성 연구 자원을 보유한 테스트 공간이야.</p></div><div class="row"><a class="btn secondary" href="https://science-arena-pulse.lovable.app/admin" target="_blank" rel="noopener noreferrer">📊 전체 이용 통계</a><button class="btn secondary" id="adminBag">🎒 전체 아이템 보관함</button><button class="btn danger" id="adminExit">나가기</button></div></div><div class="panel section"><h2>전체 기술 장비 · 킬러 및 히든 포함</h2><div class="row section"><select id="adminWeapon" class="field" style="max-width:340px"></select><button class="btn" id="adminTest" type="button">선택 카드로 CPU 테스트</button><button class="btn gold" id="adminGrantBigBang" type="button">🌌 히든 빅뱅 지급·장착</button><span class="tag">전체 카드 보유</span></div><div class="grid3 section" id="adminPreview"></div><div id="adminFusionWorkbench" class="section hidden"></div></div><div class="panel section" id="adminNebulaTestPanel"><div class="row between"><div><h2>☄️ 성운 보스 테스트룸</h2><p class="tiny muted">요일 제한 없이 세 보스를 바로 체험할 수 있어. 테스트 전투는 일반 전적과 보상에 반영되지 않아.</p></div><span class="tag" id="adminNebulaEnergyLabel">성운 에너지 ∞ · 무제한</span></div><div class="grid3 section"><button class="btn danger" id="adminTestHorsehead" type="button">🐎 말머리성운 체험</button><button class="btn secondary" id="adminTestWitchhead" type="button">🔮 마귀할멈성운 체험</button><button class="btn gold" id="adminTestOrion" type="button">🌌 오리온성운 체험</button></div><p class="tiny muted">보스 크기: 말머리·마귀할멈 동일 · 오리온은 약 25% 크게 표시</p></div><div class="panel section"><div class="row between"><h2>이 기기의 플레이 기록</h2><button class="btn secondary small" id="refreshRecords">새로고침</button></div><p id="recordState" class="tiny muted">최근 기록은 현재 브라우저에만 저장돼.</p><div style="overflow:auto"><table class="adminTable"><thead><tr><th>일시</th><th>플레이어</th><th>모드</th><th>속성</th><th>결과</th></tr></thead><tbody id="recordRows"></tbody></table></div></div></section>
 </main>
 <div id="loginRewardBanner" class="loginRewardBanner hidden" role="dialog" aria-modal="true"><div class="loginRewardBox" id="loginRewardContent"></div></div>
 <div id="resultScreen" class="battleResultScreen hidden" role="dialog" aria-modal="true" aria-live="assertive"><div class="battleResultPanel"><div class="eyebrow" id="resultEyebrow">MATCH RESULT</div><h1 id="resultTitle" class="battleResultTitle">DEFEAT</h1><p id="resultMessage" class="battleResultMessage"></p><div class="battleResultActions"><button class="btn danger" id="resultExit" type="button">나가기</button><button class="btn gold hidden" id="resultSpectate" type="button">관전</button></div><div id="resultSpectateOptions" class="resultSpectateOptions hidden"></div></div></div>
@@ -1706,11 +1706,19 @@ function renderTierEvolutionPreviews(){
 function currentCard(attr=S.attr){const id=S.equipped[attr];return (id&&CARD_BY_ID[id])||null}
 function normalizeNebulaUpgrades(value){return {invisibility:value?.invisibility===true,attack10:value?.attack10===true,damageHalf:value?.damageHalf===true};}
 function profileData(){const c=currentCard();return {nick:S.nick,attr:S.attr,tier:S.levels[S.attr]||0,cardId:c?c.id:null,nebulaUpgrades:normalizeNebulaUpgrades(S.nebulaUpgrades)}}
-function renderTop(){$('walletTop').textContent=S.wallet;$('nebulaTop').textContent=Math.max(0,Number(S.nebulaEnergy)||0);$('classTop').textContent=S.nick?`${ATTR[S.attr].icon} ${ATTR[S.attr].name}`:'미등록'}
+function hasUnlimitedNebulaEnergy(){return adminToken==='local-admin'}
+function spendNebulaEnergy(amount){
+ const cost=Math.max(0,Number(amount)||0);
+ if(hasUnlimitedNebulaEnergy()){S.nebulaEnergy=999999;return true;}
+ const balance=Math.max(0,Number(S.nebulaEnergy)||0);
+ if(balance<cost)return false;
+ S.nebulaEnergy=balance-cost;return true;
+}
+function renderTop(){$('walletTop').textContent=S.wallet;$('nebulaTop').textContent=hasUnlimitedNebulaEnergy()?'∞':Math.max(0,Number(S.nebulaEnergy)||0);$('classTop').textContent=S.nick?`${ATTR[S.attr].icon} ${ATTR[S.attr].name}`:'미등록'}
 function openShop(){renderShop();show('shopView');}
 function renderShop(){
- const balance=Math.max(0,Number(S.nebulaEnergy)||0),upgrades=normalizeNebulaUpgrades(S.nebulaUpgrades);
- $('shopNebulaCount').textContent=balance;$('shopNebulaCountSmall').textContent=balance;
+ const unlimited=hasUnlimitedNebulaEnergy(),balance=Math.max(0,Number(S.nebulaEnergy)||0),upgrades=normalizeNebulaUpgrades(S.nebulaUpgrades);
+ $('shopNebulaCount').textContent=unlimited?'∞':balance;$('shopNebulaCountSmall').textContent=unlimited?'∞':balance;
  $('shopAttrTabs').innerHTML=ORDER.map(attr=>'<button type="button" class="tab '+(currentShopAttr===attr?'active':'')+'" data-shop-attr="'+attr+'">'+ATTR[attr].icon+' '+ATTR[attr].name+'</button>').join('');
  $('shopAttrTabs').querySelectorAll('[data-shop-attr]').forEach(button=>button.onclick=()=>{currentShopAttr=button.dataset.shopAttr;renderShop();});
  const upgradesForSale=[
@@ -1719,15 +1727,15 @@ function renderShop(){
   {id:'damageHalf',icon:'⬡',name:'성운 방호막',desc:'상대 기본 공격, 속성 공격, 보스 공격 등 받는 피해가 절반으로 감소해.'}
  ];
  $('shopNebulaUpgrades').innerHTML=upgradesForSale.map(item=>{
-  const owned=upgrades[item.id];
-  return '<article class="card"><div class="row between"><b>'+item.icon+' '+item.name+'</b><span class="tag">☄️ 50</span></div><p class="tiny muted section">'+item.desc+'</p><button class="btn small '+(owned?'secondary':'gold')+'" type="button" data-nebula-upgrade="'+item.id+'" '+(owned||balance<50?'disabled':'')+'>'+(owned?'구매 완료 · 영구 적용':balance<50?'성운 에너지 부족':'☄️ 50개로 구매')+'</button></article>';
+  const owned=upgrades[item.id],short= !unlimited&&balance<50;
+  return '<article class="card"><div class="row between"><b>'+item.icon+' '+item.name+'</b><span class="tag">☄️ 50</span></div><p class="tiny muted section">'+item.desc+'</p><button class="btn small '+(owned?'secondary':'gold')+'" type="button" data-nebula-upgrade="'+item.id+'" '+(owned||short?'disabled':'')+'>'+(owned?'구매 완료 · 영구 적용':short?'성운 에너지 부족':unlimited?'☄️ 무제한 구매':'☄️ 50개로 구매')+'</button></article>';
  }).join('');
  $('shopNebulaUpgrades').querySelectorAll('[data-nebula-upgrade]').forEach(button=>button.onclick=()=>buyShopUpgrade(button.dataset.nebulaUpgrade));
  $('shopCards').innerHTML=['advanced','expert'].map(tier=>{
   const price=tier==='advanced'?10:30,items=CARDS.filter(card=>card.attr===currentShopAttr&&card.tier===tier);
   return '<div class="card"><div class="row between"><b style="color:'+(tier==='advanced'?'#c4b5fd':'#ff9aa8')+'">'+TIER[tier].name+' 카드</b><span class="tag">☄️ '+price+'</span></div><div class="tiny muted section">원하는 카드를 선택 구매 · 확정 획득</div>'+items.map(card=>{
-   const owned=S.inventory.includes(card.id);
-   return '<article class="weaponCard tier-'+tier+' section"><div class="wname">'+ATTR[card.attr].icon+' '+escapeHtml(card.name)+'</div><div class="wdesc">'+escapeHtml(card.desc)+'</div><div class="row between"><span class="tag">'+TIER[tier].name+'</span><button class="btn small" type="button" data-shop-buy="'+card.id+'" '+(owned||balance<price?'disabled':'')+'>'+(owned?'보유 중':balance<price?'성운 에너지 부족':'☄️ '+price+'개로 구매')+'</button></div></article>';
+   const owned=S.inventory.includes(card.id),short=!unlimited&&balance<price;
+   return '<article class="weaponCard tier-'+tier+' section"><div class="wname">'+ATTR[card.attr].icon+' '+escapeHtml(card.name)+'</div><div class="wdesc">'+escapeHtml(card.desc)+'</div><div class="row between"><span class="tag">'+TIER[tier].name+'</span><button class="btn small" type="button" data-shop-buy="'+card.id+'" '+(owned||short?'disabled':'')+'>'+(owned?'보유 중':short?'성운 에너지 부족':unlimited?'☄️ 무제한 구매':'☄️ '+price+'개로 구매')+'</button></div></article>';
   }).join('')+'</div>';
  }).join('');
  $('shopCards').querySelectorAll('[data-shop-buy]').forEach(button=>button.onclick=()=>buyShopCard(button.dataset.shopBuy));
@@ -1737,25 +1745,24 @@ function buyShopUpgrade(upgradeId){
  if(!allowed.includes(upgradeId))return;
  S.nebulaUpgrades=normalizeNebulaUpgrades(S.nebulaUpgrades);
  if(S.nebulaUpgrades[upgradeId]){$('shopFeedback').textContent='이미 구매한 영구 강화야.';renderShop();return;}
- if((Number(S.nebulaEnergy)||0)<50){$('shopFeedback').textContent='성운 에너지가 부족해. 필요한 에너지: 50개';return;}
- S.nebulaEnergy-=50;S.nebulaUpgrades[upgradeId]=true;
+ if(!spendNebulaEnergy(50)){$('shopFeedback').textContent='성운 에너지가 부족해. 필요한 에너지: 50개';return;}
+ S.nebulaUpgrades[upgradeId]=true;
  save();
  if(room.mode==='client'&&conn?.open)conn.send({type:'profileUpdate',profile:profileData()});
  renderAll();renderShop();
  const names={invisibility:'성운 은폐장',attack10:'고출력 공격',damageHalf:'성운 방호막'};
  $('shopFeedback').textContent=names[upgradeId]+' 강화 구매 완료! 다음 전투부터 영구 적용돼.';
 }
-
 function buyShopVictoryEnergy(){
- if((Number(S.nebulaEnergy)||0)<1){$('shopFeedback').textContent='성운 에너지가 부족해. 보스전에서 승리해 성운 에너지를 모아 줘.';return;}
- S.nebulaEnergy-=1;S.wallet+=10;save();renderAll();renderShop();$('shopFeedback').textContent='성운 에너지 1개를 사용해 승리 에너지 10개를 교환했어.';
+ if(!spendNebulaEnergy(1)){$('shopFeedback').textContent='성운 에너지가 부족해. 보스전에서 승리해 성운 에너지를 모아 줘.';return;}
+ S.wallet+=10;save();renderAll();renderShop();$('shopFeedback').textContent='성운 에너지 1개를 사용해 승리 에너지 10개를 교환했어.';
 }
 function buyShopCard(cardId){
  const card=CARD_BY_ID[cardId];if(!card||!['advanced','expert'].includes(card.tier)||card.attr!==currentShopAttr)return;
  if(S.inventory.includes(card.id)){$('shopFeedback').textContent='이미 보유한 카드야.';renderShop();return;}
  const price=card.tier==='advanced'?10:30;
- if((Number(S.nebulaEnergy)||0)<price){$('shopFeedback').textContent='성운 에너지가 부족해. 필요한 에너지: '+price+'개';return;}
- S.nebulaEnergy-=price;S.inventory.push(card.id);if(!S.equipped[card.attr])S.equipped[card.attr]=card.id;
+ if(!spendNebulaEnergy(price)){$('shopFeedback').textContent='성운 에너지가 부족해. 필요한 에너지: '+price+'개';return;}
+ S.inventory.push(card.id);if(!S.equipped[card.attr])S.equipped[card.attr]=card.id;
  save();renderAll();renderShop();catalog();renderBag();$('shopFeedback').textContent=ATTR[card.attr].name+' · '+card.name+' 카드를 확정 구매했어!';
 }
 function renderStarter(){ $('starterChoices').innerHTML=ORDER.map(a=>`<button class="attrChoice ${selectedStarter===a?'active':''}" data-starter="${a}"><span class="attrIcon">${ATTR[a].icon}</span><span><b>${ATTR[a].name}</b><small>${ATTR[a].description}</small></span></button>`).join('');document.querySelectorAll('[data-starter]').forEach(b=>b.onclick=()=>{selectedStarter=b.dataset.starter;renderStarter()}); }
@@ -1932,7 +1939,7 @@ function begin(){
  if(nick==='jjj'&&password==='8564'){
   const top=document.querySelector('.top');if(top)top.classList.remove('hidden');
   normalStateBackup=JSON.parse(JSON.stringify(S));
-  S=DEFAULTS();S.nick='jjj';S.attr=selectedStarter;S.wallet=999999;
+  S=DEFAULTS();S.nick='jjj';S.attr=selectedStarter;S.wallet=999999;S.nebulaEnergy=999999;
   S.levels={chem:2,phys:2,earth:2,bio:2};
   S.resources={chem:999999,phys:999999,earth:999999,bio:999999};
   S.inventory=CARDS.map(c=>c.id);
@@ -2256,7 +2263,8 @@ function removeEliminatedPlayerStations(){
  world.players.filter(player=>player.hp<=0).forEach(removePlayerStation);
 }
 function startMatch(mode,opponent=null,cardOverride=null,sharedWorld=null,clientSlot=2,options={}){
- if(options.eventBoss&&getTodayBossSpec().requiresTeam){alert('오늘의 오리온성운은 협동 레이드 전용이야. 친구와 협동 방에서 도전해 줘.');return;}
+ const requestedBossSpec=options.bossId?getEventBossSpec(options.bossId):getTodayBossSpec();
+ if(options.eventBoss&&requestedBossSpec.requiresTeam&&!(adminToken==='local-admin'&&options.adminBossTest)){alert('오늘의 오리온성운은 협동 레이드 전용이야. 친구와 협동 방에서 도전해 줘.');return;}
  if(mode==='onlineHost'&&room.eventMode&&getTodayBossSpec().requiresTeam&&(!Array.isArray(opponent)||opponent.length<1)){alert('오리온성운은 최소 2명의 실제 플레이어가 모여야 시작할 수 있어.');return;}
  if(simTimer)clearInterval(simTimer);
  if(countdownInterval)clearInterval(countdownInterval);
@@ -2277,7 +2285,7 @@ function startMatch(mode,opponent=null,cardOverride=null,sharedWorld=null,client
  }
  world=sharedWorld||{width:1800,height:1100,time:90,players:newPlayers,orbs:[],skillEffects:[],stations:Array.from(new Set(newPlayers.map(player=>player.attr)),createAttributeStation).filter(Boolean),hazards:[{id:'acid',x:520,y:700,r:65,phase:0,type:'acid'},{id:'thermal1',x:900,y:520,r:70,phase:0,type:'thermal'},{id:'thermal2',x:1300,y:800,r:75,phase:2,type:'thermal'},{id:'thermal3',x:300,y:350,r:60,phase:1,type:'thermal'},{id:'acid2',x:1500,y:420,r:58,phase:2,type:'acid'}],tick:0,eventSchedule:makeEventSchedule(),eventIndex:0,activeEvent:null,ended:false,playerContact:false,collisionContacts:{}};
  if(eventModeActive){const cx=900,cy=550;newPlayers.forEach((player,index)=>{const angle=Math.PI+(Math.PI*2*index/Math.max(1,newPlayers.length));player.x=clamp(cx+Math.cos(angle)*270,70,1730);player.y=clamp(cy+Math.sin(angle)*205,70,1030);});}
- world=sharedWorld||{width:1800,height:1100,time:eventModeActive?180:90,players:newPlayers,orbs:[],skillEffects:[],boss:eventModeActive?createEventBoss():null,stations:eventModeActive?[]:Array.from(new Set(newPlayers.map(player=>player.attr)),createAttributeStation).filter(Boolean),hazards:eventModeActive?[]:[{id:'acid',x:520,y:700,r:65,phase:0,type:'acid'},{id:'thermal1',x:900,y:520,r:70,phase:0,type:'thermal'},{id:'thermal2',x:1300,y:800,r:75,phase:2,type:'thermal'},{id:'thermal3',x:300,y:350,r:60,phase:1,type:'thermal'},{id:'acid2',x:1500,y:420,r:58,phase:2,type:'acid'}],tick:0,eventSchedule:eventModeActive?[]:makeEventSchedule(),eventIndex:0,activeEvent:null,ended:false,playerContact:false,collisionContacts:{}};
+ world=sharedWorld||{width:1800,height:1100,time:eventModeActive?180:90,players:newPlayers,orbs:[],skillEffects:[],boss:eventModeActive?createEventBoss(options.bossId||null):null,stations:eventModeActive?[]:Array.from(new Set(newPlayers.map(player=>player.attr)),createAttributeStation).filter(Boolean),hazards:eventModeActive?[]:[{id:'acid',x:520,y:700,r:65,phase:0,type:'acid'},{id:'thermal1',x:900,y:520,r:70,phase:0,type:'thermal'},{id:'thermal2',x:1300,y:800,r:75,phase:2,type:'thermal'},{id:'thermal3',x:300,y:350,r:60,phase:1,type:'thermal'},{id:'acid2',x:1500,y:420,r:58,phase:2,type:'acid'}],tick:0,eventSchedule:eventModeActive?[]:makeEventSchedule(),eventIndex:0,activeEvent:null,ended:false,playerContact:false,collisionContacts:{}};
  if(!sharedWorld){for(let i=0;i<(eventModeActive?8:5);i++)spawnOrb();}
  $('battleTitle').textContent=eventModeActive?'☄️ '+(world.boss?.name||'NEBULA BOSS')+' RAID':(mode==='cpu'?'CPU PRACTICE':(mode==='onlineHost'||mode==='onlineClient'?'MULTIPLAYER MATCH':'FRIEND MATCH'));
  $('battleMode').textContent=eventModeActive?(mode==='cpu'?'솔로 보스전 · 180초':'친구 협동 보스전 · 180초'):(mode==='cpu'?'CPU 연습전 · 90초':(mode==='onlineHost'||mode==='onlineClient'?'온라인 최대 4명 대전 · 90초':'실시간 1:1 대전 · 90초'));
@@ -2333,8 +2341,16 @@ function getTodayBossSpec(){
  if([1,3,5].includes(weekday))return {id:'horsehead',name:'말머리성운',type:'암흑성운',period:'월 · 수 · 금',description:'붉은 발광 가스 앞에 말의 머리처럼 드리운 짙은 암흑 먼지 구름',hp:1000,radius:164,attackInterval:5,attackWindup:1.45,speed:27,damageScale:1};
  return {id:'witchhead',name:'마귀할멈성운',type:'반사성운',period:'화 · 목 · 토',description:'푸른 별빛을 반사하며 마녀의 옆얼굴처럼 길게 뻗은 반사성운',hp:1000,radius:164,attackInterval:5,attackWindup:1.45,speed:32,damageScale:1};
 }
-function createEventBoss(){
- const spec=getTodayBossSpec();
+function getEventBossSpec(id){
+ const specs={
+  horsehead:{id:'horsehead',name:'말머리성운',type:'암흑성운',period:'월 · 수 · 금',description:'붉은 발광 가스 앞에 말의 머리처럼 드리운 짙은 암흑 먼지 구름',hp:1000,radius:164,attackInterval:5,attackWindup:1.45,speed:27,damageScale:1},
+  witchhead:{id:'witchhead',name:'마귀할멈성운',type:'반사성운',period:'화 · 목 · 토',description:'푸른 별빛을 반사하며 마녀의 옆얼굴처럼 길게 뻗은 반사성운',hp:1000,radius:164,attackInterval:5,attackWindup:1.45,speed:32,damageScale:1},
+  orion:{id:'orion',name:'오리온성운',type:'거대 발광성운',period:'일요일',description:'푸른빛과 붉은빛 가스 구름, 별 탄생 영역이 겹쳐진 대형 성운. 강력한 항성 폭발과 성좌 공격을 사용한다.',hp:3600,radius:205,attackInterval:5,attackWindup:1.25,speed:42,damageScale:1.38,requiresTeam:true}
+ };
+ return specs[id]?{...specs[id]}:getTodayBossSpec();
+}
+function createEventBoss(bossId=null){
+ const spec=bossId?getEventBossSpec(bossId):getTodayBossSpec();
  return {...spec,x:900,y:550,hp:spec.hp||1000,maxHp:spec.hp||1000,radius:spec.radius||164,attackTimer:spec.attackInterval||5,attackInterval:spec.attackInterval||5,attackWindup:0,attackWindupDuration:spec.attackWindup||1.45,attackType:'',warningZones:[],attackOriginX:900,attackOriginY:550,attackAngle:0,attackFX:0,attackFXDuration:1.25,attackFXType:'',attackFXZones:[],hitFlash:0,speed:spec.speed||30,damageScale:spec.damageScale||1,pulseBurstFX:0};
 }
 
@@ -2892,10 +2908,15 @@ function finishClient(result,eventBoss=false){
 }
 function finishEventBoss(result){
  if(matchEnded)return;matchEnded=true;world.ended=true;if(simTimer)clearInterval(simTimer);simTimer=null;if(raf){cancelAnimationFrame(raf);raf=0;}
- if(result==='win'){matchVictoryReward=15;S.wallet+=matchVictoryReward;S.wins++;addResearchEnergy(S.attr,10);S.nebulaEnergy=Math.max(0,Number(S.nebulaEnergy)||0)+1;}else if(result==='lose')S.losses++;
+ const adminPreview=adminToken==='local-admin';
+ if(!adminPreview){
+  if(result==='win'){matchVictoryReward=15;S.wallet+=matchVictoryReward;S.wins++;addResearchEnergy(S.attr,10);S.nebulaEnergy=Math.max(0,Number(S.nebulaEnergy)||0)+1;}
+  else if(result==='lose')S.losses++;
+ }
  save();renderAll();
  if(battleMode==='onlineHost')(room.participants||[]).forEach(part=>{if(part.conn&&part.conn.open){try{part.conn.send({type:'matchEnd',result,eventBoss:true});}catch(e){}}});
- if(!battleExitRequested)showResult(result);recordResult(result);
+ if(!battleExitRequested)showResult(result);
+ if(!adminPreview)recordResult(result);
 }
 function evaluateMatchEnd(){
  removeEliminatedPlayerStations();const alive=world.players.filter(p=>p.hp>0);
@@ -2930,13 +2951,15 @@ function showPlayerElimination(){
 }
 function showResult(result){
  const bossName=world?.boss?.name||'성운 보스';
- const msg=result==='win'
-  ?(eventModeActive?bossName+'을 쓰러뜨렸어! 승리 에너지 '+matchVictoryReward+'개, 속성 연구 에너지 10개, 성운 에너지 1개를 받았어.':battleMode==='cpu'?'연습장 승리! 승리 에너지는 지급되지 않아. 속성 연구 에너지 1을 받았어.':'친구 대전 승리! 승리 에너지 '+matchVictoryReward+'개와 속성 연구 에너지 10을 받았어.')
-  :result==='draw'?'동점이야. 다음 대전에서 승부를 가려 보자.'
-  :(eventModeActive?bossName+'에게 패배했어. 장비를 점검하고 다시 도전해 봐.':'아쉽지만 이번 대전에서 패배했어. 다시 도전해 봐.');
+ const adminPreview=adminToken==='local-admin'&&eventModeActive;
+ const msg=adminPreview
+  ?(result==='win'?'관리자 테스트 완료 · '+bossName+'을 쓰러뜨렸어. 테스트 결과는 일반 전적이나 보상에 반영되지 않아.':result==='draw'?'관리자 테스트 종료 · 일반 전적이나 보상에는 반영되지 않아.':'관리자 테스트 종료 · '+bossName+'에게 패배했어. 일반 전적이나 보상에는 반영되지 않아.')
+  :result==='win'
+   ?(eventModeActive?bossName+'을 쓰러뜨렸어! 승리 에너지 '+matchVictoryReward+'개, 속성 연구 에너지 10개, 성운 에너지 1개를 받았어.':battleMode==='cpu'?'연습장 승리! 승리 에너지는 지급되지 않아. 속성 연구 에너지 1을 받았어.':'친구 대전 승리! 승리 에너지 '+matchVictoryReward+'개와 속성 연구 에너지 10을 받았어.')
+   :result==='draw'?'동점이야. 다음 대전에서 승부를 가려 보자.'
+   :(eventModeActive?bossName+'에게 패배했어. 장비를 점검하고 다시 도전해 봐.':'아쉽지만 이번 대전에서 패배했어. 다시 도전해 봐.');
  presentBattleResult(result,msg,false);
 }
-
 function openSpectatorChooser(){
  if(!world||matchEnded)return;
  const living=world.players.filter(p=>p.hp>0&&p.slot!==side);
@@ -2959,15 +2982,16 @@ function startSpectating(slot){
 }
 function returnFromBattleResult(){
  $('resultScreen').classList.add('hidden');$('resultSpectateOptions').classList.add('hidden');
+ const returnView=adminToken==='local-admin'?'adminView':'home';
  if(world&&!matchEnded){
   battleExitRequested=true;spectatorMode=false;spectatorTarget=null;document.body.classList.remove('spectator-view');
   if(raf){cancelAnimationFrame(raf);raf=0;}
-  show('home');renderAll();return;
+  show(returnView);renderAll();return;
  }
  closeModal();world=null;battleMode=null;spectatorMode=false;spectatorTarget=null;eliminationShown=false;battleExitRequested=false;document.body.classList.remove('spectator-view');
  if(raf){cancelAnimationFrame(raf);raf=0;}
  if(tutorialSession){tutorialSession=false;$('tutorialPanel').classList.add('hidden');}
- show('home');renderAll();
+ show(returnView);renderAll();
 }
 function endMatch(reason){
  if(!world||matchEnded)return;
@@ -3473,8 +3497,10 @@ function drawEventBoss(ctx){
  for(let i=0;i<22;i++){const ang=i*2.399+world.tick*(i%2?.035:-.022),d=58+(i%5)*29;ctx.save();ctx.globalAlpha=.13+(i%4)*.045;ctx.translate(Math.cos(ang)*d,Math.sin(ang)*d*.72);ctx.rotate(ang*.4);ctx.fillStyle=horse?(i%2?'#f17c69':'#8c304d'):witch?(i%2?'#8bd8ff':'#657ee4'):(i%3===0?'#ff9dbd':i%3===1?'#87cfff':'#a18aff');ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=30;ctx.beginPath();ctx.ellipse(0,0,75+(i%3)*17,25+(i%2)*12,0,0,Math.PI*2);ctx.fill();ctx.restore();}
  if(!horse)for(let i=0;i<3;i++){ctx.save();ctx.rotate(world.tick*(i%2?-.12:.09)+i*.8);ctx.strokeStyle=witch?'rgba(163,222,255,.4)':'rgba(225,198,255,.42)';ctx.lineWidth=i===0?4:2;ctx.setLineDash(i===1?[9,12]:[]);ctx.beginPath();ctx.ellipse(0,0,190+i*22,106+i*15,-.18,0,Math.PI*2);ctx.stroke();ctx.restore();}
  if(horse){
-  // Horsehead Nebula: an organic dark-dust pillar rising into a horse-head profile.
-  // Keep the silhouette soft and cloud-like; the reference nebula is not a literal horse drawing.
+  // Scale the full Horsehead artwork to the same footprint as Witchhead.
+  // Its muzzle projects prominently like a chess knight while the dust pillar stays organic.
+  ctx.save();ctx.scale(.82,.82);
+
   const emission=ctx.createLinearGradient(-235,-18,235,28);
   emission.addColorStop(0,'rgba(102,20,53,0)');
   emission.addColorStop(.2,'rgba(209,47,91,.28)');
@@ -3482,96 +3508,87 @@ function drawEventBoss(ctx){
   emission.addColorStop(.78,'rgba(183,35,79,.3)');
   emission.addColorStop(1,'rgba(80,13,44,0)');
   ctx.fillStyle=emission;ctx.save();ctx.rotate(-.07);
-  ctx.beginPath();ctx.ellipse(-2,-18,250,106,0,0,Math.PI*2);ctx.fill();ctx.restore();
+  ctx.beginPath();ctx.ellipse(-2,-18,218,91,0,0,Math.PI*2);ctx.fill();ctx.restore();
 
-  // Broad soft gas behind the dark pillar, glowing pink-red like IC 434.
-  const gas=ctx.createRadialGradient(4,-18,18,4,-18,248);
+  const gas=ctx.createRadialGradient(4,-18,18,4,-18,218);
   gas.addColorStop(0,'rgba(255,85,135,.34)');
   gas.addColorStop(.38,'rgba(228,49,103,.24)');
   gas.addColorStop(.72,'rgba(127,26,67,.13)');
   gas.addColorStop(1,'rgba(35,7,28,0)');
-  ctx.fillStyle=gas;ctx.beginPath();ctx.ellipse(0,0,235,190,-.12,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=gas;ctx.beginPath();ctx.ellipse(0,0,215,175,-.12,0,Math.PI*2);ctx.fill();
 
-  // Main dust silhouette: the upper contour bends left into a horse's muzzle,
-  // then rises to a dark crest and flows down into the tall, uneven nebula column.
+  // Distinct left-facing horse profile: a long forward muzzle, high poll and two ears.
+  // The rear contour bends into the neck like a carved knight piece.
   const horseDust=new Path2D();
-  horseDust.moveTo(-104,208);
-  horseDust.bezierCurveTo(-121,163,-108,110,-103,66);
-  horseDust.bezierCurveTo(-99,37,-124,13,-151,-4);
-  horseDust.bezierCurveTo(-163,-11,-160,-28,-146,-35);
-  horseDust.bezierCurveTo(-131,-43,-110,-31,-96,-43);
-  horseDust.bezierCurveTo(-83,-54,-89,-75,-76,-91);
-  horseDust.bezierCurveTo(-64,-108,-49,-126,-39,-145);
-  horseDust.bezierCurveTo(-33,-155,-25,-141,-19,-132);
-  horseDust.bezierCurveTo(-12,-146,-7,-161,2,-174);
-  horseDust.bezierCurveTo(11,-157,16,-142,25,-134);
-  horseDust.bezierCurveTo(45,-144,68,-131,81,-111);
-  horseDust.bezierCurveTo(96,-87,84,-61,77,-40);
-  horseDust.bezierCurveTo(68,-13,90,6,98,38);
-  horseDust.bezierCurveTo(108,77,91,118,115,189);
-  horseDust.bezierCurveTo(77,211,27,213,-21,207);
-  horseDust.bezierCurveTo(-59,201,-83,215,-104,208);
+  horseDust.moveTo(-86,168);
+  horseDust.bezierCurveTo(-115,137,-119,100,-103,59);
+  horseDust.bezierCurveTo(-91,28,-110,11,-139,3);
+  horseDust.bezierCurveTo(-165,-5,-177,-20,-163,-38);
+  horseDust.bezierCurveTo(-150,-56,-125,-52,-106,-45);
+  horseDust.bezierCurveTo(-92,-40,-81,-52,-77,-72);
+  horseDust.bezierCurveTo(-74,-94,-60,-122,-43,-143);
+  horseDust.bezierCurveTo(-37,-153,-28,-136,-21,-121);
+  horseDust.bezierCurveTo(-12,-143,1,-158,13,-162);
+  horseDust.bezierCurveTo(12,-144,19,-128,31,-116);
+  horseDust.bezierCurveTo(53,-103,66,-82,59,-59);
+  horseDust.bezierCurveTo(51,-36,66,-15,87,6);
+  horseDust.bezierCurveTo(115,35,121,91,145,157);
+  horseDust.bezierCurveTo(94,178,47,166,4,162);
+  horseDust.bezierCurveTo(-33,158,-60,178,-86,168);
   horseDust.closePath();
 
-  // A wide, diffuse shadow beneath the crispest silhouette gives the dust pillar depth.
-  ctx.save();ctx.translate(5,5);ctx.shadowColor='#080611';ctx.shadowBlur=42;
-  ctx.fillStyle='rgba(4,5,15,.52)';ctx.fill(horseDust);ctx.restore();
-
+  ctx.save();ctx.translate(4,5);ctx.shadowColor='#080611';ctx.shadowBlur=38;
+  ctx.fillStyle='rgba(4,5,15,.5)';ctx.fill(horseDust);ctx.restore();
   ctx.save();
   ctx.fillStyle=boss.hitFlash>0?'#fff':'#080711';
   ctx.strokeStyle='rgba(119,37,64,.68)';ctx.lineWidth=3;
-  ctx.shadowColor='#03030a';ctx.shadowBlur=24;
+  ctx.shadowColor='#03030a';ctx.shadowBlur=22;
   ctx.fill(horseDust);ctx.stroke(horseDust);
   ctx.restore();
 
-  // Uneven charcoal and wine-dark clouds inside the pillar: soft texture, not drawn anatomy.
+  // Irregular dark cloud layers keep the outline nebular rather than a flat chess icon.
   ctx.save();ctx.clip(horseDust);
   const dustLayers=[
-   [-68,-82,78,'rgba(2,4,13,.72)'],
-   [28,-74,88,'rgba(5,5,17,.64)'],
-   [-41,18,110,'rgba(4,5,15,.76)'],
-   [44,62,108,'rgba(12,5,20,.66)'],
-   [-4,151,126,'rgba(2,4,12,.74)'],
-   [91,8,62,'rgba(67,15,43,.25)']
+   [-105,-23,72,'rgba(2,4,13,.72)'],
+   [-38,-86,78,'rgba(5,5,17,.64)'],
+   [29,-61,83,'rgba(4,5,15,.73)'],
+   [-43,29,105,'rgba(4,5,15,.76)'],
+   [48,75,105,'rgba(12,5,20,.66)'],
+   [-3,142,118,'rgba(2,4,12,.74)']
   ];
   dustLayers.forEach(([x,y,r,color])=>{
    const cloud=ctx.createRadialGradient(x,y,2,x,y,r);
    cloud.addColorStop(0,color);cloud.addColorStop(1,'rgba(5,4,14,0)');
    ctx.fillStyle=cloud;ctx.fillRect(x-r,y-r,r*2,r*2);
   });
-  // Long, broken vertical lanes mimic dark dust falling through the emission cloud.
-  ctx.globalAlpha=.34;ctx.strokeStyle='#02040d';ctx.lineWidth=17;ctx.lineCap='round';
+  ctx.globalAlpha=.3;ctx.strokeStyle='#02040d';ctx.lineWidth=16;ctx.lineCap='round';
   for(let i=0;i<6;i++){
-   const x=-82+i*32;
-   ctx.beginPath();
-   ctx.moveTo(x+Math.sin(i*1.7)*9,-16);
-   ctx.bezierCurveTo(x-16,42,x+15,96,x+Math.sin(i)*17,184);
+   const x=-78+i*30;
+   ctx.beginPath();ctx.moveTo(x,-14);
+   ctx.bezierCurveTo(x-14,42,x+15,96,x+Math.sin(i)*15,163);
    ctx.stroke();
   }
   ctx.restore();
 
-  // A restrained red rim catches only the illuminated edge of the dust.
-  ctx.save();ctx.globalAlpha=.44;ctx.strokeStyle='#ff8197';ctx.shadowColor='#ff527f';ctx.shadowBlur=22;ctx.lineWidth=3;
+  // Soft magenta-red rim light traces the projecting muzzle, ears and sloping neck.
+  ctx.save();ctx.globalAlpha=.48;ctx.strokeStyle='#ff8197';ctx.shadowColor='#ff527f';ctx.shadowBlur=21;ctx.lineWidth=3.2;
   ctx.beginPath();
-  ctx.moveTo(-153,-5);
-  ctx.bezierCurveTo(-157,-25,-133,-38,-109,-33);
-  ctx.bezierCurveTo(-88,-32,-83,-49,-76,-72);
-  ctx.bezierCurveTo(-62,-108,-40,-132,-34,-145);
-  ctx.bezierCurveTo(-23,-151,-15,-124,-7,-132);
-  ctx.bezierCurveTo(13,-153,24,-139,40,-133);
-  ctx.bezierCurveTo(82,-118,89,-83,78,-42);
+  ctx.moveTo(-169,-28);
+  ctx.bezierCurveTo(-160,-55,-128,-57,-106,-45);
+  ctx.bezierCurveTo(-88,-39,-79,-59,-76,-83);
+  ctx.bezierCurveTo(-65,-119,-45,-141,-40,-150);
+  ctx.bezierCurveTo(-29,-153,-24,-128,-17,-119);
+  ctx.bezierCurveTo(-2,-151,9,-160,16,-160);
+  ctx.bezierCurveTo(19,-140,27,-126,38,-111);
+  ctx.bezierCurveTo(70,-80,47,-42,65,-13);
   ctx.stroke();
-  ctx.beginPath();ctx.moveTo(-99,63);ctx.bezierCurveTo(-93,111,-111,157,-104,198);
-  ctx.stroke();ctx.restore();
+  ctx.beginPath();ctx.moveTo(-101,62);ctx.bezierCurveTo(-94,107,-120,140,-91,166);ctx.stroke();
+  ctx.restore();
 
-  // A few faint gas wisps flow sideways from the dark column into the magenta field.
-  ctx.save();ctx.globalAlpha=.25;ctx.strokeStyle='#ff8b9f';ctx.shadowColor='#f64a85';ctx.shadowBlur=18;ctx.lineWidth=2;
-  for(let i=0;i<4;i++){
-   ctx.beginPath();
-   ctx.moveTo(-220,-48+i*25);
-   ctx.bezierCurveTo(-164,-73+i*23,-128,-55+i*24,-93,-43+i*24);
-   ctx.stroke();
-  }
+  // A tiny low-contrast eye anchors the horse profile without adding decorative armor.
+  ctx.save();ctx.fillStyle='rgba(255,174,164,.78)';ctx.shadowColor='#ff6a78';ctx.shadowBlur=12;
+  ctx.beginPath();ctx.ellipse(-91,-43,3.4,2.1,-.18,0,Math.PI*2);ctx.fill();ctx.restore();
+
   ctx.restore();
  }else if(witch){
   const cloud=ctx.createRadialGradient(-32,-42,8,0,0,180);cloud.addColorStop(0,'rgba(219,247,255,.78)');cloud.addColorStop(.32,'rgba(102,177,255,.52)');cloud.addColorStop(.72,'rgba(47,89,177,.28)');cloud.addColorStop(1,'rgba(8,24,67,0)');
@@ -3861,6 +3878,11 @@ function grantAdminBigBang(){
  for(const a of ORDER)S.equipped[a]='killer_bigbang';
  save();playGameSfx('bigBang');renderAll();renderBag();catalog();renderAdmin();
 }
+function startAdminBossTest(bossId){
+ if(adminToken!=='local-admin'||!['horsehead','witchhead','orion'].includes(bossId))return;
+ closeModal();
+ startMatch('cpu',null,null,null,1,{eventBoss:true,bossId,adminBossTest:true});
+}
 function renderAdmin(){
  const adminCards=[...CARDS,CARD_BY_ID.killer_bigbang];
  $('adminWeapon').innerHTML=adminCards.map(c=>`<option value="${c.id}">${c.attr==='all'?'🌌 전 속성 공용':ATTR[c.attr].name} · ${TIER[c.tier].name} · ${c.name}</option>`).join('');
@@ -3941,6 +3963,7 @@ function init(){
  $('solo').onclick=()=>startMatch('cpu');$('eventModeOpen').onclick=openEventModeWindow;$('shopOpenBtn').onclick=openShop;$('shopBack').onclick=()=>{show('home');renderAll();};$('shopBuyVictory').onclick=buyShopVictoryEnergy;$('modalClose').onclick=closeModal;$('resultExit').onclick=returnFromBattleResult;$('resultSpectate').onclick=openSpectatorChooser;
  $('adminExit').onclick=()=>{adminToken=null;if(normalStateBackup){S=normalStateBackup;normalStateBackup=null;renderAll();}const top=document.querySelector('.top');if(top)top.classList.add('hidden');$('nickname').value='';$('playerPassword').value='';show('splashScreen');startSplashLoading();};
  $('adminBag').onclick=openBag;$('adminGrantBigBang').onclick=grantAdminBigBang;$('adminTest').onclick=()=>{const card=CARD_BY_ID[$('adminWeapon').value];if(card){closeModal();startMatch('cpu',null,card);}};
+ $('adminTestHorsehead').onclick=()=>startAdminBossTest('horsehead');$('adminTestWitchhead').onclick=()=>startAdminBossTest('witchhead');$('adminTestOrion').onclick=()=>startAdminBossTest('orion');
  $('refreshRecords').onclick=loadRecords;bindControls();
  try{renderRoom();catalog();}catch(error){console.error('SCIENCE ARENA lobby init error:',error);}
 }
