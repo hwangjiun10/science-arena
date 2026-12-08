@@ -3497,197 +3497,130 @@ function drawEventBoss(ctx){
  for(let i=0;i<22;i++){const ang=i*2.399+world.tick*(i%2?.035:-.022),d=58+(i%5)*29;ctx.save();ctx.globalAlpha=.13+(i%4)*.045;ctx.translate(Math.cos(ang)*d,Math.sin(ang)*d*.72);ctx.rotate(ang*.4);ctx.fillStyle=horse?(i%2?'#f17c69':'#8c304d'):witch?(i%2?'#8bd8ff':'#657ee4'):(i%3===0?'#ff9dbd':i%3===1?'#87cfff':'#a18aff');ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=30;ctx.beginPath();ctx.ellipse(0,0,75+(i%3)*17,25+(i%2)*12,0,0,Math.PI*2);ctx.fill();ctx.restore();}
  if(!horse)for(let i=0;i<3;i++){ctx.save();ctx.rotate(world.tick*(i%2?-.12:.09)+i*.8);ctx.strokeStyle=witch?'rgba(163,222,255,.4)':'rgba(225,198,255,.42)';ctx.lineWidth=i===0?4:2;ctx.setLineDash(i===1?[9,12]:[]);ctx.beginPath();ctx.ellipse(0,0,190+i*22,106+i*15,-.18,0,Math.PI*2);ctx.stroke();ctx.restore();}
  if(horse){
-  // Horsehead Nebula reimagined from the supplied black-horse portrait:
-  // a left-facing dark horse head with a long, wind-swept silver cosmic mane.
+  // A compact, curved horse profile: face axis slants about 135 degrees,
+  // and the head/throat/neck form one smooth U-like sweep. No oversized mane mass.
   ctx.save();ctx.scale(.82,.82);
 
-  // Red emission field behind the horse, with the same layered nebular treatment
-  // used by the Witchhead and Orion boss artwork.
-  const emission=ctx.createLinearGradient(-250,-18,260,22);
-  emission.addColorStop(0,'rgba(106,18,48,0)');
-  emission.addColorStop(.17,'rgba(194,35,75,.34)');
-  emission.addColorStop(.49,'rgba(255,73,112,.62)');
-  emission.addColorStop(.78,'rgba(181,34,82,.38)');
+  const emission=ctx.createLinearGradient(-240,-18,250,28);
+  emission.addColorStop(0,'rgba(105,17,48,0)');
+  emission.addColorStop(.18,'rgba(194,39,76,.32)');
+  emission.addColorStop(.5,'rgba(255,75,108,.58)');
+  emission.addColorStop(.8,'rgba(183,35,77,.34)');
   emission.addColorStop(1,'rgba(64,11,39,0)');
-  ctx.save();ctx.rotate(-.035);ctx.fillStyle=emission;
-  ctx.beginPath();ctx.ellipse(8,-18,258,126,0,0,Math.PI*2);ctx.fill();ctx.restore();
+  ctx.save();ctx.rotate(-.045);ctx.fillStyle=emission;
+  ctx.beginPath();ctx.ellipse(0,-14,246,116,0,0,Math.PI*2);ctx.fill();ctx.restore();
 
-  const nebula=ctx.createRadialGradient(40,-10,8,35,-5,260);
-  nebula.addColorStop(0,'rgba(255,92,132,.38)');
-  nebula.addColorStop(.34,'rgba(225,49,101,.27)');
-  nebula.addColorStop(.7,'rgba(130,30,73,.16)');
-  nebula.addColorStop(1,'rgba(25,6,25,0)');
-  ctx.fillStyle=nebula;ctx.beginPath();ctx.ellipse(22,0,250,205,-.08,0,Math.PI*2);ctx.fill();
+  const gas=ctx.createRadialGradient(15,-4,8,10,-4,238);
+  gas.addColorStop(0,'rgba(255,92,126,.34)');
+  gas.addColorStop(.36,'rgba(225,49,96,.25)');
+  gas.addColorStop(.7,'rgba(130,28,68,.15)');
+  gas.addColorStop(1,'rgba(25,6,25,0)');
+  ctx.fillStyle=gas;ctx.beginPath();ctx.ellipse(8,0,230,190,-.08,0,Math.PI*2);ctx.fill();
 
-  // Back mane: a large flowing mass trailing to the right like the reference portrait.
-  const horseMane=new Path2D();
-  horseMane.moveTo(-65,-135);
-  horseMane.bezierCurveTo(-43,-187,-7,-218,44,-221);
-  horseMane.bezierCurveTo(96,-236,148,-216,187,-190);
-  horseMane.bezierCurveTo(233,-159,254,-111,237,-68);
-  horseMane.bezierCurveTo(263,-26,257,19,229,57);
-  horseMane.bezierCurveTo(242,103,220,159,182,202);
-  horseMane.bezierCurveTo(141,183,117,151,86,122);
-  horseMane.bezierCurveTo(53,92,19,65,-18,36);
-  horseMane.bezierCurveTo(-57,3,-88,-49,-65,-135);
-  horseMane.closePath();
+  // Main single-piece contour: forehead and muzzle descend to the left,
+  // then the throat curls underneath and the neck rises round to the right.
+  const horseContour=new Path2D();
+  horseContour.moveTo(-35,-184);
+  horseContour.bezierCurveTo(-66,-197,-93,-173,-103,-143);
+  horseContour.bezierCurveTo(-112,-115,-103,-86,-123,-53);
+  horseContour.bezierCurveTo(-144,-22,-174,6,-169,37);
+  horseContour.bezierCurveTo(-165,66,-143,88,-116,83);
+  horseContour.bezierCurveTo(-96,79,-87,55,-68,49);
+  horseContour.bezierCurveTo(-62,73,-65,95,-47,119);
+  horseContour.bezierCurveTo(-23,153,17,177,60,177);
+  horseContour.bezierCurveTo(108,177,144,148,150,102);
+  horseContour.bezierCurveTo(158,44,125,-14,90,-68);
+  horseContour.bezierCurveTo(65,-107,35,-148,-4,-164);
+  horseContour.bezierCurveTo(-18,-169,-25,-178,-35,-184);
+  horseContour.closePath();
 
-  // Horse head and long neck: strong forehead, projecting muzzle, jaw and shoulder.
-  const horseHead=new Path2D();
-  horseHead.moveTo(-112,199);
-  horseHead.bezierCurveTo(-135,161,-129,119,-119,82);
-  horseHead.bezierCurveTo(-113,58,-121,41,-145,27);
-  horseHead.bezierCurveTo(-166,16,-184,4,-181,-17);
-  horseHead.bezierCurveTo(-179,-35,-160,-45,-141,-42);
-  horseHead.bezierCurveTo(-125,-39,-111,-49,-102,-65);
-  horseHead.bezierCurveTo(-94,-82,-94,-109,-76,-130);
-  horseHead.bezierCurveTo(-60,-151,-35,-158,-12,-149);
-  horseHead.bezierCurveTo(9,-141,20,-120,22,-97);
-  horseHead.bezierCurveTo(24,-72,13,-54,27,-32);
-  horseHead.bezierCurveTo(43,-7,58,8,58,38);
-  horseHead.bezierCurveTo(60,76,82,108,112,145);
-  horseHead.bezierCurveTo(133,171,144,194,151,211);
-  horseHead.bezierCurveTo(99,223,52,201,10,196);
-  horseHead.bezierCurveTo(-38,189,-77,218,-112,199);
-  horseHead.closePath();
+  ctx.save();ctx.translate(5,7);ctx.shadowColor='#02030a';ctx.shadowBlur=38;
+  ctx.fillStyle='rgba(2,3,12,.68)';ctx.fill(horseContour);ctx.restore();
+  const faceFill=ctx.createLinearGradient(-150,-155,120,145);
+  faceFill.addColorStop(0,'#11131e');
+  faceFill.addColorStop(.28,'#252938');
+  faceFill.addColorStop(.58,'#090b14');
+  faceFill.addColorStop(.82,'#171725');
+  faceFill.addColorStop(1,'#070911');
+  ctx.save();ctx.fillStyle=boss.hitFlash>0?'#fff':faceFill;
+  ctx.strokeStyle='rgba(125,135,176,.62)';ctx.lineWidth=3;
+  ctx.shadowColor='#02030a';ctx.shadowBlur=24;
+  ctx.fill(horseContour);ctx.stroke(horseContour);ctx.restore();
 
-  // Back silhouette shadow and smooth black-coal fill.
-  ctx.save();ctx.translate(6,8);ctx.shadowColor='#03030a';ctx.shadowBlur=42;
-  ctx.fillStyle='rgba(2,3,12,.74)';ctx.fill(horseMane);ctx.fill(horseHead);ctx.restore();
-  const maneFill=ctx.createLinearGradient(-50,-205,208,170);
-  maneFill.addColorStop(0,'#171827');
-  maneFill.addColorStop(.28,'#343748');
-  maneFill.addColorStop(.53,'#111420');
-  maneFill.addColorStop(.78,'#272536');
-  maneFill.addColorStop(1,'#080a13');
-  ctx.save();ctx.fillStyle=maneFill;ctx.strokeStyle='rgba(114,120,157,.55)';ctx.lineWidth=3;
-  ctx.shadowColor='#03030a';ctx.shadowBlur=28;ctx.fill(horseMane);ctx.stroke(horseMane);ctx.restore();
+  // Two short, sharply defined ears. They follow the same tilted head angle.
+  ctx.save();ctx.fillStyle='#080a13';ctx.strokeStyle='rgba(166,183,223,.74)';
+  ctx.lineWidth=3;ctx.shadowColor='#9eb7e9';ctx.shadowBlur=13;
+  ctx.beginPath();ctx.moveTo(-73,-157);ctx.lineTo(-102,-208);
+  ctx.quadraticCurveTo(-60,-187,-49,-156);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-33,-169);ctx.lineTo(-14,-216);
+  ctx.quadraticCurveTo(5,-183,1,-155);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.restore();
 
-  // Mane pattern: many layered silver-blue locks flowing backward and down.
-  // The lines are clipped to the mane so they read as sculpted strands, not orbit rings.
-  ctx.save();ctx.clip(horseMane);
-  const maneColors=['rgba(225,231,255,.82)','rgba(156,171,213,.78)','rgba(104,122,173,.72)','rgba(255,132,164,.46)','rgba(106,194,255,.40)'];
-  for(let i=0;i<24;i++){
-   const y=-214+i*13;
-   const drift= Math.sin(i*1.37)*17;
-   ctx.beginPath();
-   ctx.moveTo(-105+drift,y+30);
-   ctx.bezierCurveTo(-48+drift,y-38,10+drift,y-46,60+drift,y-13);
-   ctx.bezierCurveTo(115+drift,y+14,151+drift,y+48,218+drift,y+67);
-   ctx.strokeStyle=maneColors[i%maneColors.length];
-   ctx.globalAlpha=.30+(i%5)*.10;
-   ctx.lineWidth=i%4===0?4.2:i%3===0?2.8:1.55;
-   ctx.lineCap='round';ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=i%4===0?12:5;
-   ctx.stroke();
-  }
-  // Broad ribbon-like currents give the mane the layered, dimensional pattern of the other bosses.
+  // The mane is deliberately narrow: only a few swept-back locks hug the skull and neck.
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  const maneLines=[
+   [-88,-151,-42,-185,22,-163,83,-101],
+   [-100,-123,-57,-151,11,-132,89,-60],
+   [-107,-91,-67,-119,-1,-101,98,-22],
+   [-98,-55,-56,-81,12,-60,116,24],
+   [-64,12,-19,-3,28,41,119,91],
+   [-38,62,4,52,49,100,118,143]
+  ];
+  maneLines.forEach((v,i)=>{
+   ctx.beginPath();ctx.moveTo(v[0],v[1]);
+   ctx.bezierCurveTo(v[2],v[3],v[4],v[5],v[6],v[7]);
+   ctx.strokeStyle=i%3===0?'rgba(218,228,255,.72)':i%3===1?'rgba(139,164,211,.66)':'rgba(255,116,158,.43)';
+   ctx.globalAlpha=.58;ctx.lineWidth=i%2?2.2:3.3;
+   ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=9;ctx.stroke();
+  });
+  ctx.restore();
+
+  // Face planes and the rounded muzzle are picked out with restrained silver-blue highlights.
+  ctx.save();ctx.lineCap='round';ctx.shadowColor='#91b1e8';ctx.shadowBlur=12;
+  ctx.strokeStyle='rgba(174,191,231,.66)';ctx.lineWidth=3.5;
+  ctx.beginPath();ctx.moveTo(-100,-124);
+  ctx.bezierCurveTo(-111,-81,-125,-42,-153,4);
+  ctx.bezierCurveTo(-165,24,-156,53,-135,68);ctx.stroke();
+  ctx.strokeStyle='rgba(120,142,191,.58)';ctx.lineWidth=2.7;
+  ctx.beginPath();ctx.moveTo(-82,-83);
+  ctx.bezierCurveTo(-81,-29,-94,11,-82,53);
+  ctx.bezierCurveTo(-72,91,-27,135,23,154);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-155,36);ctx.bezierCurveTo(-142,48,-130,52,-117,43);ctx.stroke();
+  ctx.restore();
+
+  // A single small eye sits naturally in the upper face; no bridle or bulky decorations.
+  ctx.save();ctx.fillStyle='#e7f1ff';ctx.shadowColor='#9ed4ff';ctx.shadowBlur=14;
+  ctx.beginPath();ctx.ellipse(-112,-65,4.7,2.8,-.42,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#080a12';ctx.beginPath();ctx.arc(-112,-65,1.7,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+
+  // Layered nebula patterns trace the U-shaped neck flow, similar to the other two bosses.
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
   for(let i=0;i<7;i++){
    ctx.beginPath();
-   ctx.moveTo(-86,-174+i*19);
-   ctx.bezierCurveTo(-20,-225+i*16,40,-195+i*18,92,-164+i*21);
-   ctx.bezierCurveTo(146,-133+i*19,186,-83+i*15,247,-63+i*18);
-   ctx.strokeStyle=i%2?'rgba(255,111,153,.43)':'rgba(194,218,255,.58)';
-   ctx.globalAlpha=.52;ctx.lineWidth=i===0?7:3.4;
-   ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=18;ctx.stroke();
+   ctx.moveTo(-61,65+i*7);
+   ctx.bezierCurveTo(-25,92+i*6,6,111+i*5,42,119+i*5);
+   ctx.bezierCurveTo(91,128+i*4,125,105+i*6,143,70+i*7);
+   ctx.strokeStyle=i%3===0?'rgba(255,111,155,.54)':i%3===1?'rgba(166,199,255,.48)':'rgba(116,142,211,.4)';
+   ctx.globalAlpha=.68;ctx.lineWidth=i===0?4:2;
+   ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=13;ctx.stroke();
   }
-  // Small luminous flecks embedded in the strands.
-  for(let i=0;i<17;i++){
-   const x=-22+(i*41)%250,y=-180+(i*57)%315;
-   ctx.globalAlpha=.35+(i%3)*.14;ctx.fillStyle=i%3===0?'#ffb4cf':'#dceaff';
-   ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=13;
-   ctx.beginPath();ctx.arc(x,y,1.4+(i%3)*.45,0,Math.PI*2);ctx.fill();
-  }
-  ctx.restore();
-
-  // A second sweep of dark mane wisps breaks the rear edge into natural flowing locks.
-  ctx.save();ctx.globalAlpha=.72;ctx.lineCap='round';
-  for(let i=0;i<9;i++){
-   ctx.beginPath();
-   ctx.moveTo(7,-174+i*17);
-   ctx.bezierCurveTo(82,-213+i*19,164,-187+i*20,224,-139+i*24);
-   ctx.bezierCurveTo(254,-110+i*21,242,-50+i*22,219+i%3*9,12+i*19);
-   ctx.strokeStyle=i%2?'rgba(16,18,31,.96)':'rgba(113,128,180,.58)';
-   ctx.lineWidth=i%3===0?8:4;ctx.shadowColor='#11182b';ctx.shadowBlur=9;ctx.stroke();
-  }
-  ctx.restore();
-
-  // Front profile remains deep black with soft sculpted highlights.
-  ctx.save();ctx.fillStyle=boss.hitFlash>0?'#fff':'#090b14';
-  ctx.strokeStyle='rgba(145,151,187,.55)';ctx.lineWidth=3;
-  ctx.shadowColor='#02030a';ctx.shadowBlur=24;ctx.fill(horseHead);ctx.stroke(horseHead);ctx.restore();
-
-  // Silver-blue highlights shape the brow, cheek, muzzle and neck like the reference.
-  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.shadowColor='#99b4e8';ctx.shadowBlur=13;
-  ctx.strokeStyle='rgba(166,185,229,.62)';ctx.lineWidth=4;
-  ctx.beginPath();ctx.moveTo(-105,-85);
-  ctx.bezierCurveTo(-91,-124,-59,-144,-30,-141);
-  ctx.bezierCurveTo(-6,-137,5,-114,4,-91);
-  ctx.stroke();
-  ctx.strokeStyle='rgba(107,126,175,.60)';ctx.lineWidth=3;
-  ctx.beginPath();ctx.moveTo(-116,-48);ctx.bezierCurveTo(-126,2,-104,28,-104,66);
-  ctx.bezierCurveTo(-104,104,-82,145,-58,171);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(-165,6);ctx.bezierCurveTo(-145,26,-119,24,-111,48);
-  ctx.stroke();
-  ctx.beginPath();ctx.moveTo(22,-17);ctx.bezierCurveTo(40,25,49,82,99,157);
-  ctx.stroke();ctx.restore();
-
-  // Two distinct ears rise above the forehead, edged with a cool metallic glow.
-  ctx.save();ctx.fillStyle='#080a13';ctx.strokeStyle='rgba(171,188,229,.76)';ctx.lineWidth=3;
-  ctx.shadowColor='#a4bbf0';ctx.shadowBlur=15;
-  ctx.beginPath();
-  ctx.moveTo(-67,-133);ctx.lineTo(-96,-199);ctx.quadraticCurveTo(-57,-180,-39,-143);
-  ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(-28,-145);ctx.lineTo(-22,-211);ctx.quadraticCurveTo(5,-181,8,-143);
-  ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.restore();
-
-  // Eye: a tiny cool-white glint set deep into the dark face.
-  ctx.save();ctx.fillStyle='#e7f0ff';ctx.shadowColor='#a6d7ff';ctx.shadowBlur=16;
-  ctx.beginPath();ctx.ellipse(-91,-53,5.2,3.1,-.16,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#080b16';ctx.beginPath();ctx.arc(-91,-53,1.7,0,Math.PI*2);ctx.fill();
-  ctx.restore();
-
-  // The muzzle and jaw are modeled with subtle curved dust-lit contours.
-  ctx.save();ctx.strokeStyle='rgba(132,148,190,.56)';ctx.lineWidth=3;ctx.shadowColor='#a6b8e6';ctx.shadowBlur=10;ctx.lineCap='round';
-  ctx.beginPath();ctx.moveTo(-177,-4);ctx.bezierCurveTo(-161,6,-146,10,-132,2);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(-170,29);ctx.bezierCurveTo(-157,53,-137,61,-120,49);ctx.stroke();
-  ctx.beginPath();ctx.ellipse(-163,12,6,9,-.2,0,Math.PI*2);ctx.stroke();
-  ctx.restore();
-
-  // Cosmic pattern across the neck: curved nebula lanes, star nodes and a subtle constellation.
-  ctx.save();ctx.globalAlpha=.72;ctx.lineCap='round';
-  for(let i=0;i<6;i++){
-   ctx.beginPath();
-   ctx.moveTo(-66,28+i*15);
-   ctx.bezierCurveTo(-8,15+i*17,28,68+i*13,82,102+i*12);
-   ctx.bezierCurveTo(107,128+i*10,129,161+i*7,157,187+i*5);
-   ctx.strokeStyle=i%2?'rgba(255,104,151,.38)':'rgba(147,190,255,.38)';
-   ctx.lineWidth=i===0?4:2;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=14;ctx.stroke();
-  }
-  [[-35,45,3.8],[-4,76,2.6],[33,96,3.2],[71,129,2.4],[108,160,3.1]].forEach((pt,i)=>{
-   ctx.fillStyle=i%2?'#ffb5d0':'#dceaff';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=18;
+  const stars=[[-42,84,3],[-7,111,2.3],[31,128,3.2],[72,135,2.2],[111,113,3.1]];
+  stars.forEach((pt,i)=>{
+   ctx.fillStyle=i%2?'#ffb4ce':'#e3edff';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=17;
    ctx.beginPath();ctx.arc(pt[0],pt[1],pt[2],0,Math.PI*2);ctx.fill();
   });
-  ctx.beginPath();ctx.moveTo(-35,45);ctx.lineTo(-4,76);ctx.lineTo(33,96);ctx.lineTo(71,129);ctx.lineTo(108,160);
-  ctx.strokeStyle='rgba(191,220,255,.26)';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-42,84);ctx.lineTo(-7,111);ctx.lineTo(31,128);ctx.lineTo(72,135);ctx.lineTo(111,113);
+  ctx.strokeStyle='rgba(209,226,255,.34)';ctx.lineWidth=1.4;ctx.stroke();
   ctx.restore();
 
-  // Red-pink light rims the dust edge and blends the horse back into the emission cloud.
-  ctx.save();ctx.globalAlpha=.58;ctx.strokeStyle='#ff829c';ctx.shadowColor='#ff4c82';ctx.shadowBlur=24;ctx.lineWidth=3;
-  ctx.beginPath();ctx.moveTo(-179,-17);
-  ctx.bezierCurveTo(-184,-40,-153,-52,-127,-44);
-  ctx.bezierCurveTo(-105,-36,-99,-68,-86,-99);
-  ctx.bezierCurveTo(-72,-130,-43,-158,-12,-153);
-  ctx.bezierCurveTo(24,-156,61,-144,87,-121);
-  ctx.stroke();ctx.restore();
-
-  // Nebula dust flecks drift through and around the mane.
-  for(let i=0;i<24;i++){
-   const x=-180+(i*59)%440,y=-196+(i*83)%390;
-   ctx.save();ctx.globalAlpha=.22+(i%4)*.11;ctx.fillStyle=i%3?'#e7eaff':'#ffb3d0';
-   ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=12;ctx.beginPath();ctx.arc(x,y,1.3+(i%3)*.65,0,Math.PI*2);ctx.fill();ctx.restore();
+  // A few small dust wisps trail the neck; the horse silhouette stays the visual focus.
+  ctx.save();ctx.globalAlpha=.34;ctx.strokeStyle='#ff839c';ctx.shadowColor='#ff527e';ctx.shadowBlur=17;ctx.lineWidth=2;
+  for(let i=0;i<4;i++){
+   ctx.beginPath();ctx.moveTo(75,145+i*8);
+   ctx.bezierCurveTo(113,174+i*6,158,163+i*7,181,137+i*9);ctx.stroke();
   }
+  ctx.restore();
   ctx.restore();
 }else if(witch){
   const cloud=ctx.createRadialGradient(-32,-42,8,0,0,180);cloud.addColorStop(0,'rgba(219,247,255,.78)');cloud.addColorStop(.32,'rgba(102,177,255,.52)');cloud.addColorStop(.72,'rgba(47,89,177,.28)');cloud.addColorStop(1,'rgba(8,24,67,0)');
