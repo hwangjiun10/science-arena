@@ -754,6 +754,12 @@ body.lobby-active main.wrap{max-width:1540px;padding:13px 15px 24px}
 .lobbyExplorerBody::before{animation:lobbyScienceCorePulse 2.8s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.lobbyExplorerBody::before{animation:none}}
 
+
+.actBtn.lifeWings{grid-column:1/-1;border:1px solid #91f4bd;color:#082718;background:linear-gradient(115deg,#b9ffd5,#55d995 48%,#248a61);box-shadow:0 0 13px #58efa166,inset 0 1px 0 #ffffffb0;text-shadow:0 1px 0 #ffffff88;position:relative;overflow:hidden}
+.actBtn.lifeWings:before{content:'';position:absolute;inset:1px;border:1px solid #e1ffedaa;border-radius:9px;pointer-events:none}
+.actBtn.lifeWings.is-healing{animation:lifeWingsButtonPulse 1.1s ease-in-out infinite;box-shadow:0 0 20px #83ffb6aa,inset 0 0 18px #effff477}
+.actBtn.lifeWings:disabled{opacity:.78;filter:saturate(.72)}
+@keyframes lifeWingsButtonPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
 </style>
 <script async src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 
@@ -843,7 +849,7 @@ body.lobby-active main.wrap{max-width:1540px;padding:13px 15px 24px}
 </div></div></div></div>
    </div>
    <aside class="battleArenaSide" aria-label="게임 조작 및 전투 정보">
-    <div class="battleControls"><div class="battleActions"><button class="actBtn" id="pulseBtn">수집 펄스<br><small>SPACE</small></button><button class="actBtn" id="skillBtn">속성 능력<br><small>Q</small></button><button class="actBtn attack" id="attackActionBtn">공격<br><small>재사용 7초</small></button><button class="actBtn teleport" id="stationBtn">관측소 이동<br><small>속성 관측소</small></button></div></div>
+    <div class="battleControls"><div class="battleActions"><button class="actBtn" id="pulseBtn">수집 펄스<br><small>SPACE</small></button><button class="actBtn" id="skillBtn">속성 능력<br><small>Q</small></button><button class="actBtn attack" id="attackActionBtn">공격<br><small>재사용 7초</small></button><button class="actBtn teleport" id="stationBtn">관측소 이동<br><small>속성 관측소</small></button><button class="actBtn lifeWings hidden" id="lifeWingsBtn">생명의 날갯짓<br><small>생명 심화 전용 · 재사용 25초</small></button></div></div>
     <div class="battleInfo section"><div class="notice skillGuide" id="skillPanelHelp">장착한 기술 카드의 설명이 이곳에 표시돼.</div><div class="notice hidden" id="nebulaUpgradeStatus" aria-live="polite"></div><div class="arenaLog" id="combatLog">경쟁 준비 중</div><div class="notice" id="scienceTip">속성 상성 설명</div></div>
    </aside>
   </div>
@@ -2112,7 +2118,7 @@ function handlePeerData(m,isHost,c){
  }
  if(m.type==='action'&&isHost&&world&&battleMode==='onlineHost'){
   const p=world.players.find(x=>x.slot===c.playerSlot);if(!p||p.hp<=0)return;
-  if(m.action==='skill')activateSkill(p);if(m.action==='attack')attackPlayer(p);if(m.action==='pulse')collectPulse(p);if(m.action==='teleport')teleportToStation(p);if(m.action==='absorb')absorbPulse(p);return;
+  if(m.action==='skill')activateSkill(p);if(m.action==='attack')attackPlayer(p);if(m.action==='pulse')collectPulse(p);if(m.action==='teleport')teleportToStation(p);if(m.action==='lifeWings')activateLifeWings(p);if(m.action==='absorb')absorbPulse(p);return;
  }
  if(m.type==='questProgress'&&!isHost&&battleMode==='onlineClient'){addDailyQuestProgress(String(m.metric||''),Number(m.amount)||0);return;}
   if(m.type==='matchEnd'&&!isHost&&battleMode==='onlineClient'){finishClient(m.result||'draw',!!m.eventBoss);}
@@ -2141,7 +2147,7 @@ function startOnline(){
 function copyRoom(){if(room.code)navigator.clipboard?.writeText(room.code).then(()=>setRoomStatus('방 코드를 복사했어.')).catch(()=>alert('방 코드: '+room.code));}
 function equippedFor(attr){const id=S.equipped[attr];return CARD_BY_ID[id]||null}
 function getProfileForBattle(){const c=equippedFor(S.attr);return {nick:S.nick,attr:S.attr,tier:S.levels[S.attr]||0,cardId:c?c.id:null,nebulaUpgrades:normalizeNebulaUpgrades(S.nebulaUpgrades)};}
-function createPlayer(profile,slot,x,y,isCPU=false){let attr=ORDER.includes(profile.attr)?profile.attr:'chem';let card=CARD_BY_ID[profile.cardId]||null;if(card&&card.attr!==attr&&card.attr!=='all')card=null;const upgrades=normalizeNebulaUpgrades(profile.nebulaUpgrades);return {slot,nick:cleanNick(profile.nick)|| (isCPU?'ARENA BOT':'PLAYER'),attr,tier:Math.max(0,Math.min(2,Number(profile.tier)||0)),cardId:card?card.id:null,invisible:upgrades.invisibility,attackPower10:upgrades.attack10,damageHalf:upgrades.damageHalf,x,y,vx:0,vy:0,score:0,hp:100,input:{},attackFX:null,boost:0,shield:0,magnet:0,zone:0,sense:0,cooldown:0,teleportCooldown:0,teleportFlash:0,energy:0,isCPU,activeName:'',activeTimer:0,skillNoticeTimer:0,skillMotion:0,skillMotionDuration:.9,skillMotionKind:'',skillMotionColor:ATTR[attr].color,killerSlowTimer:0,attackGuardTimer:0,killerPull:null,damageFlash:0,resourceFlash:0,healFlash:0,hazardContacts:{}};}
+function createPlayer(profile,slot,x,y,isCPU=false){let attr=ORDER.includes(profile.attr)?profile.attr:'chem';let card=CARD_BY_ID[profile.cardId]||null;if(card&&card.attr!==attr&&card.attr!=='all')card=null;const upgrades=normalizeNebulaUpgrades(profile.nebulaUpgrades);return {slot,nick:cleanNick(profile.nick)|| (isCPU?'ARENA BOT':'PLAYER'),attr,tier:Math.max(0,Math.min(2,Number(profile.tier)||0)),cardId:card?card.id:null,invisible:upgrades.invisibility,attackPower10:upgrades.attack10,damageHalf:upgrades.damageHalf,x,y,vx:0,vy:0,score:0,hp:100,input:{},attackFX:null,boost:0,shield:0,magnet:0,zone:0,sense:0,cooldown:0,teleportCooldown:0,teleportFlash:0,energy:0,isCPU,activeName:'',activeTimer:0,skillNoticeTimer:0,skillMotion:0,skillMotionDuration:.9,skillMotionKind:'',skillMotionColor:ATTR[attr].color,killerSlowTimer:0,attackGuardTimer:0,killerPull:null,damageFlash:0,resourceFlash:0,healFlash:0,lifeWingsCooldown:0,lifeWingsActive:0,hazardContacts:{}};}
 function makeEventSchedule(){
  const picked=[...ENV_EVENTS].sort(()=>Math.random()-.5).slice(0,2);
  const times=[];
@@ -2351,7 +2357,7 @@ function spawnOrb(){if(!world||world.orbs.length>=18)return;let x=70+Math.random
 function startSimulation(){if(simTimer)clearInterval(simTimer);lastFrame=performance.now();lastDrawAt=0;hudRenderTimer=0;simTimer=setInterval(()=>{const now=performance.now(),dt=Math.min(.05,(now-lastFrame)/1000);lastFrame=now;if(battleMode==='onlineHost'||battleMode==='cpu')stepWorld(dt);},20);if(raf)cancelAnimationFrame(raf);drawLoop();}
 function startRenderOnly(){if(simTimer)clearInterval(simTimer);if(raf)cancelAnimationFrame(raf);lastDrawAt=0;drawLoop();}
 function drawLoop(timestamp=performance.now()){if(timestamp-lastDrawAt>=1000/30){lastDrawAt=timestamp;drawArena();}if(!matchEnded)raf=requestAnimationFrame(drawLoop);}
-function setInput(name,val){if(!world||matchEnded||spectatorMode||battleExitRequested)return;if(battleMode==='onlineClient'){if(name==='skill'||name==='attack'||name==='pulse'||name==='teleport'){conn?.send({type:'action',action:name});return;}localInput[name]=val;conn?.send({type:'input',input:{...localInput}});return;}const p=world.players.find(x=>x.slot===side)||world.players[0];if(name==='skill'){activateSkill(p);return;}if(name==='attack'){attackPlayer(p);return;}if(name==='pulse'){collectPulse(p);return;}if(name==='teleport'){teleportToStation(p);return;}p.input[name]=val;}
+function setInput(name,val){if(!world||matchEnded||spectatorMode||battleExitRequested)return;if(battleMode==='onlineClient'){if(name==='skill'||name==='attack'||name==='pulse'||name==='teleport'||name==='lifeWings'){conn?.send({type:'action',action:name});return;}localInput[name]=val;conn?.send({type:'input',input:{...localInput}});return;}const p=world.players.find(x=>x.slot===side)||world.players[0];if(name==='skill'){activateSkill(p);return;}if(name==='attack'){attackPlayer(p);return;}if(name==='pulse'){collectPulse(p);return;}if(name==='teleport'){teleportToStation(p);return;}if(name==='lifeWings'){activateLifeWings(p);return;}p.input[name]=val;}
 function teleportToStation(p){if(!p||!world||(p.teleportCooldown||0)>0)return;if(world.activeEvent&&p.attr!==world.activeEvent.safeAttr){eliminateForMovingDuringEvent(p);return;}const station=world.stations.find(s=>s.attr===p.attr);if(!station){$('combatLog').textContent='현재 속성의 관측소를 찾지 못했어.';return;}p.x=station.x;p.y=station.y;p.teleportCooldown=12;p.teleportFlash=.7;$('combatLog').textContent=ATTR[p.attr].icon+' '+p.nick+' · '+({chem:'중화 관측소',phys:'유도 관측소',earth:'기후 관측소',bio:'유전 관측소'}[p.attr])+'로 순간 이동!';}
 function attackPlayer(p){
  if(!p||!world||p.hp<=0)return;
@@ -2475,6 +2481,16 @@ function triggerBossPulseBurst(p){
  return bursts;
 }
 
+function activateLifeWings(p){
+ if(!p||p.hp<=0||p.attr!=='bio'||Number(p.tier)<2)return;
+ if((p.lifeWingsCooldown||0)>0){if(p.slot===side)$('combatLog').textContent='생명의 날갯짓 재사용까지 '+p.lifeWingsCooldown.toFixed(1)+'초 남았어.';return;}
+ if(p.hp>=100){if(p.slot===side)$('combatLog').textContent='체력이 이미 가득 차 있어. 회복이 필요할 때 사용해 줘.';return;}
+ p.lifeWingsCooldown=25;
+ p.lifeWingsActive=1;
+ p.skillMotion=1.15;p.skillMotionDuration=1.15;p.skillMotionKind='life_wings';p.skillMotionColor='#8cf0b3';
+ p.healFlash=.8;
+ if(p.slot===side)$('combatLog').textContent='🪽 생명의 날갯짓 발동! 날개가 펼쳐지며 초당 체력 10을 회복해. 최대 체력까지 지속돼!';
+}
 function activateSkill(p){
  if(!p||p.cooldown>0||!world)return;
  const card=CARD_BY_ID[p.cardId]||CARDS.find(c=>c.attr===p.attr&&c.tier==='basic');if(!card)return;
@@ -2527,10 +2543,11 @@ function stepWorld(dt){
  if(!Array.isArray(world.skillEffects))world.skillEffects=[];world.skillEffects.forEach(fx=>fx.age=(fx.age||0)+dt);world.skillEffects=world.skillEffects.filter(fx=>fx.age<(fx.duration||1));
  processEnvironmentEvent();
  for(const p of world.players){
-  p.cooldown=Math.max(0,p.cooldown-dt);p.attackCooldown=Math.max(0,(p.attackCooldown||0)-dt);p.pulseCD=Math.max(0,(p.pulseCD||0)-dt);p.teleportCooldown=Math.max(0,(p.teleportCooldown||0)-dt);p.teleportFlash=Math.max(0,(p.teleportFlash||0)-dt);p.skillNoticeTimer=Math.max(0,(p.skillNoticeTimer||0)-dt);p.energyChangeTimer=Math.max(0,(p.energyChangeTimer||0)-dt);
+  p.cooldown=Math.max(0,p.cooldown-dt);p.attackCooldown=Math.max(0,(p.attackCooldown||0)-dt);p.pulseCD=Math.max(0,(p.pulseCD||0)-dt);p.teleportCooldown=Math.max(0,(p.teleportCooldown||0)-dt);p.teleportFlash=Math.max(0,(p.teleportFlash||0)-dt);p.skillNoticeTimer=Math.max(0,(p.skillNoticeTimer||0)-dt);p.energyChangeTimer=Math.max(0,(p.energyChangeTimer||0)-dt);p.lifeWingsCooldown=Math.max(0,(p.lifeWingsCooldown||0)-dt);
   p.boost=Math.max(0,p.boost-dt);p.shield=Math.max(0,p.shield-dt);p.magnet=Math.max(0,p.magnet-dt);p.zone=Math.max(0,p.zone-dt);p.sense=Math.max(0,p.sense-dt);p.boostDash=Math.max(0,(p.boostDash||0)-dt);p.killerSlowTimer=Math.max(0,(p.killerSlowTimer||0)-dt);p.killerControlLock=Math.max(0,(p.killerControlLock||0)-dt);p.attackGuardTimer=Math.max(0,(p.attackGuardTimer||0)-dt);
   p.activeTimer=Math.max(0,p.activeTimer-dt);p.skillMotion=Math.max(0,(p.skillMotion||0)-dt);if(p.attackFX){p.attackFX.time=Math.max(0,p.attackFX.time-dt);if(p.attackFX.time<=0)p.attackFX=null;}p.damageFlash=Math.max(0,(p.damageFlash||0)-dt);p.resourceFlash=Math.max(0,(p.resourceFlash||0)-dt);p.healFlash=Math.max(0,(p.healFlash||0)-dt);
-  if(p.hp<=0)continue;
+  if(p.hp<=0){p.lifeWingsActive=0;continue;}
+  if(p.lifeWingsActive>0){const previousHp=p.hp;p.hp=Math.min(100,p.hp+10*dt);if(p.hp>previousHp)p.healFlash=Math.max(p.healFlash||0,.22);if(p.hp>=100)p.lifeWingsActive=0;}
   if(p.isCPU&&p.killerControlLock<=0)cpuThink(p,dt);
   const dx=p.killerControlLock>0?0:(p.input.right?1:0)-(p.input.left?1:0),dy=p.killerControlLock>0?0:(p.input.down?1:0)-(p.input.up?1:0);
   if(world.activeEvent&&p.attr!==world.activeEvent.safeAttr&&p.killerControlLock<=0&&Math.hypot(dx,dy)>.01){eliminateForMovingDuringEvent(p);if(world.ended)return;continue;}
@@ -2813,7 +2830,14 @@ function renderHud(){
  $('pulseBtn').innerHTML=world.boss?'펄스 수집<br><small>'+(me.pulseCD>0?me.pulseCD.toFixed(1)+'초 대기':'SPACE')+' · 보너스 '+(me.score%10)+'/10</small>':'수집 펄스<br><small>'+(me.pulseCD>0?me.pulseCD.toFixed(1)+'초 대기':'SPACE')+'</small>';
  $('pulseScorePill').title=world.boss?'보스전: 펄스 에너지 10개를 모으면 10개를 소모하고 보스에게 추가 피해 100을 줘.':'대전 중 수집한 구슬로 올라가는 경기 점수';
  $('attackActionBtn').innerHTML=(me.attackPower10?'강화 공격':'공격')+'<br><small>'+(me.attackPower10?(world.boss?'+10 보스 피해':'10 피해')+' · ':'')+(me.attackCooldown>0?me.attackCooldown.toFixed(1)+'초 대기':'F · 재사용 '+(world.boss?'1.35초':'7초'))+'</small>';
- const activeBuffs=[];if(me.invisible)activeBuffs.push('성운 은폐 · 본인에게만 점선 표시');if(me.attackPower10)activeBuffs.push('기본 공격 피해 강화');if(me.damageHalf)activeBuffs.push('받는 피해 50% 감소');
+ const lifeButton=$('lifeWingsBtn'),canUseLifeWings=me.attr==='bio'&&Number(me.tier)>=2;
+ if(lifeButton){
+  lifeButton.classList.toggle('hidden',!canUseLifeWings);
+  lifeButton.classList.toggle('is-healing',!!me.lifeWingsActive);
+  lifeButton.innerHTML='🪽 생명의 날갯짓<br><small>'+(me.lifeWingsActive?'회복 중 · +10 HP/초':(me.lifeWingsCooldown||0)>0?me.lifeWingsCooldown.toFixed(1)+'초 대기':me.hp>=100?'체력 가득 참':'E · 재사용 25초')+'</small>';
+  lifeButton.disabled=!canUseLifeWings||spectatorMode||!!me.lifeWingsActive||(me.lifeWingsCooldown||0)>0||me.hp>=100;
+ }
+ const activeBuffs=[];if(me.invisible)activeBuffs.push('성운 은폐 · 본인에게만 점선 표시');if(me.attackPower10)activeBuffs.push('기본 공격 피해 강화');if(me.damageHalf)activeBuffs.push('받는 피해 50% 감소');if(me.lifeWingsActive)activeBuffs.push('생명의 날갯짓 · 초당 체력 10 회복');
  const buffPanel=$('nebulaUpgradeStatus');if(buffPanel){buffPanel.classList.toggle('hidden',activeBuffs.length===0);buffPanel.textContent=activeBuffs.length?'☄️ 영구 강화 적용 중 · '+activeBuffs.join(' · '):'';}
  $('stationBtn').innerHTML='관측소 이동<br><small>'+(me.teleportCooldown>0?me.teleportCooldown.toFixed(1)+'s':ATTR[me.attr].name+' 전용')+'</small>';
  $('stationBtn').disabled=(me.teleportCooldown||0)>0;
@@ -2960,7 +2984,7 @@ function drawPlayerCharacter(ctx,p){
   earth:{base:'#263e6b',dark:'#0c1b39',mid:'#496fae',trim:'#9bbcff',bright:'#e5eeff',glow:'#6da5ff'},
   bio:{base:'#194b3b',dark:'#09271f',mid:'#367b59',trim:'#8cf0b3',bright:'#e2ffeb',glow:'#57dc91'}
  };
- const c=palettes[attr],stageGlow=['#b9f0ff','#c8a5ff','#ff8298'][tier];
+ const c=palettes[attr],stageGlow=tier===2?c.trim:tier===1?'#c8a5ff':'#b9f0ff';
  const hit=p.damageFlash>0||p.resourceFlash>0;
  const clock=(world?.tick||0)*.055+(p.slot||0)*1.7;
  // Visual-only animation state: read existing input / action timers without changing gameplay.
@@ -2983,7 +3007,7 @@ function drawPlayerCharacter(ctx,p){
  const bob=Math.sin(clock*1.7)*.55+walkBounce+skillPulse*1.1;
  const bodyLean=(moving?moveX*.075:0)+attackPulse*attackSide*.035;
  const armor=ctx.createLinearGradient(-23,-20,24,26);
- armor.addColorStop(0,c.bright);armor.addColorStop(.18,c.mid);armor.addColorStop(.58,c.base);armor.addColorStop(1,c.dark);
+ armor.addColorStop(0,'#ffffff');armor.addColorStop(.09,c.bright);armor.addColorStop(.24,c.trim);armor.addColorStop(.46,c.mid);armor.addColorStop(.72,c.base);armor.addColorStop(1,c.dark);
  const metal=hit?'#ff7189':c.trim;
  const line=(x1,y1,x2,y2,color,width)=>{
   ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.stroke();
@@ -3003,14 +3027,42 @@ function drawPlayerCharacter(ctx,p){
   ctx.lineWidth=tier===2?2.5:1.7;ctx.beginPath();ctx.ellipse(0,0,tier===2?35:tier===1?29:22,8,-.35,0,Math.PI*2);ctx.stroke();
   if(tier===2){ctx.rotate(1.05);ctx.beginPath();ctx.ellipse(0,0,33,10,.2,0,Math.PI*2);ctx.stroke();}
   ctx.restore();
- }else if(attr==='bio'&&tier>0){
-  const count=tier===2?3:2;
-  for(let side=-1;side<=1;side+=2){for(let k=0;k<count;k++){
-   const y=-17+k*10,spread=19+k*5;
-   ctx.save();ctx.translate(side*(9+k*2),y);ctx.rotate(side*(.35+k*.16));
-   ctx.fillStyle=k%2?c.mid:c.trim;ctx.strokeStyle=c.bright;ctx.lineWidth=1.1;
-   ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(side*spread*.45,-13,side*spread,-10);ctx.quadraticCurveTo(side*spread*.7,5,0,0);ctx.fill();ctx.stroke();ctx.restore();
-  }}
+ }else if(attr==='bio'&&tier===1){
+  for(let side=-1;side<=1;side+=2){
+   ctx.save();ctx.translate(side*10,-15);ctx.rotate(side*.22);
+   const leaf=ctx.createLinearGradient(0,-10,side*22,0);leaf.addColorStop(0,c.bright);leaf.addColorStop(.48,c.trim);leaf.addColorStop(1,c.dark);
+   ctx.fillStyle=leaf;ctx.strokeStyle=c.bright;ctx.lineWidth=1.4;
+   ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(side*12,-19,side*25,-18);ctx.quadraticCurveTo(side*19,-3,0,0);ctx.fill();ctx.stroke();
+   ctx.restore();
+  }
+ }else if(attr==='bio'&&tier===2){
+  // Three individually split, metallic feather-blades on each wing.
+  const wingActive=(p.lifeWingsActive||0)>0;
+  const wingTime=Number(world?.tick)||0;
+  const flap=wingActive?Math.sin(wingTime*13.5)*.48:Math.sin(wingTime*1.45)*.035;
+  const feathers=[
+   {tipX:43,tipY:-49,c1x:10,c1y:-31,c2x:28,c2y:-47,innerX:17,innerY:-12},
+   {tipX:57,tipY:-23,c1x:22,c1y:-30,c2x:43,c2y:-34,innerX:24,innerY:-3},
+   {tipX:44,tipY:7,c1x:18,c1y:-5,c2x:35,c2y:16,innerX:17,innerY:11}
+  ];
+  for(const side of [-1,1]){
+   ctx.save();ctx.translate(side*11,-15);ctx.rotate(flap);ctx.scale(side,1);
+   ctx.globalAlpha=wingActive?1:.94;
+   const web=ctx.createLinearGradient(0,-28,40,15);web.addColorStop(0,'#effff7');web.addColorStop(.24,'#9af3c1');web.addColorStop(.66,'#258c60');web.addColorStop(1,'#092d23');
+   ctx.fillStyle=web;ctx.strokeStyle=wingActive?'#eafff1':c.bright;ctx.lineWidth=1.5;
+   ctx.shadowColor=wingActive?'#7dffb5':'#4bdc94';ctx.shadowBlur=wingActive?22:12;
+   ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(17,-27,43,-35);ctx.quadraticCurveTo(32,-7,12,12);ctx.closePath();ctx.fill();ctx.stroke();
+   for(let k=0;k<feathers.length;k++){
+    const f=feathers[k],metalWing=ctx.createLinearGradient(3,0,f.tipX,f.tipY);
+    metalWing.addColorStop(0,'#ecfff4');metalWing.addColorStop(.2,'#8df0b8');metalWing.addColorStop(.57,'#39b87b');metalWing.addColorStop(.86,'#176344');metalWing.addColorStop(1,'#071e19');
+    ctx.fillStyle=metalWing;ctx.strokeStyle=wingActive?'#f1fff7':'#baffd4';ctx.lineWidth=1.65;
+    ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(f.c1x,f.c1y,f.c2x,f.c2y,f.tipX,f.tipY);ctx.quadraticCurveTo(f.tipX-5,f.tipY+13,f.innerX,f.innerY);ctx.quadraticCurveTo(7,8,0,0);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.save();ctx.globalAlpha=.85;ctx.strokeStyle='#edfff4';ctx.lineWidth=1.05;ctx.shadowBlur=5;
+    ctx.beginPath();ctx.moveTo(3,0);ctx.quadraticCurveTo(f.c1x*.65,f.c1y*.65,f.tipX-4,f.tipY+5);ctx.stroke();ctx.restore();
+   }
+   ctx.shadowBlur=0;ctx.fillStyle='#ddffea';ctx.strokeStyle='#ffffff';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(2,0,4.2,0,Math.PI*2);ctx.fill();ctx.stroke();
+   ctx.restore();
+  }
  }else if(attr==='earth'&&tier===2){
   polygon([[-18,-23],[-35,-35],[-31,-15],[-23,-8]],c.mid,c.trim,1.3);
   polygon([[18,-23],[35,-35],[31,-15],[23,-8]],c.mid,c.trim,1.3);
@@ -3064,7 +3116,7 @@ function drawPlayerCharacter(ctx,p){
  // Torso: a tailored science suit, not a circular token.
  ctx.beginPath();ctx.moveTo(-11,-20);ctx.quadraticCurveTo(-15,-18,-15,-10);ctx.lineTo(-13,11);
  ctx.quadraticCurveTo(0,17,13,11);ctx.lineTo(15,-10);ctx.quadraticCurveTo(15,-18,11,-20);ctx.closePath();
- ctx.fillStyle=armor;ctx.fill();ctx.strokeStyle=hit?'#ffb3c1':c.trim;ctx.lineWidth=2.2;ctx.stroke();
+ ctx.save();ctx.shadowColor=c.glow;ctx.shadowBlur=tier===2?17:tier===1?11:7;ctx.fillStyle=armor;ctx.fill();ctx.strokeStyle=hit?'#ffffff':c.bright;ctx.lineWidth=tier===2?2.8:2.2;ctx.stroke();ctx.restore();
  // Bevel lighting gives the armor a rounded, slightly three-dimensional read.
  ctx.save();ctx.lineCap='round';
  ctx.strokeStyle='rgba(255,255,255,.48)';ctx.lineWidth=1.25;ctx.beginPath();ctx.moveTo(-10,-17);ctx.quadraticCurveTo(-14,-13,-12,-3);ctx.stroke();
@@ -3106,8 +3158,9 @@ function drawPlayerCharacter(ctx,p){
  // Helmet and visor.
  ctx.fillStyle=armor;ctx.strokeStyle=c.bright;ctx.lineWidth=2;
  ctx.beginPath();ctx.moveTo(-11,-24);ctx.quadraticCurveTo(-12,-37,0,-39);ctx.quadraticCurveTo(12,-37,11,-24);ctx.quadraticCurveTo(8,-18,0,-18);ctx.quadraticCurveTo(-8,-18,-11,-24);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle='#061321';ctx.strokeStyle=c.trim;ctx.lineWidth=1.6;
- ctx.beginPath();ctx.moveTo(-8,-29);ctx.quadraticCurveTo(0,-34,8,-29);ctx.lineTo(7,-24);ctx.quadraticCurveTo(0,-20,-7,-24);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.save();ctx.shadowColor=c.glow;ctx.shadowBlur=tier===2?14:8;ctx.fillStyle='#061321';ctx.strokeStyle=c.bright;ctx.lineWidth=1.8;
+ ctx.beginPath();ctx.moveTo(-8,-29);ctx.quadraticCurveTo(0,-34,8,-29);ctx.lineTo(7,-24);ctx.quadraticCurveTo(0,-20,-7,-24);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+ ctx.save();ctx.globalAlpha=.76;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(-5,-29);ctx.quadraticCurveTo(-1,-32,3,-30);ctx.lineTo(0,-27);ctx.lineTo(-4,-27);ctx.closePath();ctx.fill();ctx.restore();
  ctx.strokeStyle='rgba(255,255,255,.72)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-5,-29);ctx.lineTo(0,-31);ctx.stroke();
  // Class-specific helmet crest.
  if(attr==='chem'){
@@ -3177,6 +3230,17 @@ function drawPlayerCharacter(ctx,p){
   ctx.fillStyle=stageGlow;ctx.shadowColor=stageGlow;ctx.shadowBlur=11;
   for(let k=0;k<3;k++){const x=(k-1)*12,y=-47-(k===1?4:0);ctx.beginPath();ctx.arc(x,y,1.7,0,Math.PI*2);ctx.fill();}
   ctx.shadowBlur=0;
+ }
+ // Regeneration aura and bioluminescent motes while Life's Wings is active.
+ if(p.lifeWingsActive>0){
+  ctx.save();const pulse=1+Math.sin((world?.tick||0)*12)*.06;
+  ctx.globalAlpha=.5;ctx.scale(pulse,pulse);ctx.strokeStyle='#aaffcd';ctx.shadowColor='#72ffb0';ctx.shadowBlur=18;ctx.lineWidth=2;
+  ctx.beginPath();ctx.ellipse(0,-7,43,43,0,0,Math.PI*2);ctx.stroke();
+  for(let k=0;k<7;k++){
+   const t=(Number(world?.tick)||0)*2.4+k*.9,x=Math.cos(t)*32,y=-8+Math.sin(t)*30-((t%2)*4);
+   ctx.globalAlpha=.45+(k%3)*.15;ctx.fillStyle=k%2?'#eafff1':'#6dffad';ctx.beginPath();ctx.arc(x,y,1.8+(k%2),0,Math.PI*2);ctx.fill();
+  }
+  ctx.restore();
  }
  // Rank marker is a tiny non-text insignia below the torso.
  ctx.fillStyle=stageGlow;ctx.shadowColor=stageGlow;ctx.shadowBlur=tier===2?9:4;
@@ -3399,7 +3463,7 @@ function bindControls(){
  base.addEventListener('pointermove',e=>{if(joystickActive&&controlMode==='joystick'){e.preventDefault();moveJoystick(e);}});
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>base.addEventListener(ev,()=>{if(joystickActive){joystickActive=false;resetJoystick();}}));
  setControlMode(controlMode);
- pressAction($('pulseBtn'),'pulse');pressAction($('skillBtn'),'skill');pressAction($('attackActionBtn'),'attack');pressAction($('stationBtn'),'teleport');$('quitBattle').onclick=()=>{if(confirm('대전을 나갈까?')){if(world&&!matchEnded)recordResult('abandoned');if(simTimer)clearInterval(simTimer);if(raf)cancelAnimationFrame(raf);if(battleMode==='onlineHost')conn?.send({type:'matchEnd',result:'draw'});world=null;battleMode=null;if(tutorialSession){tutorialSession=false;$('tutorialPanel').classList.add('hidden');}show('home');}};window.addEventListener('keydown',e=>{if(activeView!=='battleView'||e.repeat)return;const tag=document.activeElement?.tagName;if(tag==='INPUT'||tag==='TEXTAREA')return;const map={w:'up',ArrowUp:'up',s:'down',ArrowDown:'down',a:'left',ArrowLeft:'left',d:'right',ArrowRight:'right'};if(map[e.key]){e.preventDefault();setInput(map[e.key],true);}if(e.code==='Space'){e.preventDefault();setInput('pulse',true);}if(e.key.toLowerCase()==='q'){e.preventDefault();setInput('skill',true);}if(e.key.toLowerCase()==='f'){e.preventDefault();setInput('attack',true);}});window.addEventListener('keyup',e=>{const map={w:'up',ArrowUp:'up',s:'down',ArrowDown:'down',a:'left',ArrowLeft:'left',d:'right',ArrowRight:'right'};if(map[e.key])setInput(map[e.key],false);});}
+ pressAction($('pulseBtn'),'pulse');pressAction($('skillBtn'),'skill');pressAction($('attackActionBtn'),'attack');pressAction($('stationBtn'),'teleport');pressAction($('lifeWingsBtn'),'lifeWings');$('quitBattle').onclick=()=>{if(confirm('대전을 나갈까?')){if(world&&!matchEnded)recordResult('abandoned');if(simTimer)clearInterval(simTimer);if(raf)cancelAnimationFrame(raf);if(battleMode==='onlineHost')conn?.send({type:'matchEnd',result:'draw'});world=null;battleMode=null;if(tutorialSession){tutorialSession=false;$('tutorialPanel').classList.add('hidden');}show('home');}};window.addEventListener('keydown',e=>{if(activeView!=='battleView'||e.repeat)return;const tag=document.activeElement?.tagName;if(tag==='INPUT'||tag==='TEXTAREA')return;const map={w:'up',ArrowUp:'up',s:'down',ArrowDown:'down',a:'left',ArrowLeft:'left',d:'right',ArrowRight:'right'};if(map[e.key]){e.preventDefault();setInput(map[e.key],true);}if(e.code==='Space'){e.preventDefault();setInput('pulse',true);}if(e.key.toLowerCase()==='q'){e.preventDefault();setInput('skill',true);}if(e.key.toLowerCase()==='f'){e.preventDefault();setInput('attack',true);}if(e.key.toLowerCase()==='e'){e.preventDefault();setInput('lifeWings',true);}});window.addEventListener('keyup',e=>{const map={w:'up',ArrowUp:'up',s:'down',ArrowDown:'down',a:'left',ArrowLeft:'left',d:'right',ArrowRight:'right'};if(map[e.key])setInput(map[e.key],false);});}
 function releaseMoveInputs(){
  if(!world)return;
  ['up','down','left','right'].forEach(k=>{
