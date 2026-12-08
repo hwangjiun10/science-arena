@@ -482,6 +482,29 @@ body.lobby-active main.wrap{position:relative;z-index:1}
 /* Lobby nebula unlocks only when all four attributes reach the matching tier. */
 .lobbyThemeProgress{padding:11px 13px;border:1px solid #526b91;border-radius:12px;background:linear-gradient(115deg,#172946,#121a31);color:#dce9ff;font-size:12px;line-height:1.6}.lobbyThemeProgress .row{gap:8px}
 .tierGuideTable{width:100%;border-collapse:collapse;font-size:12px}.tierGuideTable th,.tierGuideTable td{padding:8px 5px;border-bottom:1px solid #34496a;text-align:left}.tierGuideTable th{color:#9eacc9;font-weight:800}.tierGuideTable td{color:#f4f7ff}.tierGuideCard{padding:12px;border:1px solid #3a4d70;border-radius:12px;background:#0c172a;line-height:1.6}.tierGuideCard ul{padding-left:19px;margin:8px 0}.tierGuideCard li{margin:4px 0;font-size:12px}.tierGuideCard p{margin:7px 0 0;font-size:12px}
+.tierEvolutionShell{margin-top:9px;padding:10px;border:1px solid #354b70;border-radius:14px;background:linear-gradient(145deg,#0b172a,#111d35)}
+.tierEvolutionHint{text-align:center;color:#a9c6ed;font-size:11px;font-weight:850;margin:0 0 9px}
+.tierEvolutionTrack{display:flex;gap:10px;width:100%;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#7891bb #172640;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:pan-x pan-y}
+.tierEvolutionTrack.dragging{cursor:grabbing;scroll-behavior:auto;scroll-snap-type:none}
+.tierEvolutionSlide{box-sizing:border-box;flex:0 0 100%;width:100%;min-width:0;scroll-snap-align:start;padding:10px;border:1px solid #34496c;border-radius:12px;background:radial-gradient(ellipse at 50% 0%,#263d61 0,transparent 66%),#0d1930}
+.tierEvolutionSlideHead{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.tierEvolutionSlideHead>span{display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;border-radius:11px;background:#182d4a;border:1px solid #54749d;font-size:21px}
+.tierEvolutionSlideHead b{display:block;font-size:15px;color:#f4f8ff}
+.tierEvolutionSlideHead small{display:block;margin-top:3px;font-size:10px;line-height:1.4;color:#a9bbd7}
+.tierEvolutionStages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.tierEvolutionStage{min-width:0;padding:7px 5px;border:1px solid #334765;border-radius:10px;background:rgba(5,13,27,.72);text-align:center}
+.tierEvolutionFigure{height:112px;display:grid;place-items:center;margin-bottom:4px;border-radius:8px;background:radial-gradient(ellipse at 50% 63%,rgba(104,169,230,.18),transparent 72%)}
+.tierEvolutionFigure canvas{display:block;width:108px;max-width:100%;height:auto}
+.tierEvolutionStage>b{display:inline-block;margin:2px 0 5px;padding:3px 7px;border-radius:6px;font-size:10px;font-weight:950}
+.tierEvolutionStage.stage-basic>b{color:#c9f4ff;background:#123e5b;border:1px solid #58c9ef}
+.tierEvolutionStage.stage-advanced>b{color:#f0e4ff;background:#49277b;border:1px solid #b58aff}
+.tierEvolutionStage.stage-expert>b{color:#ffe3e8;background:#85243e;border:1px solid #ff647f}
+.tierEvolutionStage p{margin:0;font-size:10px;line-height:1.45;color:#c6d5e9;overflow-wrap:anywhere}
+.tierEvolutionDots{display:flex;justify-content:center;gap:8px;padding:10px 0 1px}
+.tierEvolutionDot{width:8px;height:8px;padding:0;border:0;border-radius:50%;background:#4e6588;box-shadow:none;cursor:pointer}
+.tierEvolutionDot.active{width:22px;border-radius:999px;background:linear-gradient(90deg,#6bdcf2,#aa8cff);box-shadow:0 0 10px #8d9dff88}
+@media(max-width:420px){.tierEvolutionSlide{padding:7px}.tierEvolutionStages{gap:5px}.tierEvolutionStage{padding:6px 3px}.tierEvolutionFigure{height:100px}.tierEvolutionFigure canvas{width:96px}.tierEvolutionStage p{font-size:9px}.tierEvolutionSlideHead small{font-size:9px}}
+
 /* The lobby's nebula palette follows the selected attribute's current stage. */
 body.lobby-active.lobby-tier-basic{background:radial-gradient(ellipse at 14% 18%,rgba(36,125,206,.3),transparent 37%),radial-gradient(ellipse at 84% 72%,rgba(47,92,169,.2),transparent 38%),radial-gradient(ellipse at 50% -12%,#1e4677 0,transparent 48%),#050b1a}
 body.lobby-active.lobby-tier-advanced{background:radial-gradient(ellipse at 14% 18%,rgba(135,76,220,.34),transparent 38%),radial-gradient(ellipse at 84% 72%,rgba(182,62,183,.22),transparent 40%),radial-gradient(ellipse at 50% -12%,#42266f 0,transparent 48%),#09051b}
@@ -1607,6 +1630,22 @@ function showTierTable(){
   const level=Math.max(0,Math.min(2,Number(S.levels?.[attr]||0)));
   return '<tr><td>'+ATTR[attr].icon+' '+ATTR[attr].name+'</td><td><span class="tierBadge">'+['기본','응용','심화'][level]+'</span></td><td>'+resourceCount(attr)+' '+ATTR[attr].energy+'</td></tr>';
  }).join('');
+ const evolutionData={
+  chem:{intro:'물질의 성질과 반응을 탐구하는 화학 탐사자',descriptions:['청록색 반응 코어와 기본 연구 장비를 갖춘 출발 형태.','어깨 주변에 보랏빛 에너지 링과 발광 장식이 더해져 장비가 확장돼.','좌우 분자형 에너지 장식과 확장된 장비가 더해진 화학 특화 형태.']},
+  phys:{intro:'힘·운동·에너지의 원리를 다루는 물리 탐사자',descriptions:['황금빛 역학 장비와 중앙 에너지 코어를 갖춘 기본 형태.','어깨 장비와 보랏빛 회전 링이 추가되어 에너지 장치가 확장돼.','겹친 황금 궤도와 양옆 에너지 핀이 장착된 심화 형태.']},
+  earth:{intro:'지구 시스템과 대기·해양·기후를 연구하는 지구과학 탐사자',descriptions:['푸른 탐사복과 지구 시스템을 상징하는 코어가 중심이야.','어깨 장갑과 보랏빛 에너지 링이 더해져 탐사 장비가 강화돼.','양옆 결정 장갑과 정수리 크리스털 장식이 성장한 형태.']},
+  bio:{intro:'세포·유전·생태계의 원리를 연구하는 생명과학 탐사자',descriptions:['생명 에너지를 상징하는 녹색 연구복을 갖춘 기본 형태.','양쪽에 잎 모양의 유기 에너지 날개가 펼쳐져.','양쪽에 세 갈래로 나뉜 금속성 깃털 날개가 장착된 최종 형태.']}
+ };
+ const stageNames=['기본','응용','심화'];
+ const evolutionSlides=ORDER.map(attr=>{
+  const data=evolutionData[attr];
+  const stages=[0,1,2].map(level=>{
+   const stageClass=level===0?'stage-basic':level===1?'stage-advanced':'stage-expert';
+   return '<div class="tierEvolutionStage '+stageClass+'"><div class="tierEvolutionFigure"><canvas width="108" height="116" data-evo-canvas data-evo-attr="'+attr+'" data-evo-tier="'+level+'" aria-label="'+ATTR[attr].name+' '+stageNames[level]+' 캐릭터"></canvas></div><b>'+stageNames[level]+'</b><p>'+data.descriptions[level]+'</p></div>';
+  }).join('');
+  return '<article class="tierEvolutionSlide"><div class="tierEvolutionSlideHead"><span>'+ATTR[attr].icon+'</span><div><b>'+ATTR[attr].name+'</b><small>'+data.intro+'</small></div></div><div class="tierEvolutionStages">'+stages+'</div></article>';
+ }).join('');
+ const evolutionDots=ORDER.map((attr,index)=>'<button type="button" class="tierEvolutionDot '+(index===0?'active':'')+'" data-evo-dot="'+index+'" aria-label="'+ATTR[attr].name+' 진화 도감 보기" aria-current="'+(index===0?'true':'false')+'"></button>').join('');
  modal(
   '<div class="eyebrow">SCIENCE ARENA · TIER GUIDE</div>'+
   '<h2 style="font-size:25px">🏅 속성 티어표</h2>'+
@@ -1620,9 +1659,49 @@ function showTierTable(){
   '<div class="tierGuideCard section"><b style="color:#c4a5ff">✨ 보라색 응용 배경</b><p>화학·물리·지구과학·생명과학 <b>네 속성이 모두 응용 이상</b>이어야 해.</p><div class="meter"><i style="width:'+(advancedCount/4*100)+'%;background:linear-gradient(90deg,#a78bfa,#e879f9)"></i></div><p class="tiny muted">'+advancedCount+'/4 속성 달성</p></div>'+
   '<div class="tierGuideCard section"><b style="color:#ff8497">🔥 붉은색 심화 배경</b><p>화학·물리·지구과학·생명과학 <b>네 속성이 모두 심화</b>여야 해.</p><div class="meter"><i style="width:'+(expertCount/4*100)+'%;background:linear-gradient(90deg,#fb7185,#f97316)"></i></div><p class="tiny muted">'+expertCount+'/4 속성 달성</p></div>'+
   '<div class="notice section">꼭 기억해! <b>한 속성만 응용이나 심화로 올리는 것으로는 배경이 바뀌지 않아.</b> 네 속성이 모두 응용이면 보라색, 네 속성이 모두 심화면 붉은색 배경이 적용돼. 응용 배경을 해금한 뒤 한 속성만 먼저 심화가 되어도 나머지 세 속성이 심화가 될 때까지 보라색 배경을 유지해.</div>'+
+  '<h3 class="section">3. 캐릭터 진화 도감</h3>'+
+  '<p class="tiny muted">기본 → 응용 → 심화로 성장하는 실제 캐릭터 외형이야. 아래 도감을 좌우로 밀거나 드래그해서 네 가지 속성을 모두 살펴봐.</p>'+
+  '<div class="tierEvolutionShell"><div class="tierEvolutionHint">← 좌우로 밀어서 속성별 진화 모습 확인 →</div><div class="tierEvolutionTrack" id="tierEvolutionTrack">'+evolutionSlides+'</div><div class="tierEvolutionDots" id="tierEvolutionDots">'+evolutionDots+'</div></div>'+
   '<button class="btn section" id="tierTableDone" type="button" style="width:100%">확인</button>'
  );
+ renderTierEvolutionPreviews();
  $('tierTableDone').onclick=closeModal;
+}
+function renderTierEvolutionPreviews(){
+ const track=$('tierEvolutionTrack');if(!track)return;
+ track.querySelectorAll('[data-evo-canvas]').forEach(canvas=>{
+  const ctx=canvas.getContext('2d');if(!ctx)return;
+  const attr=canvas.dataset.evoAttr,tier=Number(canvas.dataset.evoTier)||0;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.save();ctx.translate(canvas.width/2,68);ctx.scale(.88,.88);
+  drawPlayerCharacter(ctx,{attr,tier,slot:0,input:{},boost:0,goldenClone:false,damageFlash:0,resourceFlash:0,attackFX:null,skillMotion:0,skillMotionDuration:.9,lifeWingsActive:0});
+  ctx.restore();
+ });
+ const dots=Array.from($('tierEvolutionDots')?.querySelectorAll('[data-evo-dot]')||[]);
+ const updateDots=()=>{
+  const index=Math.max(0,Math.min(ORDER.length-1,Math.round(track.scrollLeft/Math.max(1,track.clientWidth))));
+  dots.forEach((dot,i)=>{
+   dot.classList.toggle('active',i===index);
+   dot.setAttribute('aria-current',String(i===index));
+  });
+ };
+ track.addEventListener('scroll',updateDots,{passive:true});
+ dots.forEach((dot,index)=>dot.addEventListener('click',()=>track.scrollTo({left:index*track.clientWidth,behavior:'smooth'})));
+ let dragging=false,startX=0,startScroll=0;
+ track.addEventListener('pointerdown',event=>{
+  if(event.pointerType!=='mouse'||event.button!==0)return;
+  dragging=true;startX=event.clientX;startScroll=track.scrollLeft;
+  track.classList.add('dragging');
+  try{track.setPointerCapture(event.pointerId);}catch(error){}
+ });
+ track.addEventListener('pointermove',event=>{
+  if(!dragging)return;
+  track.scrollLeft=startScroll-(event.clientX-startX);
+ });
+ const finishDrag=()=>{dragging=false;track.classList.remove('dragging');};
+ track.addEventListener('pointerup',finishDrag);
+ track.addEventListener('pointercancel',finishDrag);
+ track.addEventListener('lostpointercapture',finishDrag);
 }
 function currentCard(attr=S.attr){const id=S.equipped[attr];return (id&&CARD_BY_ID[id])||null}
 function normalizeNebulaUpgrades(value){return {invisibility:value?.invisibility===true,attack10:value?.attack10===true,damageHalf:value?.damageHalf===true};}
