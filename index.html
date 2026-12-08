@@ -3497,100 +3497,123 @@ function drawEventBoss(ctx){
  for(let i=0;i<22;i++){const ang=i*2.399+world.tick*(i%2?.035:-.022),d=58+(i%5)*29;ctx.save();ctx.globalAlpha=.13+(i%4)*.045;ctx.translate(Math.cos(ang)*d,Math.sin(ang)*d*.72);ctx.rotate(ang*.4);ctx.fillStyle=horse?(i%2?'#f17c69':'#8c304d'):witch?(i%2?'#8bd8ff':'#657ee4'):(i%3===0?'#ff9dbd':i%3===1?'#87cfff':'#a18aff');ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=30;ctx.beginPath();ctx.ellipse(0,0,75+(i%3)*17,25+(i%2)*12,0,0,Math.PI*2);ctx.fill();ctx.restore();}
  if(!horse)for(let i=0;i<3;i++){ctx.save();ctx.rotate(world.tick*(i%2?-.12:.09)+i*.8);ctx.strokeStyle=witch?'rgba(163,222,255,.4)':'rgba(225,198,255,.42)';ctx.lineWidth=i===0?4:2;ctx.setLineDash(i===1?[9,12]:[]);ctx.beginPath();ctx.ellipse(0,0,190+i*22,106+i*15,-.18,0,Math.PI*2);ctx.stroke();ctx.restore();}
  if(horse){
-  // Scale the full Horsehead artwork to the same footprint as Witchhead.
-  // Its muzzle projects prominently like a chess knight while the dust pillar stays organic.
+  // Reference-led Horsehead Nebula: a single massive, organic dark-dust pillar.
+  // The top reads as a left-facing horse head, while the lower half dissolves into the column.
   ctx.save();ctx.scale(.82,.82);
 
-  const emission=ctx.createLinearGradient(-235,-18,235,28);
-  emission.addColorStop(0,'rgba(102,20,53,0)');
-  emission.addColorStop(.2,'rgba(209,47,91,.28)');
-  emission.addColorStop(.5,'rgba(255,75,119,.52)');
-  emission.addColorStop(.78,'rgba(183,35,79,.3)');
-  emission.addColorStop(1,'rgba(80,13,44,0)');
-  ctx.fillStyle=emission;ctx.save();ctx.rotate(-.07);
-  ctx.beginPath();ctx.ellipse(-2,-18,218,91,0,0,Math.PI*2);ctx.fill();ctx.restore();
+  // Bright crimson emission band behind the dust, broad and soft rather than a fantasy aura.
+  const emission=ctx.createLinearGradient(-240,-20,245,22);
+  emission.addColorStop(0,'rgba(105,17,48,0)');
+  emission.addColorStop(.18,'rgba(194,39,76,.30)');
+  emission.addColorStop(.48,'rgba(255,75,104,.56)');
+  emission.addColorStop(.78,'rgba(185,36,70,.34)');
+  emission.addColorStop(1,'rgba(80,12,37,0)');
+  ctx.save();ctx.rotate(-.035);ctx.fillStyle=emission;
+  ctx.beginPath();ctx.ellipse(0,-8,250,118,0,0,Math.PI*2);ctx.fill();ctx.restore();
 
-  const gas=ctx.createRadialGradient(4,-18,18,4,-18,218);
-  gas.addColorStop(0,'rgba(255,85,135,.34)');
-  gas.addColorStop(.38,'rgba(228,49,103,.24)');
-  gas.addColorStop(.72,'rgba(127,26,67,.13)');
-  gas.addColorStop(1,'rgba(35,7,28,0)');
-  ctx.fillStyle=gas;ctx.beginPath();ctx.ellipse(0,0,215,175,-.12,0,Math.PI*2);ctx.fill();
+  const gas=ctx.createRadialGradient(0,-30,10,0,-20,245);
+  gas.addColorStop(0,'rgba(255,91,111,.32)');
+  gas.addColorStop(.36,'rgba(220,50,83,.25)');
+  gas.addColorStop(.68,'rgba(135,28,58,.16)');
+  gas.addColorStop(1,'rgba(28,7,22,0)');
+  ctx.fillStyle=gas;ctx.beginPath();ctx.ellipse(0,-8,236,190,-.08,0,Math.PI*2);ctx.fill();
 
-  // Distinct left-facing horse profile: a long forward muzzle, high poll and two ears.
-  // The rear contour bends into the neck like a carved knight piece.
+  // One continuous silhouette: rounded poll and forehead, a strongly projecting muzzle,
+  // ragged mane-like dust on the left, and a thick neck sinking into the lower column.
   const horseDust=new Path2D();
-  horseDust.moveTo(-86,168);
-  horseDust.bezierCurveTo(-115,137,-119,100,-103,59);
-  horseDust.bezierCurveTo(-91,28,-110,11,-139,3);
-  horseDust.bezierCurveTo(-165,-5,-177,-20,-163,-38);
-  horseDust.bezierCurveTo(-150,-56,-125,-52,-106,-45);
-  horseDust.bezierCurveTo(-92,-40,-81,-52,-77,-72);
-  horseDust.bezierCurveTo(-74,-94,-60,-122,-43,-143);
-  horseDust.bezierCurveTo(-37,-153,-28,-136,-21,-121);
-  horseDust.bezierCurveTo(-12,-143,1,-158,13,-162);
-  horseDust.bezierCurveTo(12,-144,19,-128,31,-116);
-  horseDust.bezierCurveTo(53,-103,66,-82,59,-59);
-  horseDust.bezierCurveTo(51,-36,66,-15,87,6);
-  horseDust.bezierCurveTo(115,35,121,91,145,157);
-  horseDust.bezierCurveTo(94,178,47,166,4,162);
-  horseDust.bezierCurveTo(-33,158,-60,178,-86,168);
+  horseDust.moveTo(-112,202);
+  horseDust.bezierCurveTo(-132,163,-119,124,-112,88);
+  horseDust.bezierCurveTo(-105,54,-119,30,-145,12);
+  horseDust.bezierCurveTo(-165,-1,-176,-20,-162,-39);
+  horseDust.bezierCurveTo(-151,-54,-137,-54,-126,-68);
+  horseDust.bezierCurveTo(-117,-82,-121,-102,-106,-116);
+  horseDust.bezierCurveTo(-95,-128,-83,-117,-72,-127);
+  horseDust.bezierCurveTo(-58,-145,-41,-158,-21,-158);
+  horseDust.bezierCurveTo(-4,-162,8,-150,23,-153);
+  horseDust.bezierCurveTo(46,-157,68,-143,82,-125);
+  horseDust.bezierCurveTo(99,-105,94,-80,104,-59);
+  horseDust.bezierCurveTo(116,-31,103,-4,111,25);
+  horseDust.bezierCurveTo(119,62,111,105,130,151);
+  horseDust.bezierCurveTo(142,178,158,195,149,207);
+  horseDust.bezierCurveTo(108,217,77,196,47,190);
+  horseDust.bezierCurveTo(10,183,-29,207,-66,208);
+  horseDust.bezierCurveTo(-88,210,-103,210,-112,202);
   horseDust.closePath();
 
-  ctx.save();ctx.translate(4,5);ctx.shadowColor='#080611';ctx.shadowBlur=38;
-  ctx.fillStyle='rgba(4,5,15,.5)';ctx.fill(horseDust);ctx.restore();
-  ctx.save();
-  ctx.fillStyle=boss.hitFlash>0?'#fff':'#080711';
-  ctx.strokeStyle='rgba(119,37,64,.68)';ctx.lineWidth=3;
-  ctx.shadowColor='#03030a';ctx.shadowBlur=22;
-  ctx.fill(horseDust);ctx.stroke(horseDust);
-  ctx.restore();
+  // Wispy mane-like edges are dust filaments, not separate cartoon hair spikes.
+  const mane=new Path2D();
+  mane.moveTo(-135,19);
+  mane.bezierCurveTo(-174,3,-186,-16,-164,-36);
+  mane.bezierCurveTo(-151,-48,-139,-43,-129,-61);
+  mane.bezierCurveTo(-118,-80,-139,-91,-123,-108);
+  mane.bezierCurveTo(-110,-120,-99,-105,-91,-120);
+  mane.bezierCurveTo(-80,-139,-69,-148,-54,-151);
+  mane.bezierCurveTo(-72,-129,-69,-111,-91,-96);
+  mane.bezierCurveTo(-108,-81,-100,-64,-117,-48);
+  mane.bezierCurveTo(-132,-32,-112,-12,-135,19);
+  ctx.save();ctx.translate(5,7);ctx.shadowColor='#05040b';ctx.shadowBlur=40;
+  ctx.fillStyle='rgba(3,4,12,.58)';ctx.fill(horseDust);ctx.restore();
+  ctx.save();ctx.fillStyle=boss.hitFlash>0?'#fff':'#070710';
+  ctx.strokeStyle='rgba(100,32,49,.56)';ctx.lineWidth=3;
+  ctx.shadowColor='#03030a';ctx.shadowBlur=25;
+  ctx.fill(horseDust);ctx.fill(mane);ctx.stroke(horseDust);ctx.restore();
 
-  // Irregular dark cloud layers keep the outline nebular rather than a flat chess icon.
+  // Uneven charcoal clouds and reddish-brown dust mottling, clipped to the silhouette.
   ctx.save();ctx.clip(horseDust);
   const dustLayers=[
-   [-105,-23,72,'rgba(2,4,13,.72)'],
-   [-38,-86,78,'rgba(5,5,17,.64)'],
-   [29,-61,83,'rgba(4,5,15,.73)'],
-   [-43,29,105,'rgba(4,5,15,.76)'],
-   [48,75,105,'rgba(12,5,20,.66)'],
-   [-3,142,118,'rgba(2,4,12,.74)']
+   [-111,-78,64,'rgba(1,3,10,.72)'],
+   [-55,-123,70,'rgba(3,4,11,.72)'],
+   [22,-112,94,'rgba(2,3,10,.74)'],
+   [80,-54,88,'rgba(12,5,13,.62)'],
+   [-40,-10,104,'rgba(4,4,11,.78)'],
+   [51,51,112,'rgba(5,4,12,.72)'],
+   [-12,143,142,'rgba(2,3,10,.72)'],
+   [104,132,76,'rgba(74,25,38,.22)']
   ];
   dustLayers.forEach(([x,y,r,color])=>{
    const cloud=ctx.createRadialGradient(x,y,2,x,y,r);
-   cloud.addColorStop(0,color);cloud.addColorStop(1,'rgba(5,4,14,0)');
+   cloud.addColorStop(0,color);cloud.addColorStop(1,'rgba(4,3,10,0)');
    ctx.fillStyle=cloud;ctx.fillRect(x-r,y-r,r*2,r*2);
   });
-  ctx.globalAlpha=.3;ctx.strokeStyle='#02040d';ctx.lineWidth=16;ctx.lineCap='round';
-  for(let i=0;i<6;i++){
-   const x=-78+i*30;
-   ctx.beginPath();ctx.moveTo(x,-14);
-   ctx.bezierCurveTo(x-14,42,x+15,96,x+Math.sin(i)*15,163);
+  ctx.globalAlpha=.24;ctx.strokeStyle='#02030a';ctx.lineWidth=19;ctx.lineCap='round';
+  for(let i=0;i<7;i++){
+   const x=-90+i*31;
+   ctx.beginPath();ctx.moveTo(x,-118+Math.sin(i)*12);
+   ctx.bezierCurveTo(x-18,-46,x+18,30,x+Math.sin(i*1.4)*18,194);
+   ctx.stroke();
+  }
+  // Smoky, uneven texture along the projecting muzzle and wind-blown left edge.
+  ctx.globalAlpha=.27;ctx.strokeStyle='#7c343d';ctx.lineWidth=8;
+  for(let i=0;i<5;i++){
+   ctx.beginPath();ctx.moveTo(-165+i*4,-26+i*12);
+   ctx.bezierCurveTo(-142,-48+i*16,-126,-26+i*17,-104,-44+i*17);
    ctx.stroke();
   }
   ctx.restore();
 
-  // Soft magenta-red rim light traces the projecting muzzle, ears and sloping neck.
-  ctx.save();ctx.globalAlpha=.48;ctx.strokeStyle='#ff8197';ctx.shadowColor='#ff527f';ctx.shadowBlur=21;ctx.lineWidth=3.2;
+  // Very restrained red backlight catches only parts of the natural dust boundary.
+  ctx.save();ctx.globalAlpha=.40;ctx.strokeStyle='#ff8a91';ctx.shadowColor='#ff4e70';ctx.shadowBlur=23;ctx.lineWidth=3;
   ctx.beginPath();
-  ctx.moveTo(-169,-28);
-  ctx.bezierCurveTo(-160,-55,-128,-57,-106,-45);
-  ctx.bezierCurveTo(-88,-39,-79,-59,-76,-83);
-  ctx.bezierCurveTo(-65,-119,-45,-141,-40,-150);
-  ctx.bezierCurveTo(-29,-153,-24,-128,-17,-119);
-  ctx.bezierCurveTo(-2,-151,9,-160,16,-160);
-  ctx.bezierCurveTo(19,-140,27,-126,38,-111);
-  ctx.bezierCurveTo(70,-80,47,-42,65,-13);
+  ctx.moveTo(-160,-35);
+  ctx.bezierCurveTo(-174,-16,-157,1,-137,13);
+  ctx.bezierCurveTo(-119,27,-116,44,-119,63);
   ctx.stroke();
-  ctx.beginPath();ctx.moveTo(-101,62);ctx.bezierCurveTo(-94,107,-120,140,-91,166);ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-107,-112);
+  ctx.bezierCurveTo(-90,-135,-77,-122,-62,-143);
+  ctx.bezierCurveTo(-37,-166,-10,-156,12,-153);
+  ctx.bezierCurveTo(48,-161,83,-143,96,-111);
+  ctx.stroke();
   ctx.restore();
 
-  // A tiny low-contrast eye anchors the horse profile without adding decorative armor.
-  ctx.save();ctx.fillStyle='rgba(255,174,164,.78)';ctx.shadowColor='#ff6a78';ctx.shadowBlur=12;
-  ctx.beginPath();ctx.ellipse(-91,-43,3.4,2.1,-.18,0,Math.PI*2);ctx.fill();ctx.restore();
+  // The lower dust merges into the surrounding dark cloud; no eye, nostril or literal mane lines.
+  ctx.save();ctx.globalAlpha=.30;ctx.strokeStyle='#21101b';ctx.shadowColor='#120914';ctx.shadowBlur=24;ctx.lineWidth=26;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-105,130);ctx.bezierCurveTo(-72,157,-38,160,4,188);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(78,96);ctx.bezierCurveTo(92,139,119,164,143,188);ctx.stroke();
+  ctx.restore();
 
   ctx.restore();
- }else if(witch){
+}else if(witch){
   const cloud=ctx.createRadialGradient(-32,-42,8,0,0,180);cloud.addColorStop(0,'rgba(219,247,255,.78)');cloud.addColorStop(.32,'rgba(102,177,255,.52)');cloud.addColorStop(.72,'rgba(47,89,177,.28)');cloud.addColorStop(1,'rgba(8,24,67,0)');
   ctx.fillStyle=cloud;ctx.beginPath();ctx.ellipse(-2,0,178,145,-.22,0,Math.PI*2);ctx.fill();
   ctx.save();ctx.shadowColor='#061024';ctx.shadowBlur=36;ctx.fillStyle=boss.hitFlash>0?'#fff':'#09162e';ctx.strokeStyle='#9bd9ff';ctx.lineWidth=6;
