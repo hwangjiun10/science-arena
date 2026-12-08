@@ -759,6 +759,11 @@ body.lobby-active main.wrap{max-width:1540px;padding:13px 15px 24px}
 .actBtn.lifeWings:before{content:'';position:absolute;inset:1px;border:1px solid #e1ffedaa;border-radius:9px;pointer-events:none}
 .actBtn.lifeWings.is-healing{animation:lifeWingsButtonPulse 1.1s ease-in-out infinite;box-shadow:0 0 20px #83ffb6aa,inset 0 0 18px #effff477}
 .actBtn.lifeWings:disabled{opacity:.78;filter:saturate(.72)}
+.actBtn.freefall,.actBtn.alchemy,.actBtn.climate{grid-column:1/-1;position:relative;overflow:hidden;font-weight:1000}
+.actBtn.freefall{border:1px solid #ffe1a4;color:#271707;background:linear-gradient(115deg,#fff0c5,#f3ad55 48%,#a84e21);box-shadow:0 0 16px #ffb65b77,inset 0 1px 0 #fff}
+.actBtn.alchemy{border:1px solid #fff0a8;color:#382300;background:linear-gradient(115deg,#fff5bd,#e8b43e 48%,#9d6511);box-shadow:0 0 17px #ffd45b88,inset 0 1px 0 #fff}
+.actBtn.climate{border:1px solid #b8e8ff;color:#061d36;background:linear-gradient(115deg,#e5f8ff,#70bdf5 48%,#345da8);box-shadow:0 0 17px #70bdf577,inset 0 1px 0 #fff}
+.actBtn.freefall:before,.actBtn.alchemy:before,.actBtn.climate:before{content:'';position:absolute;inset:1px;border:1px solid #ffffff88;border-radius:9px;pointer-events:none}
 @keyframes lifeWingsButtonPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
 </style>
 <script async src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
@@ -849,7 +854,7 @@ body.lobby-active main.wrap{max-width:1540px;padding:13px 15px 24px}
 </div></div></div></div>
    </div>
    <aside class="battleArenaSide" aria-label="게임 조작 및 전투 정보">
-    <div class="battleControls"><div class="battleActions"><button class="actBtn" id="pulseBtn">수집 펄스<br><small>SPACE</small></button><button class="actBtn" id="skillBtn">속성 능력<br><small>Q</small></button><button class="actBtn attack" id="attackActionBtn">공격<br><small>재사용 7초</small></button><button class="actBtn teleport" id="stationBtn">관측소 이동<br><small>속성 관측소</small></button><button class="actBtn lifeWings hidden" id="lifeWingsBtn">생명의 날갯짓<br><small>생명 심화 전용 · 재사용 25초</small></button></div></div>
+    <div class="battleControls"><div class="battleActions"><button class="actBtn" id="pulseBtn">수집 펄스<br><small>SPACE</small></button><button class="actBtn" id="skillBtn">속성 능력<br><small>Q</small></button><button class="actBtn attack" id="attackActionBtn">공격<br><small>재사용 7초</small></button><button class="actBtn teleport" id="stationBtn">관측소 이동<br><small>속성 관측소</small></button><button class="actBtn lifeWings hidden" id="lifeWingsBtn">유전자 재조합<br><small>생명 심화 전용 · 재사용 25초</small></button><button class="actBtn freefall hidden" id="physFreefallBtn">자유낙하<br><small>물리 심화 전용 · 조준 후 화면 터치</small></button><button class="actBtn alchemy hidden" id="chemAlchemyBtn">연금술<br><small>화학 심화 전용 · 금빛 분신 소환</small></button><button class="actBtn climate hidden" id="earthClimateBtn">기후위기<br><small>지구과학 심화 전용 · 전원 속도 50% 감소</small></button></div></div>
     <div class="battleInfo section"><div class="notice skillGuide" id="skillPanelHelp">장착한 기술 카드의 설명이 이곳에 표시돼.</div><div class="notice hidden" id="nebulaUpgradeStatus" aria-live="polite"></div><div class="arenaLog" id="combatLog">경쟁 준비 중</div><div class="notice" id="scienceTip">속성 상성 설명</div></div>
    </aside>
   </div>
@@ -2147,7 +2152,7 @@ function startOnline(){
 function copyRoom(){if(room.code)navigator.clipboard?.writeText(room.code).then(()=>setRoomStatus('방 코드를 복사했어.')).catch(()=>alert('방 코드: '+room.code));}
 function equippedFor(attr){const id=S.equipped[attr];return CARD_BY_ID[id]||null}
 function getProfileForBattle(){const c=equippedFor(S.attr);return {nick:S.nick,attr:S.attr,tier:S.levels[S.attr]||0,cardId:c?c.id:null,nebulaUpgrades:normalizeNebulaUpgrades(S.nebulaUpgrades)};}
-function createPlayer(profile,slot,x,y,isCPU=false){let attr=ORDER.includes(profile.attr)?profile.attr:'chem';let card=CARD_BY_ID[profile.cardId]||null;if(card&&card.attr!==attr&&card.attr!=='all')card=null;const upgrades=normalizeNebulaUpgrades(profile.nebulaUpgrades);return {slot,nick:cleanNick(profile.nick)|| (isCPU?'ARENA BOT':'PLAYER'),attr,tier:Math.max(0,Math.min(2,Number(profile.tier)||0)),cardId:card?card.id:null,invisible:upgrades.invisibility,attackPower10:upgrades.attack10,damageHalf:upgrades.damageHalf,x,y,vx:0,vy:0,score:0,hp:100,input:{},attackFX:null,boost:0,shield:0,magnet:0,zone:0,sense:0,cooldown:0,teleportCooldown:0,teleportFlash:0,energy:0,isCPU,activeName:'',activeTimer:0,skillNoticeTimer:0,skillMotion:0,skillMotionDuration:.9,skillMotionKind:'',skillMotionColor:ATTR[attr].color,killerSlowTimer:0,attackGuardTimer:0,killerPull:null,damageFlash:0,resourceFlash:0,healFlash:0,lifeWingsCooldown:0,lifeWingsActive:0,hazardContacts:{}};}
+function createPlayer(profile,slot,x,y,isCPU=false){let attr=ORDER.includes(profile.attr)?profile.attr:'chem';let card=CARD_BY_ID[profile.cardId]||null;if(card&&card.attr!==attr&&card.attr!=='all')card=null;const upgrades=normalizeNebulaUpgrades(profile.nebulaUpgrades);return {slot,nick:cleanNick(profile.nick)|| (isCPU?'ARENA BOT':'PLAYER'),attr,tier:Math.max(0,Math.min(2,Number(profile.tier)||0)),cardId:card?card.id:null,invisible:upgrades.invisibility,attackPower10:upgrades.attack10,damageHalf:upgrades.damageHalf,x,y,vx:0,vy:0,score:0,hp:100,input:{},attackFX:null,boost:0,shield:0,magnet:0,zone:0,sense:0,cooldown:0,teleportCooldown:0,teleportFlash:0,energy:0,isCPU,activeName:'',activeTimer:0,skillNoticeTimer:0,skillMotion:0,skillMotionDuration:.9,skillMotionKind:'',skillMotionColor:ATTR[attr].color,killerSlowTimer:0,attackGuardTimer:0,killerPull:null,damageFlash:0,resourceFlash:0,healFlash:0,lifeWingsCooldown:0,lifeWingsActive:0,freefallCooldown:0,freefallActive:0,freefallLanding:null,alchemyCooldown:0,alchemyClone:null,climateCooldown:0,climateSlowTimer:0,hazardContacts:{}};}
 function makeEventSchedule(){
  const picked=[...ENV_EVENTS].sort(()=>Math.random()-.5).slice(0,2);
  const times=[];
@@ -2483,13 +2488,98 @@ function triggerBossPulseBurst(p){
 
 function activateLifeWings(p){
  if(!p||p.hp<=0||p.attr!=='bio'||Number(p.tier)<2)return;
- if((p.lifeWingsCooldown||0)>0){if(p.slot===side)$('combatLog').textContent='생명의 날갯짓 재사용까지 '+p.lifeWingsCooldown.toFixed(1)+'초 남았어.';return;}
+ if((p.lifeWingsCooldown||0)>0){if(p.slot===side)$('combatLog').textContent='유전자 재조합 재사용까지 '+p.lifeWingsCooldown.toFixed(1)+'초 남았어.';return;}
  if(p.hp>=100){if(p.slot===side)$('combatLog').textContent='체력이 이미 가득 차 있어. 회복이 필요할 때 사용해 줘.';return;}
  p.lifeWingsCooldown=25;
  p.lifeWingsActive=1;
  p.skillMotion=1.15;p.skillMotionDuration=1.15;p.skillMotionKind='life_wings';p.skillMotionColor='#8cf0b3';
  p.healFlash=.8;
- if(p.slot===side)$('combatLog').textContent='🪽 생명의 날갯짓 발동! 날개가 펼쳐지며 초당 체력 10을 회복해. 최대 체력까지 지속돼!';
+ if(p.slot===side)$('combatLog').textContent='🪽 유전자 재조합 발동! 날개가 펼쳐지며 초당 체력 10을 회복해. 최대 체력까지 지속돼!';
+}
+function activateFreefall(p){
+ if(!p||p.hp<=0||p.attr!=='phys'||Number(p.tier)<2)return;
+ if((p.freefallCooldown||0)>0){if(p.slot===side)$('combatLog').textContent='자유낙하 재사용까지 '+p.freefallCooldown.toFixed(1)+'초 남았어.';return;}
+ if((p.freefallActive||0)>0||p.freefallLanding)return;
+ p.freefallCooldown=25;p.freefallActive=10;p.freefallLanding=null;
+ p.activeName='자유낙하';p.skillNoticeTimer=2;p.skillMotion=.9;p.skillMotionDuration=.9;p.skillMotionKind='freefall-launch';p.skillMotionColor='#ffe0a0';
+ addUltimateEffect({type:'freefall-launch',x:p.x,y:p.y,age:0,duration:.9});
+ playGameSfx('skill');
+ if(p.slot===side)$('combatLog').textContent='🪂 자유낙하 발동! 위로 솟구쳤어. 조이스틱으로 선명한 그림자를 이동하고, 10초 안에 전장 화면을 눌러 착지 지점을 정해!';
+}
+function beginFreefallLanding(p,x,y,automatic=false){
+ if(!p||p.hp<=0||!(p.freefallActive>0)||p.freefallLanding)return false;
+ const tx=clamp(Number.isFinite(Number(x))?Number(x):p.x,30,world.width-30);
+ const ty=clamp(Number.isFinite(Number(y))?Number(y):p.y,30,world.height-30);
+ p.freefallActive=0;p.freefallLanding={x:tx,y:ty,elapsed:0,duration:.62};
+ p.input={...(p.input||{}),up:false,down:false,left:false,right:false};
+ addUltimateEffect({type:'freefall-impact',x:tx,y:ty,age:0,duration:.62,impact:false});
+ if(p.slot===side)$('combatLog').textContent=(automatic?'⏱️ 조준 시간이 끝났어. ':'🎯 착지 지점 지정! ')+'자유낙하 중!';
+ return true;
+}
+function landFreefallAt(p,target){
+ if(!p||!target||!Number.isFinite(Number(target.x))||!Number.isFinite(Number(target.y)))return;
+ beginFreefallLanding(p,target.x,target.y,false);
+}
+function completeFreefallLanding(p){
+ const landing=p?.freefallLanding;if(!landing||!world)return;
+ p.x=landing.x;p.y=landing.y;p.freefallLanding=null;p.freefallActive=0;
+ const radius=112;
+ const targets=world.players.filter(q=>q.slot!==p.slot&&q.hp>0&&!q.invisible&&Math.hypot(q.x-p.x,q.y-p.y)<=radius);
+ let total=0;
+ targets.forEach(q=>{total+=applyPlayerDamage(q,90,'자유낙하');});
+ if(world.boss&&Math.hypot(world.boss.x-p.x,world.boss.y-p.y)<=radius+world.boss.radius)total+=damageEventBoss(p,90,'자유낙하');
+ addUltimateEffect({type:'freefall-impact',x:p.x,y:p.y,age:0,duration:1.05,impact:true});
+ p.skillMotion=.95;p.skillMotionDuration=.95;p.skillMotionKind='freefall-impact';p.skillMotionColor='#fff1c7';
+ playGameSfx('hit');
+ if(p.slot===side)$('combatLog').textContent='💥 자유낙하 착지! 범위 내 상대에게 총 '+total+' 피해를 줬어.';
+}
+function activateAlchemy(p){
+ if(!p||p.hp<=0||p.attr!=='chem'||Number(p.tier)<2)return;
+ if((p.alchemyCooldown||0)>0){if(p.slot===side)$('combatLog').textContent='연금술 재사용까지 '+p.alchemyCooldown.toFixed(1)+'초 남았어.';return;}
+ if(p.alchemyClone&&p.alchemyClone.life>0){if(p.slot===side)$('combatLog').textContent='금빛 분신이 이미 전투 중이야.';return;}
+ p.alchemyCooldown=25;
+ p.alchemyClone={x:clamp(p.x+34,30,world.width-30),y:clamp(p.y+12,30,world.height-30),life:12,attackCooldown:0,attackFX:null,input:{},angle:0};
+ p.activeName='연금술';p.skillNoticeTimer=2;p.skillMotion=1.15;p.skillMotionDuration=1.15;p.skillMotionKind='alchemy-summon';p.skillMotionColor='#ffe28a';
+ addUltimateEffect({type:'alchemy-summon',x:p.x,y:p.y,age:0,duration:1.15});
+ playGameSfx('skill');
+ if(p.slot===side)$('combatLog').textContent='⚗️ 연금술 발동! 12초 동안 금빛 분신이 가장 가까운 적을 추적해 2초마다 20 피해를 줘!';
+}
+function updateAlchemyClone(owner,dt){
+ const clone=owner?.alchemyClone;if(!clone||!world)return;
+ if(owner.hp<=0){owner.alchemyClone=null;return;}
+ clone.life=Math.max(0,(clone.life||0)-dt);
+ clone.attackCooldown=Math.max(0,(clone.attackCooldown||0)-dt);
+ if(clone.attackFX){clone.attackFX.time=Math.max(0,clone.attackFX.time-dt);if(clone.attackFX.time<=0)clone.attackFX=null;}
+ if(clone.life<=0){owner.alchemyClone=null;return;}
+ let target=null,isBoss=false;
+ if(world.boss&&world.boss.hp>0){target=world.boss;isBoss=true;}
+ else target=world.players.filter(q=>q.slot!==owner.slot&&q.hp>0&&!q.invisible).reduce((best,q)=>!best||Math.hypot(q.x-clone.x,q.y-clone.y)<Math.hypot(best.x-clone.x,best.y-clone.y)?q:best,null);
+ if(!target)return;
+ const dx=target.x-clone.x,dy=target.y-clone.y,distance=Math.hypot(dx,dy)||1;
+ clone.input={left:dx< -5,right:dx>5,up:dy< -5,down:dy>5};
+ if(distance>66){const step=Math.min(distance-58,158*dt);clone.x=clamp(clone.x+dx/distance*step,30,world.width-30);clone.y=clamp(clone.y+dy/distance*step,30,world.height-30);}
+ else if(clone.attackCooldown<=0){
+  clone.attackFX={time:.55,duration:.55,attr:owner.attr,angle:Math.atan2(dy,dx),distance};clone.attackCooldown=2;
+  if(isBoss)damageEventBoss(owner,20,'연금술 분신');else applyPlayerDamage(target,20,'연금술 분신');
+  if(owner.slot===side)playGameSfx('hit');
+ }
+}
+function activateClimateCrisis(p){
+ if(!p||p.hp<=0||p.attr!=='earth'||Number(p.tier)<2)return;
+ if((p.climateCooldown||0)>0){if(p.slot===side)$('combatLog').textContent='기후위기 재사용까지 '+p.climateCooldown.toFixed(1)+'초 남았어.';return;}
+ p.climateCooldown=25;
+ world.players.forEach(q=>{if(q.hp>0)q.climateSlowTimer=Math.max(q.climateSlowTimer||0,10);});
+ p.activeName='기후위기';p.skillNoticeTimer=2;p.skillMotion=1.2;p.skillMotionDuration=1.2;p.skillMotionKind='climate-crisis';p.skillMotionColor='#8bd9ff';
+ addUltimateEffect({type:'climate-crisis',x:p.x,y:p.y,age:0,duration:1.25});
+ playGameSfx('skill');
+ if(p.slot===side)$('combatLog').textContent='🌍 기후위기 발동! 모든 플레이어의 이동 속도가 10초 동안 50% 감소해!';
+}
+function activateAttributeSpecial(p){
+ if(!p||Number(p.tier)<2)return;
+ if(p.attr==='bio')activateLifeWings(p);
+ else if(p.attr==='phys')activateFreefall(p);
+ else if(p.attr==='chem')activateAlchemy(p);
+ else if(p.attr==='earth')activateClimateCrisis(p);
 }
 function activateSkill(p){
  if(!p||p.cooldown>0||!world)return;
@@ -2834,10 +2924,10 @@ function renderHud(){
  if(lifeButton){
   lifeButton.classList.toggle('hidden',!canUseLifeWings);
   lifeButton.classList.toggle('is-healing',!!me.lifeWingsActive);
-  lifeButton.innerHTML='🪽 생명의 날갯짓<br><small>'+(me.lifeWingsActive?'회복 중 · +10 HP/초':(me.lifeWingsCooldown||0)>0?me.lifeWingsCooldown.toFixed(1)+'초 대기':me.hp>=100?'체력 가득 참':'E · 재사용 25초')+'</small>';
+  lifeButton.innerHTML='🪽 유전자 재조합<br><small>'+(me.lifeWingsActive?'회복 중 · +10 HP/초':(me.lifeWingsCooldown||0)>0?me.lifeWingsCooldown.toFixed(1)+'초 대기':me.hp>=100?'체력 가득 참':'E · 재사용 25초')+'</small>';
   lifeButton.disabled=!canUseLifeWings||spectatorMode||!!me.lifeWingsActive||(me.lifeWingsCooldown||0)>0||me.hp>=100;
  }
- const activeBuffs=[];if(me.invisible)activeBuffs.push('성운 은폐 · 본인에게만 점선 표시');if(me.attackPower10)activeBuffs.push('기본 공격 피해 강화');if(me.damageHalf)activeBuffs.push('받는 피해 50% 감소');if(me.lifeWingsActive)activeBuffs.push('생명의 날갯짓 · 초당 체력 10 회복');
+ const activeBuffs=[];if(me.invisible)activeBuffs.push('성운 은폐 · 본인에게만 점선 표시');if(me.attackPower10)activeBuffs.push('기본 공격 피해 강화');if(me.damageHalf)activeBuffs.push('받는 피해 50% 감소');if(me.lifeWingsActive)activeBuffs.push('유전자 재조합 · 초당 체력 10 회복');
  const buffPanel=$('nebulaUpgradeStatus');if(buffPanel){buffPanel.classList.toggle('hidden',activeBuffs.length===0);buffPanel.textContent=activeBuffs.length?'☄️ 영구 강화 적용 중 · '+activeBuffs.join(' · '):'';}
  $('stationBtn').innerHTML='관측소 이동<br><small>'+(me.teleportCooldown>0?me.teleportCooldown.toFixed(1)+'s':ATTR[me.attr].name+' 전용')+'</small>';
  $('stationBtn').disabled=(me.teleportCooldown||0)>0;
