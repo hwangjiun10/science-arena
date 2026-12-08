@@ -3587,11 +3587,7 @@ function drawEventBoss(ctx){
   ctx.beginPath();ctx.moveTo(-155,36);ctx.bezierCurveTo(-142,48,-130,52,-117,43);ctx.stroke();
   ctx.restore();
 
-  // A single small eye sits naturally in the upper face; no bridle or bulky decorations.
-  ctx.save();ctx.fillStyle='#e7f1ff';ctx.shadowColor='#9ed4ff';ctx.shadowBlur=14;
-  ctx.beginPath();ctx.ellipse(-112,-65,4.7,2.8,-.42,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#080a12';ctx.beginPath();ctx.arc(-112,-65,1.7,0,Math.PI*2);ctx.fill();
-  ctx.restore();
+  // No eye detail: keep the Horsehead silhouette clean and nebula-like.
 
   // Layered nebula patterns trace the U-shaped neck flow, similar to the other two bosses.
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
