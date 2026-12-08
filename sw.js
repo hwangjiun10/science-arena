@@ -1,4 +1,4 @@
-const CACHE_NAME = "science-arena-pwa-v16";
+const CACHE_NAME = "science-arena-pwa-v17";
 const APP_ROOT = self.registration.scope;
 const INDEX_URL = new URL("index.html", APP_ROOT).href;
 const SHELL_URLS = [
