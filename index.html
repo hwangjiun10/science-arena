@@ -3473,16 +3473,82 @@ function drawEventBoss(ctx){
  for(let i=0;i<22;i++){const ang=i*2.399+world.tick*(i%2?.035:-.022),d=58+(i%5)*29;ctx.save();ctx.globalAlpha=.13+(i%4)*.045;ctx.translate(Math.cos(ang)*d,Math.sin(ang)*d*.72);ctx.rotate(ang*.4);ctx.fillStyle=horse?(i%2?'#f17c69':'#8c304d'):witch?(i%2?'#8bd8ff':'#657ee4'):(i%3===0?'#ff9dbd':i%3===1?'#87cfff':'#a18aff');ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=30;ctx.beginPath();ctx.ellipse(0,0,75+(i%3)*17,25+(i%2)*12,0,0,Math.PI*2);ctx.fill();ctx.restore();}
  for(let i=0;i<3;i++){ctx.save();ctx.rotate(world.tick*(i%2?-.12:.09)+i*.8);ctx.strokeStyle=horse?'rgba(255,145,122,.32)':witch?'rgba(163,222,255,.4)':'rgba(225,198,255,.42)';ctx.lineWidth=i===0?4:2;ctx.setLineDash(i===1?[9,12]:[]);ctx.beginPath();ctx.ellipse(0,0,190+i*22,106+i*15,-.18,0,Math.PI*2);ctx.stroke();ctx.restore();}
  if(horse){
-  const gas=ctx.createRadialGradient(-18,-22,8,0,0,176);gas.addColorStop(0,'rgba(255,169,133,.58)');gas.addColorStop(.48,'rgba(215,70,80,.3)');gas.addColorStop(1,'rgba(100,18,36,0)');
-  ctx.fillStyle=gas;ctx.beginPath();ctx.ellipse(0,0,180,145,-.12,0,Math.PI*2);ctx.fill();
-  ctx.save();ctx.shadowColor='#03040a';ctx.shadowBlur=38;ctx.fillStyle=boss.hitFlash>0?'#fff':'#090711';ctx.strokeStyle='#9b4351';ctx.lineWidth=6;
-  ctx.beginPath();ctx.moveTo(-118,125);ctx.bezierCurveTo(-96,84,-104,36,-94,-16);ctx.bezierCurveTo(-86,-80,-50,-126,-9,-130);ctx.bezierCurveTo(24,-132,49,-108,58,-75);ctx.bezierCurveTo(66,-49,49,-36,76,-24);ctx.bezierCurveTo(104,-13,132,-15,138,2);ctx.bezierCurveTo(144,21,112,34,91,31);ctx.bezierCurveTo(73,36,73,51,82,66);ctx.bezierCurveTo(88,91,57,111,28,101);ctx.bezierCurveTo(9,133,-43,139,-72,111);ctx.bezierCurveTo(-96,109,-108,128,-118,125);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
-  ctx.strokeStyle='rgba(255,156,130,.8)';ctx.lineWidth=5;ctx.shadowColor='#ff665d';ctx.shadowBlur=26;ctx.beginPath();ctx.moveTo(-106,100);ctx.bezierCurveTo(-56,44,-81,-49,-28,-105);ctx.stroke();ctx.beginPath();ctx.moveTo(-65,119);ctx.bezierCurveTo(-20,79,-35,47,8,24);ctx.stroke();ctx.beginPath();ctx.moveTo(22,-117);ctx.bezierCurveTo(49,-96,47,-69,57,-49);ctx.stroke();
-  ctx.fillStyle='#ffd0b8';ctx.shadowColor='#ff6b64';ctx.shadowBlur=23;ctx.beginPath();ctx.arc(93,5,6,0,Math.PI*2);ctx.fill();
-  // Layered dust filaments and a backlit rim sharpen the dark silhouette.
-  ctx.save();ctx.globalAlpha=.72;ctx.strokeStyle='#ff9b82';ctx.shadowColor='#ff665d';ctx.shadowBlur=17;ctx.lineWidth=2.5;
-  for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(-168,-76+i*34);ctx.bezierCurveTo(-112,-122+i*28,-48,-100+i*31,18,-126+i*24);ctx.stroke();}
-  ctx.strokeStyle='rgba(15,8,20,.9)';ctx.lineWidth=9;ctx.shadowBlur=0;ctx.beginPath();ctx.moveTo(-145,118);ctx.bezierCurveTo(-95,72,-116,12,-75,-46);ctx.stroke();ctx.restore();
+  // Horsehead Nebula: a distinct dark equine profile, like a carved chess knight.
+  // The red emission cloud remains behind a dense, upward-rising horse-head silhouette.
+  const gas=ctx.createRadialGradient(-76,-36,8,4,10,205);
+  gas.addColorStop(0,'rgba(255,180,145,.68)');
+  gas.addColorStop(.3,'rgba(235,89,82,.46)');
+  gas.addColorStop(.68,'rgba(153,35,55,.25)');
+  gas.addColorStop(1,'rgba(60,9,28,0)');
+  ctx.fillStyle=gas;ctx.beginPath();ctx.ellipse(0,7,190,153,-.2,0,Math.PI*2);ctx.fill();
+
+  // A single sweeping profile: muzzle to the left, pointed ears above, neck flowing down.
+  ctx.save();
+  ctx.shadowColor='#02030a';ctx.shadowBlur=42;
+  ctx.fillStyle=boss.hitFlash>0?'#fff':'#080711';
+  ctx.strokeStyle='#a4474e';ctx.lineWidth=6;ctx.lineJoin='round';
+  ctx.beginPath();
+  ctx.moveTo(-116,132);
+  ctx.bezierCurveTo(-94,103,-83,75,-79,47);
+  ctx.bezierCurveTo(-76,30,-83,18,-103,8);
+  ctx.bezierCurveTo(-116,1,-113,-13,-100,-20);
+  ctx.bezierCurveTo(-87,-28,-70,-23,-59,-29);
+  ctx.bezierCurveTo(-49,-34,-47,-48,-38,-59);
+  ctx.bezierCurveTo(-29,-69,-29,-86,-34,-111);
+  ctx.bezierCurveTo(-18,-105,-9,-91,-1,-79);
+  ctx.bezierCurveTo(4,-91,10,-101,16,-105);
+  ctx.bezierCurveTo(17,-91,24,-82,31,-72);
+  ctx.bezierCurveTo(47,-52,43,-21,50,-7);
+  ctx.bezierCurveTo(58,10,78,24,89,48);
+  ctx.bezierCurveTo(102,77,111,108,126,130);
+  ctx.bezierCurveTo(83,144,32,146,-19,136);
+  ctx.bezierCurveTo(-56,129,-91,144,-116,132);
+  ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.restore();
+
+  // A jagged mane ridge makes the back of the head and neck read like a chess knight.
+  ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.fillStyle='#100812';ctx.strokeStyle='#e56b60';ctx.lineWidth=2.4;
+  ctx.shadowColor='#ff655b';ctx.shadowBlur=18;
+  ctx.beginPath();
+  ctx.moveTo(-3,-78);
+  ctx.lineTo(14,-74);ctx.lineTo(7,-62);
+  ctx.lineTo(27,-57);ctx.lineTo(15,-45);
+  ctx.lineTo(34,-37);ctx.lineTo(20,-25);
+  ctx.lineTo(39,-14);ctx.lineTo(22,-5);
+  ctx.stroke();ctx.restore();
+
+  // Backlit red rim follows the muzzle, brow, ears and shoulder of the silhouette.
+  ctx.save();ctx.globalAlpha=.9;ctx.strokeStyle='#ff9a80';ctx.shadowColor='#ff625a';ctx.shadowBlur=25;ctx.lineWidth=4.5;ctx.lineCap='round';
+  ctx.beginPath();
+  ctx.moveTo(-106,2);ctx.bezierCurveTo(-89,-14,-68,-8,-56,-25);
+  ctx.bezierCurveTo(-43,-42,-48,-62,-28,-78);
+  ctx.bezierCurveTo(-9,-91,13,-77,27,-59);
+  ctx.bezierCurveTo(40,-39,31,-20,46,-3);
+  ctx.bezierCurveTo(71,24,88,64,104,115);
+  ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-91,112);ctx.bezierCurveTo(-65,75,-65,43,-54,18);ctx.stroke();
+  ctx.restore();
+
+  // Tiny starlight eye and nostril clarify the equine profile without turning it into a portrait.
+  ctx.save();
+  ctx.fillStyle='#fff0d8';ctx.shadowColor='#ff765f';ctx.shadowBlur=20;
+  ctx.beginPath();ctx.ellipse(-31,-48,4.2,2.7,-.18,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#ffb09a';ctx.beginPath();ctx.arc(-94,-10,2.8,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+
+  // Fine gas filaments stream through the red emission cloud behind the dark dust pillar.
+  ctx.save();ctx.globalAlpha=.68;ctx.strokeStyle='#ff8a78';ctx.shadowColor='#ff665d';ctx.shadowBlur=16;ctx.lineWidth=2.3;
+  for(let i=0;i<5;i++){
+   ctx.beginPath();
+   ctx.moveTo(-175,-76+i*34);
+   ctx.bezierCurveTo(-122,-116+i*25,-81,-89+i*26,-39,-104+i*22);
+   ctx.bezierCurveTo(10,-119+i*20,48,-91+i*22,91,-65+i*26);
+   ctx.stroke();
+  }
+  ctx.strokeStyle='rgba(12,5,15,.94)';ctx.lineWidth=8;ctx.shadowBlur=0;
+  ctx.beginPath();ctx.moveTo(-142,126);ctx.bezierCurveTo(-101,87,-112,46,-74,10);ctx.stroke();
+  ctx.restore();
  }else if(witch){
   const cloud=ctx.createRadialGradient(-32,-42,8,0,0,180);cloud.addColorStop(0,'rgba(219,247,255,.78)');cloud.addColorStop(.32,'rgba(102,177,255,.52)');cloud.addColorStop(.72,'rgba(47,89,177,.28)');cloud.addColorStop(1,'rgba(8,24,67,0)');
   ctx.fillStyle=cloud;ctx.beginPath();ctx.ellipse(-2,0,178,145,-.22,0,Math.PI*2);ctx.fill();
