@@ -2916,6 +2916,11 @@ if(p.invisible&&p.slot!==side)return;  ctx.save();ctx.globalAlpha=p.hp>0?1:.28;c
   }
   if(p.zone>0){ctx.fillStyle='rgba(120,235,190,.12)';ctx.beginPath();ctx.arc(0,0,p.zoneRadius||105,0,Math.PI*2);ctx.fill();}
   drawPlayerCharacter(ctx,p);
+  if(p.shield>0){
+   const pulse=1+Math.sin((world.tick||0)*5)*.035;
+   ctx.save();ctx.scale(pulse,pulse);ctx.strokeStyle='#a7f5ff';ctx.shadowColor='#68eaff';ctx.shadowBlur=13;ctx.lineWidth=2.5;
+   ctx.beginPath();ctx.moveTo(-18,-36);ctx.lineTo(0,-45);ctx.lineTo(18,-36);ctx.lineTo(27,-10);ctx.lineTo(20,22);ctx.lineTo(0,35);ctx.lineTo(-20,22);ctx.lineTo(-27,-10);ctx.closePath();ctx.stroke();ctx.restore();
+  }
   ctx.fillStyle='#fff';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.shadowColor='#020816';ctx.shadowBlur=5;ctx.fillText(p.nick,0,-51);ctx.shadowBlur=0;
   if((p.energyChangeTimer||0)>0&&p.energyChangeText){
    const life=p.energyChangeTimer/(p.energyChangeDuration||1.8);
