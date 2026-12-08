@@ -695,11 +695,9 @@ body.lobby-active.lobby-tier-expert::after{background:conic-gradient(from 20deg 
 .lobbyOrbit{position:absolute;left:50%;top:48%;border:1px solid #76e0ff7a;border-radius:50%;transform:translate(-50%,-50%) rotate(-19deg);pointer-events:none}.orbitOuter{width:min(94%,440px);height:45%;box-shadow:0 0 22px #67d8ff21,inset 0 0 20px #67d8ff13}.orbitMiddle{width:min(78%,360px);height:37%;transform:translate(-50%,-50%) rotate(28deg);border-color:#b59fff80}.orbitInner{width:min(58%,280px);height:27%;transform:translate(-50%,-50%) rotate(-4deg);border-color:#ffd58570}
 .lobbyOrbitNode{position:absolute;z-index:4;width:10px;height:10px;border-radius:50%;background:#bafaff;box-shadow:0 0 7px 3px #63dfff;top:29%;left:23%}.nodeTwo{left:auto;right:19%;top:60%;width:7px;height:7px;background:#ffdca1;box-shadow:0 0 9px 3px #ffbf75}
 .lobbyEnergyPlanet{position:absolute;z-index:1;top:13%;right:11%;width:clamp(34px,4vw,54px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 3%,#c4f9ff 12%,#6ed2f7 39%,#39589f 75%);box-shadow:0 0 18px #65dfff,0 0 44px #55aaff88}
-.lobbyExplorerFigure{position:absolute;z-index:5;left:50%;bottom:15%;width:clamp(94px,12vw,138px);height:clamp(190px,23vw,260px);transform:translateX(-50%);filter:drop-shadow(0 9px 14px #020816aa)}
-.lobbyCape{position:absolute;z-index:0;left:16%;top:31%;width:68%;height:56%;clip-path:polygon(22% 0,78% 0,100% 100%,0 100%);background:linear-gradient(100deg,#17264e,#385b8c 48%,#152347);border:1px solid #8cdcf5;opacity:.88}
-.lobbyExplorerHead{position:absolute;z-index:3;left:37%;top:2%;width:26%;aspect-ratio:1;border-radius:44% 44% 48% 48%;background:radial-gradient(circle at 37% 28%,#e8fbff 0 5%,#90b9d9 18%,#365377 74%);border:2px solid #b8edff;box-shadow:0 0 17px #67dfff77}
-.lobbyExplorerBody{position:absolute;z-index:2;left:24%;top:27%;width:52%;height:39%;display:grid;place-items:center;clip-path:polygon(18% 0,82% 0,100% 25%,82% 100%,18% 100%,0 25%);background:linear-gradient(110deg,#1d315d,#75b5cf 49%,#233c67);border:1px solid #a8ecff;box-shadow:inset 0 0 17px #b4f6ff77,0 0 20px #46cfff55}.lobbyExplorerBody span{font-size:clamp(19px,2.5vw,28px);filter:drop-shadow(0 0 8px #c5faff)}
-.lobbyExplorerArm{position:absolute;z-index:1;top:31%;width:20%;height:35%;border-radius:14px;background:linear-gradient(90deg,#233d6d,#9bd7e7,#2c4773);border:1px solid #8bdbf8}.armLeft{left:8%;transform:rotate(17deg)}.armRight{right:8%;transform:rotate(-17deg)}.lobbyExplorerLeg{position:absolute;z-index:1;top:63%;width:21%;height:30%;border-radius:8px 8px 13px 13px;background:linear-gradient(90deg,#1a2b50,#6a9db8,#20345e);border:1px solid #79cde9}.legLeft{left:26%;transform:rotate(5deg)}.legRight{right:26%;transform:rotate(-5deg)}
+.lobbyExplorerFigure{position:absolute;z-index:5;left:50%;bottom:15%;width:clamp(130px,16vw,178px);height:clamp(210px,25vw,280px);transform:translateX(-50%);filter:drop-shadow(0 9px 14px #020816aa)}
+.lobbyExplorerCanvas{display:block;width:100%;height:100%;animation:lobbyExplorerFloat 3.4s ease-in-out infinite;transform-origin:50% 65%}
+@keyframes lobbyExplorerFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 .lobbyHeroPlatform{position:absolute;z-index:4;bottom:10%;left:50%;width:59%;height:9%;transform:translateX(-50%);border-radius:50%;border:2px solid #80dfff;background:radial-gradient(ellipse,#5cabc8 0,#234c72 48%,#152845 70%);box-shadow:0 0 18px #61dfff77,inset 0 0 15px #d6faff44}.lobbyHeroPlatformBase{position:absolute;z-index:3;bottom:4%;left:50%;width:46%;height:8%;transform:translateX(-50%);clip-path:polygon(10% 0,90% 0,100% 100%,0 100%);background:linear-gradient(180deg,#5f7c9d,#172844);border-bottom:2px solid #70dfff}
 .lobbySceneCoordinates{position:absolute;left:0;right:0;bottom:0;font-size:8px;font-weight:950;letter-spacing:.2em;color:#a6d8f0;opacity:.72}.lobbyHeroNameplate{position:absolute;z-index:7;left:50%;top:5%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;white-space:nowrap;padding:7px 11px;border:1px solid #9bdfff55;border-radius:999px;background:#08172bc9;color:#f1fbff;font-size:11px;font-weight:950;box-shadow:0 0 18px #54cfff22}.lobbyHeroNameplate small{padding-left:6px;border-left:1px solid #81b9d555;color:#88b7d7;font-size:8px;letter-spacing:.08em}
 .lobbyOnlineDot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#70e8a0;box-shadow:0 0 8px #70e8a0}
@@ -798,7 +796,7 @@ body.lobby-active main.wrap{max-width:1540px;padding:13px 15px 24px}
 </aside>
 <section class="lobbyHeroColumn" aria-label="SCIENCE ARENA 중앙 거점">
 <div class="lobbyCenterScene"><div class="lobbyOrbit orbitOuter"></div><div class="lobbyOrbit orbitMiddle"></div><div class="lobbyOrbit orbitInner"></div><div class="lobbyOrbitNode nodeOne"></div><div class="lobbyOrbitNode nodeTwo"></div><div class="lobbyEnergyPlanet"></div>
-<div class="lobbyExplorerFigure" aria-hidden="true"><div class="lobbyCape"></div><div class="lobbyExplorerHead"></div><div class="lobbyExplorerBody"><span id="lobbyAvatarMark" aria-hidden="true"></span></div><div class="lobbyExplorerArm armLeft"></div><div class="lobbyExplorerArm armRight"></div><div class="lobbyExplorerLeg legLeft"></div><div class="lobbyExplorerLeg legRight"></div></div>
+<div class="lobbyExplorerFigure" aria-hidden="true"><canvas id="lobbyExplorerCanvas" class="lobbyExplorerCanvas" width="200" height="280"></canvas></div>
 <div class="lobbyHeroPlatform"></div><div class="lobbyHeroPlatformBase"></div><div class="lobbySceneCoordinates">OUTPOST 04 · SCIENCE FRONTIER</div><div class="lobbyHeroNameplate"><span class="lobbyOnlineDot"></span><span id="lobbyAvatarName">과학 탐사자</span><small>READY FOR DEPLOYMENT</small></div></div>
 <div class="lobbyHeroCopy"><div class="lobbyMiniLabel">THE GATEWAY TO THE ARENA</div><h2>과학의 힘으로<br><span>전장을 개척하라.</span></h2><p>속성을 선택하고, 장비를 연구하고, 친구들과 실시간 아레나에 도전해.</p><div class="lobbyHeroActions"><button class="lobbyPrimaryAction" id="solo" type="button"><span>⚔</span><b>CPU 연습전</b><small>혼자서 전투 연습</small></button><button class="lobbySecondaryAction" id="eventModeOpen" type="button"><span>☄</span><b>성운 보스 레이드</b><small>거대 보스에 도전</small></button></div></div>
 </section>
@@ -1566,7 +1564,14 @@ function upgrade(attr){
  if(p.failed){retryPromotion(attr);return;}
  openPromotionIntro(attr);
 }
-function charTier(attr){return ['기본','응용','심화'][Math.min(2,Number(S.levels[attr]||0))]}
+function stageNameForLevel(level){return ['기본','응용','심화'][Math.max(0,Math.min(2,Number(level)||0))]}
+function charTier(attr){return stageNameForLevel(S.levels?.[attr]||0)}
+function roomRosterMarkup(){
+ return (room.participants||[]).map(x=>{
+  const p=x.profile||{},attr=ORDER.includes(p.attr)?p.attr:'chem';
+  return escapeHtml(p.nick||'친구')+' · '+ATTR[attr].name+' · '+stageNameForLevel(p.tier)+' 탐사자';
+ }).join('<br>');
+}
 function syncLobbyTierTheme(){
  const allAdvanced=ORDER.every(attr=>Number(S.levels?.[attr]||0)>=1);
  const allExpert=ORDER.every(attr=>Number(S.levels?.[attr]||0)>=2);
@@ -1681,9 +1686,19 @@ function attributeEmblemMarkup(attr,size){
  return '<span class="scienceEmblem scienceEmblem-'+key+' scienceEmblem-'+(size||'small')+'" aria-hidden="true">'+ATTRIBUTE_EMBLEM_SVG[key]+'</span>';
 }
 
+function renderLobbyExplorer(){
+ const canvas=$('lobbyExplorerCanvas');if(!canvas)return;
+ const ctx=canvas.getContext('2d');if(!ctx)return;
+ const attr=ORDER.includes(S.attr)?S.attr:'chem';
+ const tier=Math.max(0,Math.min(2,Number(S.levels?.[attr]||0)));
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.save();ctx.translate(canvas.width/2,canvas.height*.66);ctx.scale(2.05,2.05);
+ drawPlayerCharacter(ctx,{attr,tier,slot:1,damageFlash:0,resourceFlash:0});
+ ctx.restore();
+}
 function renderProfile(){
  const a=S.attr,card=currentCard();
- $('hello').textContent=`${S.nick}의 준비실`;if($('lobbyAvatarMark'))$('lobbyAvatarMark').innerHTML=attributeEmblemMarkup(a,'hero');if($('lobbyAvatarName'))$('lobbyAvatarName').textContent=ATTR[a].name+' 탐사자';
+ $('hello').textContent=`${S.nick}의 준비실`;renderLobbyExplorer();if($('lobbyAvatarName'))$('lobbyAvatarName').textContent=ATTR[a].name+' · '+charTier(a)+' 탐사자';
  $('profile').innerHTML=`<div class="profileHero"><div class="avatar" style="border-color:${ATTR[a].color}">${attributeEmblemMarkup(a,'profile')}</div><div><div class="tiny muted">MAIN SCIENCE CLASS</div><h2 style="margin:2px 0">${ATTR[a].name} <span class="attributeStageInline">${attributeStageMarkup(a)}</span></h2><div class="tiny muted">${ATTR[a].description}</div><div class="tiny section">장착 기술: <b>${card?card.name:'기본 탐사 모드'}</b></div></div></div><div class="grid2 section"><div class="resource"><span class="tiny muted">전적</span><b>${S.wins}승 ${S.losses}패</b></div><div class="resource"><span class="tiny muted">보유 기술 카드</span><b>${S.inventory.length} / 38</b></div></div>`;
  $('classSwitch').innerHTML=ORDER.map(x=>`<button class="attrChoice ${x===a?'active':''}" data-class="${x}"><span class="attrIcon">${attributeEmblemMarkup(x,'small')}</span><span><b>${ATTR[x].name}</b><small class="attrStageMeta">${attributeStageMarkup(x)}<span>${resourceCount(x)} ${ATTR[x].energy}</span></small></span></button>`).join('');
  document.querySelectorAll('[data-class]').forEach(b=>b.onclick=()=>{S.attr=b.dataset.class;save();renderAll();if(room.mode==='client'&&conn?.open)conn.send({type:'profileUpdate',profile:profileData()});});
@@ -2065,7 +2080,7 @@ function handlePeerData(m,isHost,c){
   const incomingCard=CARD_BY_ID[p.cardId];const profile={nick:cleanNick(p.nick)||'친구',attr:attr,tier:Math.max(0,Math.min(2,Number(p.tier)||0)),cardId:incomingCard&&(incomingCard.attr===attr||incomingCard.attr==='all')?incomingCard.id:null,nebulaUpgrades:normalizeNebulaUpgrades(p.nebulaUpgrades)};
   c.playerSlot=slot;room.participants.push({slot:slot,profile:profile,conn:c,ready:false});
   c.send({type:'joined',slot:slot});
-  setRoomStatus('참가자 '+(room.participants.length+1)+'/4명<div class="tiny muted">'+room.participants.map(x=>escapeHtml(x.profile.nick)+' · '+ATTR[x.profile.attr].name).join('<br>')+'</div>');
+  setRoomStatus('참가자 '+(room.participants.length+1)+'/4명<div class="tiny muted">'+roomRosterMarkup()+'</div>');
   renderRoom();return;
  }
  if(m.type==='profileUpdate'&&isHost){
@@ -2074,7 +2089,7 @@ function handlePeerData(m,isHost,c){
   const attr=ORDER.includes(p.attr)?p.attr:part.profile.attr;
   if([S.attr].concat(room.participants.filter(x=>x!==part).map(x=>x.profile.attr)).includes(attr)){c.send({type:'reject',reason:'같은 속성은 중복 선택할 수 없어.'});return;}
   const incomingCard=CARD_BY_ID[p.cardId];part.profile={...part.profile,nick:cleanNick(p.nick)||part.profile.nick,attr:attr,tier:Math.max(0,Math.min(2,Number(p.tier)||0)),cardId:incomingCard&&(incomingCard.attr===attr||incomingCard.attr==='all')?incomingCard.id:null,nebulaUpgrades:normalizeNebulaUpgrades(p.nebulaUpgrades)};
-  setRoomStatus('참가자 정보 갱신 · '+(room.participants.length+1)+'/4명');return;
+  setRoomStatus('참가자 정보 갱신 · '+(room.participants.length+1)+'/4명<div class="tiny muted">'+roomRosterMarkup()+'</div>');return;
  }
  if(m.type==='ready'&&isHost&&battleMode==='onlineHost'){
   const part=room.participants.find(x=>x.conn===c);if(part)part.ready=true;
