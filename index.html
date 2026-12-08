@@ -2969,8 +2969,8 @@ function drawPlayerCharacter(ctx,p){
  const moveY=(input.down?1:0)-(input.up?1:0);
  const movedByEffect=!!(p.killerPull||p.killerKnockback);
  const moving=Math.hypot(moveX,moveY)>.05||movedByEffect;
- const gaitRate=p.boost>0?13:10;
- const gaitPhase=clock*gaitRate;
+ const gaitRate=p.boost>0?12.5:9.5;
+ const gaitPhase=(world?.tick||0)*gaitRate+(p.slot||0)*1.7;
  const stride=moving?Math.sin(gaitPhase):0;
  const walkBounce=moving?Math.abs(Math.cos(gaitPhase))*2.25:0;
  const attackFX=p.attackFX&&Number(p.attackFX.duration)>0?p.attackFX:null;
@@ -3051,7 +3051,7 @@ function drawPlayerCharacter(ctx,p){
   const phase=gaitPhase+(side===1?Math.PI:0);
   const swing=moving?Math.sin(phase)*.34:Math.sin(clock*1.65+(side===1?Math.PI:0))*.014;
   const punchDrawback=attackFX&&side===attackSide?attackPulse*.32:0;
-  const castLift=skillPulse*(side===attackSide?.2:.34);
+  const castLift=skillPulse*(side===attackSide?0.2:0.34);
   ctx.save();ctx.translate(side*13,-14);ctx.rotate(swing+punchDrawback-castLift);
   ctx.strokeStyle=c.dark;ctx.lineWidth=9;ctx.lineCap='round';
   ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(side*6,15);ctx.lineTo(side*4,24);ctx.stroke();
