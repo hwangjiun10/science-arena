@@ -2152,7 +2152,7 @@ function startOnline(){
 function copyRoom(){if(room.code)navigator.clipboard?.writeText(room.code).then(()=>setRoomStatus('방 코드를 복사했어.')).catch(()=>alert('방 코드: '+room.code));}
 function equippedFor(attr){const id=S.equipped[attr];return CARD_BY_ID[id]||null}
 function getProfileForBattle(){const c=equippedFor(S.attr);return {nick:S.nick,attr:S.attr,tier:S.levels[S.attr]||0,cardId:c?c.id:null,nebulaUpgrades:normalizeNebulaUpgrades(S.nebulaUpgrades)};}
-function createPlayer(profile,slot,x,y,isCPU=false){let attr=ORDER.includes(profile.attr)?profile.attr:'chem';let card=CARD_BY_ID[profile.cardId]||null;if(card&&card.attr!==attr&&card.attr!=='all')card=null;const upgrades=normalizeNebulaUpgrades(profile.nebulaUpgrades);return {slot,nick:cleanNick(profile.nick)|| (isCPU?'ARENA BOT':'PLAYER'),attr,tier:Math.max(0,Math.min(2,Number(profile.tier)||0)),cardId:card?card.id:null,invisible:upgrades.invisibility,attackPower10:upgrades.attack10,damageHalf:upgrades.damageHalf,x,y,vx:0,vy:0,score:0,hp:100,input:{},attackFX:null,boost:0,shield:0,magnet:0,zone:0,sense:0,cooldown:0,teleportCooldown:0,teleportFlash:0,energy:0,isCPU,activeName:'',activeTimer:0,skillNoticeTimer:0,skillMotion:0,skillMotionDuration:.9,skillMotionKind:'',skillMotionColor:ATTR[attr].color,killerSlowTimer:0,attackGuardTimer:0,killerPull:null,damageFlash:0,resourceFlash:0,healFlash:0,lifeWingsCooldown:0,lifeWingsActive:0,freefallCooldown:0,freefallActive:0,freefallLanding:null,alchemyCooldown:0,alchemyClone:null,climateCooldown:0,climateSlowTimer:0,hazardContacts:{}};}
+function createPlayer(profile,slot,x,y,isCPU=false){let attr=ORDER.includes(profile.attr)?profile.attr:'chem';let card=CARD_BY_ID[profile.cardId]||null;if(card&&card.attr!==attr&&card.attr!=='all')card=null;const upgrades=normalizeNebulaUpgrades(profile.nebulaUpgrades);return {slot,nick:cleanNick(profile.nick)|| (isCPU?'ARENA BOT':'PLAYER'),attr,tier:Math.max(0,Math.min(2,Number(profile.tier)||0)),cardId:card?card.id:null,invisible:upgrades.invisibility,attackPower10:upgrades.attack10,damageHalf:upgrades.damageHalf,x,y,vx:0,vy:0,score:0,hp:100,input:{},attackFX:null,boost:0,shield:0,magnet:0,zone:0,sense:0,cooldown:0,teleportCooldown:0,teleportFlash:0,energy:0,isCPU,activeName:'',activeTimer:0,skillNoticeTimer:0,skillMotion:0,skillMotionDuration:.9,skillMotionKind:'',skillMotionColor:ATTR[attr].color,killerSlowTimer:0,attackGuardTimer:0,killerPull:null,damageFlash:0,resourceFlash:0,healFlash:0,lifeWingsCooldown:0,lifeWingsActive:0,freefallCooldown:0,freefallActive:0,freefallLaunchTimer:0,freefallLanding:null,alchemyCooldown:0,alchemyClone:null,climateCooldown:0,climateSlowTimer:0,hazardContacts:{}};}
 function makeEventSchedule(){
  const picked=[...ENV_EVENTS].sort(()=>Math.random()-.5).slice(0,2);
  const times=[];
@@ -2500,7 +2500,7 @@ function activateFreefall(p){
  if(!p||p.hp<=0||p.attr!=='phys'||Number(p.tier)<2)return;
  if((p.freefallCooldown||0)>0){if(p.slot===side)$('combatLog').textContent='자유낙하 재사용까지 '+p.freefallCooldown.toFixed(1)+'초 남았어.';return;}
  if((p.freefallActive||0)>0||p.freefallLanding)return;
- p.freefallCooldown=25;p.freefallActive=10;p.freefallLanding=null;
+ p.freefallCooldown=25;p.freefallActive=10;p.freefallLaunchTimer=.58;p.freefallLanding=null;
  p.activeName='자유낙하';p.skillNoticeTimer=2;p.skillMotion=.9;p.skillMotionDuration=.9;p.skillMotionKind='freefall-launch';p.skillMotionColor='#ffe0a0';
  addUltimateEffect({type:'freefall-launch',x:p.x,y:p.y,age:0,duration:.9});
  playGameSfx('skill');
@@ -2633,7 +2633,7 @@ function stepWorld(dt){
  if(!Array.isArray(world.skillEffects))world.skillEffects=[];world.skillEffects.forEach(fx=>fx.age=(fx.age||0)+dt);world.skillEffects=world.skillEffects.filter(fx=>fx.age<(fx.duration||1));
  processEnvironmentEvent();
  for(const p of world.players){
-  p.cooldown=Math.max(0,p.cooldown-dt);p.attackCooldown=Math.max(0,(p.attackCooldown||0)-dt);p.pulseCD=Math.max(0,(p.pulseCD||0)-dt);p.teleportCooldown=Math.max(0,(p.teleportCooldown||0)-dt);p.teleportFlash=Math.max(0,(p.teleportFlash||0)-dt);p.skillNoticeTimer=Math.max(0,(p.skillNoticeTimer||0)-dt);p.energyChangeTimer=Math.max(0,(p.energyChangeTimer||0)-dt);p.lifeWingsCooldown=Math.max(0,(p.lifeWingsCooldown||0)-dt);p.freefallCooldown=Math.max(0,(p.freefallCooldown||0)-dt);p.alchemyCooldown=Math.max(0,(p.alchemyCooldown||0)-dt);p.climateCooldown=Math.max(0,(p.climateCooldown||0)-dt);p.climateSlowTimer=Math.max(0,(p.climateSlowTimer||0)-dt);
+  p.cooldown=Math.max(0,p.cooldown-dt);p.attackCooldown=Math.max(0,(p.attackCooldown||0)-dt);p.pulseCD=Math.max(0,(p.pulseCD||0)-dt);p.teleportCooldown=Math.max(0,(p.teleportCooldown||0)-dt);p.teleportFlash=Math.max(0,(p.teleportFlash||0)-dt);p.skillNoticeTimer=Math.max(0,(p.skillNoticeTimer||0)-dt);p.energyChangeTimer=Math.max(0,(p.energyChangeTimer||0)-dt);p.lifeWingsCooldown=Math.max(0,(p.lifeWingsCooldown||0)-dt);p.freefallLaunchTimer=Math.max(0,(p.freefallLaunchTimer||0)-dt);p.freefallCooldown=Math.max(0,(p.freefallCooldown||0)-dt);p.alchemyCooldown=Math.max(0,(p.alchemyCooldown||0)-dt);p.climateCooldown=Math.max(0,(p.climateCooldown||0)-dt);p.climateSlowTimer=Math.max(0,(p.climateSlowTimer||0)-dt);
   p.boost=Math.max(0,p.boost-dt);p.shield=Math.max(0,p.shield-dt);p.magnet=Math.max(0,p.magnet-dt);p.zone=Math.max(0,p.zone-dt);p.sense=Math.max(0,p.sense-dt);p.boostDash=Math.max(0,(p.boostDash||0)-dt);p.killerSlowTimer=Math.max(0,(p.killerSlowTimer||0)-dt);p.killerControlLock=Math.max(0,(p.killerControlLock||0)-dt);p.attackGuardTimer=Math.max(0,(p.attackGuardTimer||0)-dt);
   p.activeTimer=Math.max(0,p.activeTimer-dt);p.skillMotion=Math.max(0,(p.skillMotion||0)-dt);if(p.attackFX){p.attackFX.time=Math.max(0,p.attackFX.time-dt);if(p.attackFX.time<=0)p.attackFX=null;}p.damageFlash=Math.max(0,(p.damageFlash||0)-dt);p.resourceFlash=Math.max(0,(p.resourceFlash||0)-dt);p.healFlash=Math.max(0,(p.healFlash||0)-dt);
   if(p.hp<=0){p.lifeWingsActive=0;continue;}
@@ -2948,7 +2948,15 @@ function drawUltimateEffects(ctx){
   const t=clamp((fx.age||0)/(fx.duration||1),0,1),fade=1-t;
   const x=fx.fromX+(fx.toX-fx.fromX)*t,y=fx.fromY+(fx.toY-fx.fromY)*t;
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
-  if(fx.type==='bigbang-flash'){
+  if(fx.type==='freefall-launch'){
+   ctx.translate(fx.x,fx.y);ctx.globalAlpha=fade;const r=25+65*t;ctx.strokeStyle='#fff2c8';ctx.lineWidth=5*(1-t)+1;ctx.shadowColor='#ffbd61';ctx.shadowBlur=28;for(let k=0;k<6;k++){const a=k*Math.PI/3+world.tick*.08;ctx.beginPath();ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r);ctx.lineTo(Math.cos(a)*(r+22),Math.sin(a)*(r+22));ctx.stroke();}ctx.fillStyle='rgba(255,239,189,.22)';ctx.beginPath();ctx.ellipse(0,0,18+20*t,30+25*t,0,0,Math.PI*2);ctx.fill();
+  }else if(fx.type==='freefall-impact'){
+   ctx.translate(fx.x,fx.y);ctx.globalAlpha=fade;const r=fx.impact?18+t*145:26+t*30;ctx.strokeStyle=fx.impact?'#fff0c2':'#ffcb70';ctx.lineWidth=fx.impact?7*(1-t)+1:3;ctx.shadowColor='#ffb84d';ctx.shadowBlur=fx.impact?34:18;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,r*.66,0,Math.PI*2);ctx.stroke();if(fx.impact){for(let k=0;k<18;k++){const a=k*Math.PI/9+world.tick*.15,d=r*(.55+(k%3)*.18);ctx.strokeStyle=k%2?'#ffbe65':'#fff4d2';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(Math.cos(a)*d,Math.sin(a)*d);ctx.lineTo(Math.cos(a)*(d+11),Math.sin(a)*(d+11));ctx.stroke();}}else{ctx.fillStyle='rgba(255,241,199,.2)';ctx.beginPath();ctx.arc(0,0,r*.55,0,Math.PI*2);ctx.fill();}
+  }else if(fx.type==='alchemy-summon'){
+   ctx.translate(fx.x,fx.y);ctx.globalAlpha=fade;const r=25+t*86;ctx.strokeStyle='#ffe28a';ctx.lineWidth=3;ctx.shadowColor='#ffc13b';ctx.shadowBlur=28;for(let k=0;k<3;k++){ctx.save();ctx.rotate(world.tick*(k%2?-.75:.9)+k*1.1);ctx.beginPath();ctx.ellipse(0,0,r,r*.36,0,0,Math.PI*2);ctx.stroke();ctx.restore();}for(let k=0;k<6;k++){const a=k*Math.PI/3+world.tick*.5;ctx.fillStyle='#fff7c9';ctx.beginPath();ctx.arc(Math.cos(a)*r,Math.sin(a)*r*.36,5,0,Math.PI*2);ctx.fill();}ctx.fillStyle='rgba(255,220,114,.19)';ctx.beginPath();ctx.arc(0,0,r*.58,0,Math.PI*2);ctx.fill();
+  }else if(fx.type==='climate-crisis'){
+   ctx.translate(fx.x,fx.y);ctx.globalAlpha=fade;const r=35+t*210;ctx.strokeStyle='#d9f4ff';ctx.lineWidth=5*(1-t)+1;ctx.shadowColor='#6bbdff';ctx.shadowBlur=34;for(let k=0;k<4;k++){ctx.save();ctx.rotate(world.tick*(k%2?-.32:.42)+k*.55);ctx.beginPath();ctx.ellipse(0,0,r*(.7+k*.11),r*(.25+k*.07),0,0,Math.PI*2);ctx.stroke();ctx.restore();}for(let k=0;k<16;k++){const a=k*Math.PI/8+world.tick*.12;ctx.beginPath();ctx.moveTo(Math.cos(a)*r*.6,Math.sin(a)*r*.6);ctx.lineTo(Math.cos(a)*(r*.9+10),Math.sin(a)*(r*.9+10));ctx.stroke();}
+  }else if(fx.type==='bigbang-flash'){
    const cx=fx.x,cy=fx.y,collapse=0.24,phase=t<collapse?t/collapse:(t-collapse)/(1-collapse),radius=t<collapse?18+phase*34:52+phase*690,alpha=t<collapse?1:Math.max(0,1-phase);
    ctx.translate(cx,cy);ctx.globalAlpha=alpha;
    const core=ctx.createRadialGradient(0,0,2,0,0,Math.max(16,72*(1-t)));
@@ -2997,6 +3005,9 @@ function getArenaBackgroundCanvas(width,height){
  arenaBackgroundCanvas=layer;arenaBackgroundWidth=width;arenaBackgroundHeight=height;
  return arenaBackgroundCanvas;
 }
+function drawFreefallShadow(ctx,p){
+ const pulse=1+Math.sin((world?.tick||0)*8)*.08;ctx.save();ctx.scale(pulse,pulse);ctx.shadowColor='#fff0b2';ctx.shadowBlur=24;ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,0,25,11,0,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#ffd36d';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(0,0,18,0,Math.PI*2);ctx.stroke();for(let k=0;k<4;k++){const a=k*Math.PI/2;ctx.beginPath();ctx.moveTo(Math.cos(a)*23,Math.sin(a)*10);ctx.lineTo(Math.cos(a)*34,Math.sin(a)*16);ctx.stroke();}ctx.fillStyle='#fff4c9';ctx.font='1000 11px system-ui';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText('FREEFALL AIM · '+(p.freefallActive||0).toFixed(1)+'s',0,-17);ctx.restore();
+}
 function drawArena(){const c=canvas();if(!c||!world)return;const ctx=c.getContext('2d'),W=c.width,H=c.height;ctx.clearRect(0,0,W,H);const watched=spectatorMode?world.players.find(p=>p.slot===spectatorTarget&&p.hp>0):null;const me=watched||world.players.find(p=>p.slot===side)||world.players[0];const camX=clamp(me.x-W/2,0,Math.max(0,world.width-W)),camY=clamp(me.y-H/2,0,Math.max(0,world.height-H));ctx.fillStyle='#091323';ctx.fillRect(0,0,W,H);
  const arenaBackground=getArenaBackgroundCanvas(world.width,world.height);
  ctx.drawImage(arenaBackground,-camX,-camY);
@@ -3013,6 +3024,7 @@ function drawArena(){const c=canvas();if(!c||!world)return;const ctx=c.getContex
  world.players.forEach((p,i)=>{
 if(p.invisible&&p.slot!==side)return;  ctx.save();ctx.globalAlpha=p.hp>0?1:.28;ctx.translate(p.x,p.y);const col=p.slot===1?'#5fe5f0':'#ff8dad';
   if(p.invisible){ctx.save();ctx.globalAlpha=.28;ctx.strokeStyle='#d8f2ff';ctx.shadowColor='#a8eaff';ctx.shadowBlur=10;ctx.lineWidth=3;ctx.setLineDash([3,6]);ctx.beginPath();ctx.arc(0,0,28,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#d8f2ff';ctx.font='21px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(ATTR[p.attr].icon,0,1);ctx.font='bold 10px system-ui';ctx.fillText('은폐 중',0,-38);ctx.restore();ctx.restore();return;}
+  if(p.freefallActive>0||p.freefallLanding){if(p.freefallActive>0){drawFreefallShadow(ctx,p);if(p.freefallLaunchTimer>0){ctx.save();const lift=1-p.freefallLaunchTimer/.58;ctx.globalAlpha=Math.max(0,1-lift*.95);ctx.translate(0,-lift*145);drawPlayerCharacter(ctx,p);ctx.restore();}}else{ctx.save();ctx.fillStyle='#fff2cf';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.shadowColor='#ffb64d';ctx.shadowBlur=14;ctx.fillText('자유낙하 착지 중',0,-34);ctx.restore();}ctx.restore();return;}
   if(p.teleportFlash>0){const t=1-p.teleportFlash/.7;ctx.save();ctx.globalAlpha=Math.max(0,p.teleportFlash/.7);ctx.strokeStyle=ATTR[p.attr].color;ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,28+t*48,0,Math.PI*2);ctx.stroke();ctx.restore();}
   if(p.skillMotion>0){
    const duration=p.skillMotionDuration||.9,t=clamp(1-p.skillMotion/duration,0,1),fade=Math.max(0,1-t),r=42+t*(p.skillMotionKind==='killer_blackhole'?190:p.skillMotionKind==='killer_bigbang'?230:145);
@@ -3070,6 +3082,7 @@ if(p.invisible&&p.slot!==side)return;  ctx.save();ctx.globalAlpha=p.hp>0?1:.28;c
   ctx.restore();
  });
  world.players.forEach(p=>{if(!(p.invisible&&p.slot!==side)&&p.attackFX&&p.attackFX.time>0)drawAttackImpact(ctx,p,p.attackFX);});
+ world.players.forEach(owner=>{const clone=owner.alchemyClone;if(!clone||clone.life<=0)return;const visual={...owner,...clone,attr:owner.attr,tier:owner.tier,slot:owner.slot,goldenClone:true,input:clone.input||{},hp:100,score:0,damageFlash:0,resourceFlash:0,skillMotion:0,skillMotionDuration:1,skillMotionKind:'',lifeWingsActive:0,climateSlowTimer:0};ctx.save();ctx.globalAlpha=Math.min(1,clone.life/.8);ctx.translate(clone.x,clone.y);drawPlayerCharacter(ctx,visual);ctx.fillStyle='#fff1a6';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.shadowColor='#ffbf37';ctx.shadowBlur=10;ctx.fillText('연금술 분신',0,-51);ctx.restore();if(clone.attackFX&&clone.attackFX.time>0)drawAttackImpact(ctx,visual,clone.attackFX);});
  const announcer=world.players.filter(p=>(p.skillNoticeTimer||0)>0&&!(p.invisible&&p.slot!==side)).sort((a,b)=>b.skillNoticeTimer-a.skillNoticeTimer)[0];
  if(announcer){const message=ATTR[announcer.attr].icon+' '+announcer.nick+' · '+(announcer.activeName||'속성 스킬')+' 발동!';ctx.save();ctx.font='bold 34px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';const boxW=Math.min(W-28,ctx.measureText(message).width+42),boxX=(W-boxW)/2,boxY=54;ctx.fillStyle='rgba(4,10,25,.9)';ctx.fillRect(boxX,boxY,boxW,54);ctx.strokeStyle=ATTR[announcer.attr].color;ctx.lineWidth=3;ctx.strokeRect(boxX,boxY,boxW,54);ctx.shadowColor=ATTR[announcer.attr].color;ctx.shadowBlur=15;ctx.fillStyle='#fff';ctx.fillText(message,W/2,boxY+27);ctx.restore();}
  ctx.fillStyle='rgba(5,10,20,.7)';ctx.fillRect(18,18,170,31);ctx.fillStyle='#dceaff';ctx.font='bold 12px system-ui';ctx.textAlign='left';ctx.fillText('ENERGY ORB  ·  STATION CONTROL',29,38);ctx.restore();drawEnvironmentEffect(ctx,W,H);world.players.filter(p=>p.slot!==side&&p.hp>0&&!p.invisible).forEach(foe=>{const fx=foe.x-camX,fy=foe.y-camY,margin=42;if(fx<margin||fx>W-margin||fy<margin||fy>H-margin){const cx=W/2,cy=H/2,ang=Math.atan2(fy-cy,fx-cx),dx=Math.cos(ang),dy=Math.sin(ang),tx=dx===0?Infinity:(W/2-margin)/Math.abs(dx),ty=dy===0?Infinity:(H/2-margin)/Math.abs(dy),dist=Math.min(tx,ty),bx=clamp(cx+dx*dist,margin,W-margin),by=clamp(cy+dy*dist,margin,H-margin);ctx.save();ctx.fillStyle='rgba(5,13,28,.94)';ctx.strokeStyle=ATTR[foe.attr].color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(bx,by,25,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.font='22px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(ATTR[foe.attr].icon,bx,by);ctx.restore();}});}
@@ -3083,7 +3096,7 @@ function drawPlayerCharacter(ctx,p){
   earth:{base:'#263e6b',dark:'#0c1b39',mid:'#496fae',trim:'#9bbcff',bright:'#e5eeff',glow:'#6da5ff'},
   bio:{base:'#194b3b',dark:'#09271f',mid:'#367b59',trim:'#8cf0b3',bright:'#e2ffeb',glow:'#57dc91'}
  };
- const c=palettes[attr],stageGlow=tier===2?c.trim:tier===1?'#c8a5ff':'#b9f0ff';
+ const c=p.goldenClone?{base:'#684608',dark:'#281900',mid:'#bd8620',trim:'#ffe08a',bright:'#fff5c7',glow:'#ffc13b'}:palettes[attr],stageGlow=p.goldenClone?'#fff0a8':tier===2?c.trim:tier===1?'#c8a5ff':'#b9f0ff';
  const hit=p.damageFlash>0||p.resourceFlash>0;
  const clock=(world?.tick||0)*.055+(p.slot||0)*1.7;
  // Visual-only animation state: read existing input / action timers without changing gameplay.
@@ -3116,6 +3129,8 @@ function drawPlayerCharacter(ctx,p){
   ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lineWidth;ctx.lineJoin='round';ctx.stroke();}
  };
  ctx.save();ctx.translate(Math.cos(attackAngle)*attackPulse*3,bob+Math.sin(attackAngle)*attackPulse*1.2);ctx.rotate(bodyLean);
+ // The advanced tier adds compact shoulder rings and small energy rivets; the expert tier gets larger class-specific equipment.
+ if(tier===1){ctx.save();ctx.rotate(clock*.18);ctx.strokeStyle='#d8c9ff';ctx.shadowColor='#ad8bff';ctx.shadowBlur=8;ctx.lineWidth=1.7;ctx.beginPath();ctx.ellipse(0,-16,31,7,-.12,Math.PI*.08,Math.PI*.92);ctx.stroke();for(const side of [-1,1]){ctx.fillStyle='#eadfff';ctx.beginPath();ctx.arc(side*27,-17,2.6,0,Math.PI*2);ctx.fill();}ctx.restore();}
  // A slim ground contact shadow replaces the old flat circular player badge.
  ctx.save();ctx.globalAlpha=.34;ctx.fillStyle=c.glow;ctx.shadowColor=c.glow;ctx.shadowBlur=13;
  ctx.beginPath();ctx.ellipse(0,29,17,4.2,0,0,Math.PI*2);ctx.fill();ctx.restore();
@@ -3124,7 +3139,7 @@ function drawPlayerCharacter(ctx,p){
   ctx.save();ctx.translate(0,-8);ctx.rotate(clock*.22);
   ctx.strokeStyle=tier===2?'rgba(255,130,152,.78)':tier===1?'rgba(200,165,255,.78)':'rgba(255,209,123,.5)';
   ctx.lineWidth=tier===2?2.5:1.7;ctx.beginPath();ctx.ellipse(0,0,tier===2?35:tier===1?29:22,8,-.35,0,Math.PI*2);ctx.stroke();
-  if(tier===2){ctx.rotate(1.05);ctx.beginPath();ctx.ellipse(0,0,33,10,.2,0,Math.PI*2);ctx.stroke();}
+  if(tier===2){ctx.rotate(1.05);ctx.beginPath();ctx.ellipse(0,0,33,10,.2,0,Math.PI*2);ctx.stroke();ctx.rotate(-.55);for(const side of [-1,1]){ctx.save();ctx.translate(side*27,0);ctx.rotate(side*.38+Math.sin(clock*3)*.09);ctx.fillStyle='#fff0c4';ctx.strokeStyle='#ffad53';ctx.lineWidth=1.6;ctx.shadowColor='#ffb84d';ctx.shadowBlur=14;ctx.beginPath();ctx.moveTo(0,-4);ctx.lineTo(side*17,-11);ctx.lineTo(side*21,0);ctx.lineTo(side*17,11);ctx.lineTo(0,4);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}}
   ctx.restore();
  }else if(attr==='bio'&&tier===1){
   for(let side=-1;side<=1;side+=2){
@@ -3165,7 +3180,13 @@ function drawPlayerCharacter(ctx,p){
  }else if(attr==='earth'&&tier===2){
   polygon([[-18,-23],[-35,-35],[-31,-15],[-23,-8]],c.mid,c.trim,1.3);
   polygon([[18,-23],[35,-35],[31,-15],[23,-8]],c.mid,c.trim,1.3);
+  for(const side of [-1,1]){ctx.save();ctx.translate(side*20,-31);ctx.rotate(side*.18+Math.sin(clock*1.8)*.035);const crystal=ctx.createLinearGradient(0,-17,0,8);crystal.addColorStop(0,'#f1f8ff');crystal.addColorStop(.35,'#9dcaff');crystal.addColorStop(1,'#244d91');polygon([[-5,7],[0,-18],[6,7],[0,3]],crystal,'#e3f4ff',1.4);ctx.restore();}
  }
+ // Expert chemistry uses a luminous molecular orbit, while the golden duplicate copies it in metal gold.
+ if(attr==='chem'&&tier===2){ctx.save();ctx.rotate(clock*1.35);ctx.strokeStyle=c.bright;ctx.lineWidth=1.7;ctx.shadowColor=c.glow;ctx.shadowBlur=12;ctx.beginPath();ctx.ellipse(0,-20,34,8,-.22,0,Math.PI*2);ctx.stroke();for(let k=0;k<3;k++){const a=k*Math.PI*2/3;ctx.fillStyle=c.bright;ctx.beginPath();ctx.arc(Math.cos(a)*34,Math.sin(a)*8-20,3.8,0,Math.PI*2);ctx.fill();ctx.stroke();}ctx.restore();}
+ if(attr==='bio'&&tier===2&&p.lifeWingsActive>0){ctx.save();ctx.globalAlpha=.8;ctx.strokeStyle='#eafff1';ctx.shadowColor='#7dffb5';ctx.shadowBlur=18;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-12,38+Math.sin(clock*7)*3,Math.PI*.08,Math.PI*.92);ctx.stroke();ctx.restore();}
+ if(p.climateSlowTimer>0){ctx.save();ctx.rotate(clock*.7);ctx.strokeStyle='rgba(177,230,255,.72)';ctx.shadowColor='#74caff';ctx.shadowBlur=11;ctx.lineWidth=1.7;ctx.beginPath();ctx.ellipse(0,-7,32,19,.3,0,Math.PI*2);ctx.stroke();ctx.restore();}
+ if(p.goldenClone){ctx.save();for(let k=0;k<6;k++){const a=clock*2.4+k*Math.PI/3,r=32+Math.sin(clock*3+k)*3;ctx.fillStyle='#fff4bc';ctx.shadowColor='#ffbf34';ctx.shadowBlur=13;ctx.beginPath();ctx.arc(Math.cos(a)*r,Math.sin(a)*r-5,2.2,0,Math.PI*2);ctx.fill();}ctx.restore();}
  // Backpack / side equipment differs for each science class.
  if(attr==='chem'){
   for(const side of [-1,1]){
@@ -3508,7 +3529,9 @@ function drawAttackImpact(ctx,attacker,fx){
 }
 
 function drawEnvironmentEffect(ctx,W,H){
- const event=world&&world.activeEvent;if(!event)return;const t=world.tick;ctx.save();
+ const event=world&&world.activeEvent,climateActive=!!world?.players?.some(p=>(p.climateSlowTimer||0)>0);if(!event&&!climateActive)return;const t=world.tick||0;ctx.save();
+ if(climateActive){ctx.fillStyle='rgba(72,150,255,.085)';ctx.fillRect(0,0,W,H);ctx.strokeStyle='rgba(158,224,255,.26)';ctx.lineWidth=2;for(let ring=0;ring<5;ring++){const y=(ring*112+t*19)%H;ctx.beginPath();for(let x=0;x<=W;x+=24){const yy=y+Math.sin(x*.022+t*1.8+ring)*10;if(x===0)ctx.moveTo(x,yy);else ctx.lineTo(x,yy);}ctx.stroke();}ctx.fillStyle='rgba(220,246,255,.45)';for(let i=0;i<32;i++){const x=(i*87+t*28)%W,y=(i*59+t*17)%H;ctx.beginPath();ctx.arc(x,y,1.5+(i%3),0,Math.PI*2);ctx.fill();}}
+ if(!event){ctx.restore();return;}
  if(event.effect==='rain'){
   ctx.fillStyle='rgba(150,158,170,.08)';ctx.fillRect(0,0,W,H);ctx.strokeStyle='rgba(208,214,222,.66)';ctx.lineWidth=1.5;
   for(let i=0;i<145;i++){const x=(i*79+t*215)%W,y=(i*43+t*510)%H;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-5,y+18);ctx.stroke();}
