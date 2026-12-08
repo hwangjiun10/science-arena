@@ -2123,7 +2123,7 @@ function handlePeerData(m,isHost,c){
  }
  if(m.type==='action'&&isHost&&world&&battleMode==='onlineHost'){
   const p=world.players.find(x=>x.slot===c.playerSlot);if(!p||p.hp<=0)return;
-  if(m.action==='skill')activateSkill(p);if(m.action==='attack')attackPlayer(p);if(m.action==='pulse')collectPulse(p);if(m.action==='teleport')teleportToStation(p);if(m.action==='lifeWings')activateLifeWings(p);if(m.action==='special')activateAttributeSpecial(p);if(m.action==='freefallLand')landFreefallAt(p,m.target);if(m.action==='absorb')absorbPulse(p);return;
+  if(m.action==='skill')activateSkill(p);if(m.action==='attack')attackPlayer(p);if(m.action==='pulse')collectPulse(p);if(m.action==='teleport')teleportToStation(p);if(m.action==='lifeWings')activateLifeWings(p);if(m.action==='special')activateAttributeSpecial(p);if(m.action==='freefallLand')landFreefallAt(p);if(m.action==='absorb')absorbPulse(p);return;
  }
  if(m.type==='questProgress'&&!isHost&&battleMode==='onlineClient'){addDailyQuestProgress(String(m.metric||''),Number(m.amount)||0);return;}
   if(m.type==='matchEnd'&&!isHost&&battleMode==='onlineClient'){finishClient(m.result||'draw',!!m.eventBoss);}
@@ -2152,7 +2152,7 @@ function startOnline(){
 function copyRoom(){if(room.code)navigator.clipboard?.writeText(room.code).then(()=>setRoomStatus('방 코드를 복사했어.')).catch(()=>alert('방 코드: '+room.code));}
 function equippedFor(attr){const id=S.equipped[attr];return CARD_BY_ID[id]||null}
 function getProfileForBattle(){const c=equippedFor(S.attr);return {nick:S.nick,attr:S.attr,tier:S.levels[S.attr]||0,cardId:c?c.id:null,nebulaUpgrades:normalizeNebulaUpgrades(S.nebulaUpgrades)};}
-function createPlayer(profile,slot,x,y,isCPU=false){let attr=ORDER.includes(profile.attr)?profile.attr:'chem';let card=CARD_BY_ID[profile.cardId]||null;if(card&&card.attr!==attr&&card.attr!=='all')card=null;const upgrades=normalizeNebulaUpgrades(profile.nebulaUpgrades);return {slot,nick:cleanNick(profile.nick)|| (isCPU?'ARENA BOT':'PLAYER'),attr,tier:Math.max(0,Math.min(2,Number(profile.tier)||0)),cardId:card?card.id:null,invisible:upgrades.invisibility,attackPower10:upgrades.attack10,damageHalf:upgrades.damageHalf,x,y,vx:0,vy:0,score:0,hp:100,input:{},attackFX:null,boost:0,shield:0,magnet:0,zone:0,sense:0,cooldown:0,teleportCooldown:0,teleportFlash:0,energy:0,isCPU,activeName:'',activeTimer:0,skillNoticeTimer:0,skillMotion:0,skillMotionDuration:.9,skillMotionKind:'',skillMotionColor:ATTR[attr].color,killerSlowTimer:0,attackGuardTimer:0,killerPull:null,damageFlash:0,resourceFlash:0,healFlash:0,lifeWingsCooldown:0,lifeWingsActive:0,freefallCooldown:0,freefallActive:0,freefallLaunchTimer:0,freefallLanding:null,alchemyCooldown:0,alchemyClone:null,climateCooldown:0,climateSlowTimer:0,hazardContacts:{}};}
+function createPlayer(profile,slot,x,y,isCPU=false){let attr=ORDER.includes(profile.attr)?profile.attr:'chem';let card=CARD_BY_ID[profile.cardId]||null;if(card&&card.attr!==attr&&card.attr!=='all')card=null;const upgrades=normalizeNebulaUpgrades(profile.nebulaUpgrades);return {slot,nick:cleanNick(profile.nick)|| (isCPU?'ARENA BOT':'PLAYER'),attr,tier:Math.max(0,Math.min(2,Number(profile.tier)||0)),cardId:card?card.id:null,invisible:upgrades.invisibility,attackPower10:upgrades.attack10,damageHalf:upgrades.damageHalf,x,y,vx:0,vy:0,score:0,hp:100,input:{},attackFX:null,boost:0,shield:0,magnet:0,zone:0,sense:0,cooldown:0,teleportCooldown:0,teleportFlash:0,energy:0,isCPU,activeName:'',activeTimer:0,skillNoticeTimer:0,skillMotion:0,skillMotionDuration:.9,skillMotionKind:'',skillMotionColor:ATTR[attr].color,killerSlowTimer:0,attackGuardTimer:0,killerPull:null,damageFlash:0,resourceFlash:0,healFlash:0,lifeWingsCooldown:0,lifeWingsActive:0,freefallCooldown:0,freefallActive:0,freefallLaunchTimer:0,freefallLanding:null,alchemyCooldown:0,alchemyClone:null,climateCooldown:0,climateSlowTimer:0,climateHasteTimer:0,damagePopupTimer:0,damagePopupDuration:.95,damagePopupLabel:'',hazardContacts:{}};}
 function makeEventSchedule(){
  const picked=[...ENV_EVENTS].sort(()=>Math.random()-.5).slice(0,2);
  const times=[];
@@ -2362,7 +2362,7 @@ function spawnOrb(){if(!world||world.orbs.length>=18)return;let x=70+Math.random
 function startSimulation(){if(simTimer)clearInterval(simTimer);lastFrame=performance.now();lastDrawAt=0;hudRenderTimer=0;simTimer=setInterval(()=>{const now=performance.now(),dt=Math.min(.05,(now-lastFrame)/1000);lastFrame=now;if(battleMode==='onlineHost'||battleMode==='cpu')stepWorld(dt);},20);if(raf)cancelAnimationFrame(raf);drawLoop();}
 function startRenderOnly(){if(simTimer)clearInterval(simTimer);if(raf)cancelAnimationFrame(raf);lastDrawAt=0;drawLoop();}
 function drawLoop(timestamp=performance.now()){if(timestamp-lastDrawAt>=1000/30){lastDrawAt=timestamp;drawArena();}if(!matchEnded)raf=requestAnimationFrame(drawLoop);}
-function setInput(name,val){if(!world||matchEnded||spectatorMode||battleExitRequested)return;if(battleMode==='onlineClient'){if(name==='skill'||name==='attack'||name==='pulse'||name==='teleport'||name==='lifeWings'||name==='special'){conn?.send({type:'action',action:name});return;}if(name==='freefallLand'){conn?.send({type:'action',action:name,target:{x:val.x,y:val.y}});return;}localInput[name]=val;conn?.send({type:'input',input:{...localInput}});return;}const p=world.players.find(x=>x.slot===side)||world.players[0];if(name==='skill'){activateSkill(p);return;}if(name==='attack'){attackPlayer(p);return;}if(name==='pulse'){collectPulse(p);return;}if(name==='teleport'){teleportToStation(p);return;}if(name==='lifeWings'){activateLifeWings(p);return;}if(name==='special'){activateAttributeSpecial(p);return;}if(name==='freefallLand'){landFreefallAt(p,val);return;}p.input[name]=val;}
+function setInput(name,val){if(!world||matchEnded||spectatorMode||battleExitRequested)return;if(battleMode==='onlineClient'){if(name==='skill'||name==='attack'||name==='pulse'||name==='teleport'||name==='lifeWings'||name==='special'){conn?.send({type:'action',action:name});return;}if(name==='freefallLand'){conn?.send({type:'action',action:name});return;}localInput[name]=val;conn?.send({type:'input',input:{...localInput}});return;}const p=world.players.find(x=>x.slot===side)||world.players[0];if(name==='skill'){activateSkill(p);return;}if(name==='attack'){attackPlayer(p);return;}if(name==='pulse'){collectPulse(p);return;}if(name==='teleport'){teleportToStation(p);return;}if(name==='lifeWings'){activateLifeWings(p);return;}if(name==='special'){activateAttributeSpecial(p);return;}if(name==='freefallLand'){landFreefallAt(p,val);return;}p.input[name]=val;}
 function teleportToStation(p){if(!p||!world||(p.teleportCooldown||0)>0)return;if(world.activeEvent&&p.attr!==world.activeEvent.safeAttr){eliminateForMovingDuringEvent(p);return;}const station=world.stations.find(s=>s.attr===p.attr);if(!station){$('combatLog').textContent='현재 속성의 관측소를 찾지 못했어.';return;}p.x=station.x;p.y=station.y;p.teleportCooldown=12;p.teleportFlash=.7;$('combatLog').textContent=ATTR[p.attr].icon+' '+p.nick+' · '+({chem:'중화 관측소',phys:'유도 관측소',earth:'기후 관측소',bio:'유전 관측소'}[p.attr])+'로 순간 이동!';}
 function attackPlayer(p){
  if(!p||!world||p.hp<=0)return;
@@ -2459,12 +2459,12 @@ function applyPlayerDamage(target,rawDamage,source='공격'){
  if(!target||target.hp<=0)return 0;
  const raw=Math.max(0,Math.round(Number(rawDamage)||0));
  const dealt=target.damageHalf?Math.ceil(raw/2):raw;
- target.hp=Math.max(0,target.hp-dealt);target.damageFlash=.8;target.lastDamageSource=source;target.lastDamageTaken=dealt;
+ target.hp=Math.max(0,target.hp-dealt);target.damageFlash=.8;target.lastDamageSource=source;target.lastDamageTaken=dealt;target.damagePopupLabel='-'+dealt;target.damagePopupTimer=.95;target.damagePopupDuration=.95;
  return dealt;
 }
 function damageEventBoss(p,amount,source='속성 스킬'){
  const boss=world?.boss;if(!boss||!p)return 0;
- const damage=Math.max(0,Math.round(Number(amount)||0));boss.hp=Math.max(0,boss.hp-damage);boss.hitFlash=.5;
+ const damage=Math.max(0,Math.round(Number(amount)||0));boss.hp=Math.max(0,boss.hp-damage);boss.hitFlash=.5;boss.damagePopupLabel='-'+damage;boss.damagePopupTimer=.95;boss.damagePopupDuration=.95;
  $('combatLog').textContent=source+' 발동! 보스에게 '+damage+' 피해 · 남은 체력 '+Math.ceil(boss.hp)+' / '+(boss.maxHp||1000);
  return damage;
 }
@@ -2500,7 +2500,7 @@ function activateFreefall(p){
  if(!p||p.hp<=0||p.attr!=='phys'||Number(p.tier)<2)return;
  if((p.freefallCooldown||0)>0){if(p.slot===side)$('combatLog').textContent='자유낙하 재사용까지 '+p.freefallCooldown.toFixed(1)+'초 남았어.';return;}
  if((p.freefallActive||0)>0||p.freefallLanding)return;
- p.freefallCooldown=25;p.freefallActive=10;p.freefallLaunchTimer=.58;p.freefallLanding=null;
+ p.freefallCooldown=25;p.freefallActive=10;p.freefallLaunchTimer=.58;p.freefallLanding=null;p.freefallMarkerX=p.x;p.freefallMarkerY=p.y;
  p.activeName='자유낙하';p.skillNoticeTimer=2;p.skillMotion=.9;p.skillMotionDuration=.9;p.skillMotionKind='freefall-launch';p.skillMotionColor='#ffe0a0';
  addUltimateEffect({type:'freefall-launch',x:p.x,y:p.y,age:0,duration:.9});
  playGameSfx('skill');
@@ -2508,21 +2508,22 @@ function activateFreefall(p){
 }
 function beginFreefallLanding(p,x,y,automatic=false){
  if(!p||p.hp<=0||!(p.freefallActive>0)||p.freefallLanding)return false;
- const tx=clamp(Number.isFinite(Number(x))?Number(x):p.x,30,world.width-30);
- const ty=clamp(Number.isFinite(Number(y))?Number(y):p.y,30,world.height-30);
+ const tx=clamp(Number.isFinite(Number(x))?Number(x):Number(p.freefallMarkerX??p.x),30,world.width-30);
+ const ty=clamp(Number.isFinite(Number(y))?Number(y):Number(p.freefallMarkerY??p.y),30,world.height-30);
  p.freefallActive=0;p.freefallLanding={x:tx,y:ty,elapsed:0,duration:.62};
  p.input={...(p.input||{}),up:false,down:false,left:false,right:false};
  addUltimateEffect({type:'freefall-impact',x:tx,y:ty,age:0,duration:.62,impact:false});
  if(p.slot===side)$('combatLog').textContent=(automatic?'⏱️ 조준 시간이 끝났어. ':'🎯 착지 지점 지정! ')+'자유낙하 중!';
  return true;
 }
-function landFreefallAt(p,target){
- if(!p||!target||!Number.isFinite(Number(target.x))||!Number.isFinite(Number(target.y)))return;
- beginFreefallLanding(p,target.x,target.y,false);
+function landFreefallAt(p){
+ if(!p||p.hp<=0||!(p.freefallActive>0)||p.freefallLanding)return;
+ // A tap anywhere on the arena confirms the currently visible yellow ground marker.
+ beginFreefallLanding(p,p.freefallMarkerX??p.x,p.freefallMarkerY??p.y,false);
 }
 function completeFreefallLanding(p){
  const landing=p?.freefallLanding;if(!landing||!world)return;
- p.x=landing.x;p.y=landing.y;p.freefallLanding=null;p.freefallActive=0;
+ p.x=landing.x;p.y=landing.y;p.freefallLanding=null;p.freefallActive=0;p.freefallMarkerX=p.x;p.freefallMarkerY=p.y;
  const radius=112;
  const targets=world.players.filter(q=>q.slot!==p.slot&&q.hp>0&&!q.invisible&&Math.hypot(q.x-p.x,q.y-p.y)<=radius);
  let total=0;
@@ -2567,12 +2568,12 @@ function updateAlchemyClone(owner,dt){
 function activateClimateCrisis(p){
  if(!p||p.hp<=0||p.attr!=='earth'||Number(p.tier)<2)return;
  if((p.climateCooldown||0)>0){if(p.slot===side)$('combatLog').textContent='기후위기 재사용까지 '+p.climateCooldown.toFixed(1)+'초 남았어.';return;}
- p.climateCooldown=25;
- world.players.forEach(q=>{if(q.hp>0)q.climateSlowTimer=Math.max(q.climateSlowTimer||0,10);});
+ p.climateCooldown=25;p.climateHasteTimer=10;
+ world.players.forEach(q=>{if(q.hp>0){if(q===p)q.climateSlowTimer=0;else q.climateSlowTimer=Math.max(q.climateSlowTimer||0,10);}});
  p.activeName='기후위기';p.skillNoticeTimer=2;p.skillMotion=1.2;p.skillMotionDuration=1.2;p.skillMotionKind='climate-crisis';p.skillMotionColor='#8bd9ff';
  addUltimateEffect({type:'climate-crisis',x:p.x,y:p.y,age:0,duration:1.25});
  playGameSfx('skill');
- if(p.slot===side)$('combatLog').textContent='🌍 기후위기 발동! 모든 플레이어의 이동 속도가 10초 동안 50% 감소해!';
+ if(p.slot===side)$('combatLog').textContent='🌍 기후위기 발동! 상대의 이동 속도는 10초 동안 50% 감소하고, 자신은 20% 빨라져!';
 }
 function activateAttributeSpecial(p){
  if(!p||Number(p.tier)<2)return;
@@ -2633,7 +2634,7 @@ function stepWorld(dt){
  if(!Array.isArray(world.skillEffects))world.skillEffects=[];world.skillEffects.forEach(fx=>fx.age=(fx.age||0)+dt);world.skillEffects=world.skillEffects.filter(fx=>fx.age<(fx.duration||1));
  processEnvironmentEvent();
  for(const p of world.players){
-  p.cooldown=Math.max(0,p.cooldown-dt);p.attackCooldown=Math.max(0,(p.attackCooldown||0)-dt);p.pulseCD=Math.max(0,(p.pulseCD||0)-dt);p.teleportCooldown=Math.max(0,(p.teleportCooldown||0)-dt);p.teleportFlash=Math.max(0,(p.teleportFlash||0)-dt);p.skillNoticeTimer=Math.max(0,(p.skillNoticeTimer||0)-dt);p.energyChangeTimer=Math.max(0,(p.energyChangeTimer||0)-dt);p.lifeWingsCooldown=Math.max(0,(p.lifeWingsCooldown||0)-dt);p.freefallLaunchTimer=Math.max(0,(p.freefallLaunchTimer||0)-dt);p.freefallCooldown=Math.max(0,(p.freefallCooldown||0)-dt);p.alchemyCooldown=Math.max(0,(p.alchemyCooldown||0)-dt);p.climateCooldown=Math.max(0,(p.climateCooldown||0)-dt);p.climateSlowTimer=Math.max(0,(p.climateSlowTimer||0)-dt);
+  p.cooldown=Math.max(0,p.cooldown-dt);p.attackCooldown=Math.max(0,(p.attackCooldown||0)-dt);p.pulseCD=Math.max(0,(p.pulseCD||0)-dt);p.teleportCooldown=Math.max(0,(p.teleportCooldown||0)-dt);p.teleportFlash=Math.max(0,(p.teleportFlash||0)-dt);p.skillNoticeTimer=Math.max(0,(p.skillNoticeTimer||0)-dt);p.energyChangeTimer=Math.max(0,(p.energyChangeTimer||0)-dt);p.lifeWingsCooldown=Math.max(0,(p.lifeWingsCooldown||0)-dt);p.damagePopupTimer=Math.max(0,(p.damagePopupTimer||0)-dt);p.freefallLaunchTimer=Math.max(0,(p.freefallLaunchTimer||0)-dt);p.freefallCooldown=Math.max(0,(p.freefallCooldown||0)-dt);p.alchemyCooldown=Math.max(0,(p.alchemyCooldown||0)-dt);p.climateCooldown=Math.max(0,(p.climateCooldown||0)-dt);p.climateSlowTimer=Math.max(0,(p.climateSlowTimer||0)-dt);p.climateHasteTimer=Math.max(0,(p.climateHasteTimer||0)-dt);
   p.boost=Math.max(0,p.boost-dt);p.shield=Math.max(0,p.shield-dt);p.magnet=Math.max(0,p.magnet-dt);p.zone=Math.max(0,p.zone-dt);p.sense=Math.max(0,p.sense-dt);p.boostDash=Math.max(0,(p.boostDash||0)-dt);p.killerSlowTimer=Math.max(0,(p.killerSlowTimer||0)-dt);p.killerControlLock=Math.max(0,(p.killerControlLock||0)-dt);p.attackGuardTimer=Math.max(0,(p.attackGuardTimer||0)-dt);
   p.activeTimer=Math.max(0,p.activeTimer-dt);p.skillMotion=Math.max(0,(p.skillMotion||0)-dt);if(p.attackFX){p.attackFX.time=Math.max(0,p.attackFX.time-dt);if(p.attackFX.time<=0)p.attackFX=null;}p.damageFlash=Math.max(0,(p.damageFlash||0)-dt);p.resourceFlash=Math.max(0,(p.resourceFlash||0)-dt);p.healFlash=Math.max(0,(p.healFlash||0)-dt);
   if(p.hp<=0){p.lifeWingsActive=0;continue;}
@@ -2644,7 +2645,7 @@ function stepWorld(dt){
   if(p.isCPU&&p.killerControlLock<=0)cpuThink(p,dt);
   const dx=p.killerControlLock>0?0:(p.input.right?1:0)-(p.input.left?1:0),dy=p.killerControlLock>0?0:(p.input.down?1:0)-(p.input.up?1:0);
   if(world.activeEvent&&p.attr!==world.activeEvent.safeAttr&&p.killerControlLock<=0&&Math.hypot(dx,dy)>.01){eliminateForMovingDuringEvent(p);if(world.ended)return;continue;}
-  let speed=190*(p.boost>0?(p.speedFactor||1.45):1);if(p.killerSlowTimer>0)speed*=.5;if(p.climateSlowTimer>0)speed*=.5;if(p.freefallActive>0)speed*=1.16;
+  let speed=190*(p.boost>0?(p.speedFactor||1.45):1);if(p.killerSlowTimer>0)speed*=.5;if(p.climateSlowTimer>0)speed*=.5;if(p.climateHasteTimer>0)speed*=1.2;if(p.freefallActive>0)speed*=1.16;
   const inHot=world.hazards.some(h=>Math.hypot(p.x-h.x,p.y-h.y)<h.r);if(inHot&&p.shield<=0)speed*=.72;
   let beingMoved=!!p.freefallLanding;
   if(p.killerPull&&!p.freefallLanding){
@@ -2705,7 +2706,7 @@ function stepWorld(dt){
   if(defender&&invader&&st.owner!==defender.slot){const invaderOn=Math.hypot(invader.x-st.x,invader.y-st.y)<66,defenderOn=defender.hp>0&&Math.hypot(defender.x-st.x,defender.y-st.y)<66;if(invaderOn&&!defenderOn)st.siegeTimer=(st.siegeTimer||0)+dt;if((st.siegeTimer||0)>=5){finishHost('win',invader.slot);return;}}
   else if(st.owner===defender?.slot||!st.owner)st.siegeTimer=0;
  }
- if(world.boss)stepEventBoss(dt);
+ if(world.boss){world.boss.damagePopupTimer=Math.max(0,(world.boss.damagePopupTimer||0)-dt);stepEventBoss(dt);}
  world.spawnTimer=(world.spawnTimer||0)+dt;if(world.spawnTimer>=3){spawnOrb();world.spawnTimer=0;}
  if(battleMode==='cpu'){const bot=world.players.find(p=>p.isCPU);if(bot&&bot.hp>0&&bot.cooldown<=0&&Math.random()<.08)activateSkill(bot);}
  if(evaluateMatchEnd())return;
@@ -2935,8 +2936,8 @@ function renderHud(){
  const alchemyButton=$('chemAlchemyBtn'),canUseAlchemy=me.attr==='chem'&&Number(me.tier)>=2;
  if(alchemyButton){alchemyButton.classList.toggle('hidden',!canUseAlchemy);alchemyButton.innerHTML='⚗️ 연금술<br><small>'+(me.alchemyClone?'금빛 분신 활동 중 · '+me.alchemyClone.life.toFixed(1)+'초':(me.alchemyCooldown||0)>0?me.alchemyCooldown.toFixed(1)+'초 대기':'E · 재사용 25초 · 분신 12초')+'</small>';alchemyButton.disabled=!canUseAlchemy||spectatorMode||!!me.alchemyClone||(me.alchemyCooldown||0)>0;}
  const climateButton=$('earthClimateBtn'),canUseClimate=me.attr==='earth'&&Number(me.tier)>=2;
- if(climateButton){climateButton.classList.toggle('hidden',!canUseClimate);climateButton.innerHTML='🌍 기후위기<br><small>'+(me.climateSlowTimer>0?'전장 기후 교란 · '+me.climateSlowTimer.toFixed(1)+'초':(me.climateCooldown||0)>0?me.climateCooldown.toFixed(1)+'초 대기':'E · 재사용 25초 · 전원 10초 둔화')+'</small>';climateButton.disabled=!canUseClimate||spectatorMode||(me.climateCooldown||0)>0;}
- const activeBuffs=[];if(me.invisible)activeBuffs.push('성운 은폐 · 본인에게만 점선 표시');if(me.attackPower10)activeBuffs.push('기본 공격 피해 강화');if(me.damageHalf)activeBuffs.push('받는 피해 50% 감소');if(me.lifeWingsActive)activeBuffs.push('유전자 재조합 · 초당 체력 10 회복');if(me.climateSlowTimer>0)activeBuffs.push('기후위기 효과 · 이동 속도 50% 감소');if(me.alchemyClone)activeBuffs.push('연금술 분신 활동 중');if(me.freefallActive>0)activeBuffs.push('자유낙하 공중 조준 중');
+ if(climateButton){climateButton.classList.toggle('hidden',!canUseClimate);climateButton.innerHTML='🌍 기후위기<br><small>'+(me.climateHasteTimer>0?'자신 +20% 가속 · '+me.climateHasteTimer.toFixed(1)+'초':(me.climateCooldown||0)>0?me.climateCooldown.toFixed(1)+'초 대기':'E · 재사용 25초 · 상대 10초 둔화')+'</small>';climateButton.disabled=!canUseClimate||spectatorMode||(me.climateCooldown||0)>0;}
+ const activeBuffs=[];if(me.invisible)activeBuffs.push('성운 은폐 · 본인에게만 점선 표시');if(me.attackPower10)activeBuffs.push('기본 공격 피해 강화');if(me.damageHalf)activeBuffs.push('받는 피해 50% 감소');if(me.lifeWingsActive)activeBuffs.push('유전자 재조합 · 초당 체력 10 회복');if(me.climateSlowTimer>0)activeBuffs.push('기후위기 효과 · 이동 속도 50% 감소');if(me.climateHasteTimer>0)activeBuffs.push('기후위기 가속 · 이동 속도 20% 증가');if(me.alchemyClone)activeBuffs.push('연금술 분신 활동 중');if(me.freefallActive>0)activeBuffs.push('자유낙하 공중 조준 중');
  const buffPanel=$('nebulaUpgradeStatus');if(buffPanel){buffPanel.classList.toggle('hidden',activeBuffs.length===0);buffPanel.textContent=activeBuffs.length?'☄️ 영구 강화 적용 중 · '+activeBuffs.join(' · '):'';}
  $('stationBtn').innerHTML='관측소 이동<br><small>'+(me.teleportCooldown>0?me.teleportCooldown.toFixed(1)+'s':ATTR[me.attr].name+' 전용')+'</small>';
  $('stationBtn').disabled=(me.teleportCooldown||0)>0;
@@ -3019,7 +3020,7 @@ function drawArena(){const c=canvas();if(!c||!world)return;const ctx=c.getContex
  // Energy orbs
  world.orbs.forEach(o=>{const pulse=1+Math.sin(world.tick*4+o.phase)*.13;ctx.save();ctx.translate(o.x,o.y);ctx.shadowBlur=18;ctx.shadowColor='#7eeaff';ctx.fillStyle='#a7f6ff';ctx.beginPath();ctx.arc(0,0,8*pulse,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#eaffff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,12*pulse,0,Math.PI*2);ctx.stroke();ctx.restore();});
  drawUltimateEffects(ctx);
-  if(world.boss)drawEventBoss(ctx);
+  if(world.boss){drawEventBoss(ctx);const boss=world.boss;if((boss.damagePopupTimer||0)>0&&boss.damagePopupLabel){const life=clamp(boss.damagePopupTimer/(boss.damagePopupDuration||.95),0,1);ctx.save();ctx.globalAlpha=Math.min(1,life*1.7);ctx.font='1000 23px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.strokeStyle='rgba(8,15,30,.9)';ctx.lineWidth=5;ctx.shadowColor='#ff9a76';ctx.shadowBlur=22;const y=boss.y-boss.radius-45-(1-life)*30;ctx.strokeText(boss.damagePopupLabel,boss.x,y);ctx.fillText(boss.damagePopupLabel,boss.x,y);ctx.restore();}}
   // Players
  world.players.forEach((p,i)=>{
 if(p.invisible&&p.slot!==side)return;  ctx.save();ctx.globalAlpha=p.hp>0?1:.28;ctx.translate(p.x,p.y);const col=p.slot===1?'#5fe5f0':'#ff8dad';
@@ -3066,6 +3067,7 @@ if(p.invisible&&p.slot!==side)return;  ctx.save();ctx.globalAlpha=p.hp>0?1:.28;c
   }
   if(p.zone>0){ctx.fillStyle='rgba(120,235,190,.12)';ctx.beginPath();ctx.arc(0,0,p.zoneRadius||105,0,Math.PI*2);ctx.fill();}
   drawPlayerCharacter(ctx,p);
+  if((p.damagePopupTimer||0)>0&&p.damagePopupLabel){const life=clamp(p.damagePopupTimer/(p.damagePopupDuration||.95),0,1);ctx.save();ctx.globalAlpha=Math.min(1,life*1.7);ctx.font='1000 20px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.strokeStyle='rgba(8,15,30,.9)';ctx.lineWidth=4;ctx.shadowColor='#ff8b75';ctx.shadowBlur=17;const labelY=-82-(1-life)*26;ctx.strokeText(p.damagePopupLabel,0,labelY);ctx.fillText(p.damagePopupLabel,0,labelY);ctx.restore();}
   if(p.shield>0){
    const pulse=1+Math.sin((world.tick||0)*5)*.035;
    ctx.save();ctx.scale(pulse,pulse);ctx.strokeStyle='#a7f5ff';ctx.shadowColor='#68eaff';ctx.shadowBlur=13;ctx.lineWidth=2.5;
@@ -3137,7 +3139,7 @@ function drawPlayerCharacter(ctx,p){
  // Tier evolution silhouette: basic field suit, advanced shoulder rig, expert energy mantle.
  if(attr==='phys'){
   ctx.save();ctx.translate(0,-8);ctx.rotate(clock*.22);
-  ctx.strokeStyle=tier===2?'rgba(255,130,152,.78)':tier===1?'rgba(200,165,255,.78)':'rgba(255,209,123,.5)';
+  ctx.strokeStyle=tier===2?'rgba(255,209,123,.95)':tier===1?'rgba(200,165,255,.78)':'rgba(255,209,123,.5)';
   ctx.lineWidth=tier===2?2.5:1.7;ctx.beginPath();ctx.ellipse(0,0,tier===2?35:tier===1?29:22,8,-.35,0,Math.PI*2);ctx.stroke();
   if(tier===2){ctx.rotate(1.05);ctx.beginPath();ctx.ellipse(0,0,33,10,.2,0,Math.PI*2);ctx.stroke();ctx.rotate(-.55);for(const side of [-1,1]){ctx.save();ctx.translate(side*27,0);ctx.rotate(side*.38+Math.sin(clock*3)*.09);ctx.fillStyle='#fff0c4';ctx.strokeStyle='#ffad53';ctx.lineWidth=1.6;ctx.shadowColor='#ffb84d';ctx.shadowBlur=14;ctx.beginPath();ctx.moveTo(0,-4);ctx.lineTo(side*17,-11);ctx.lineTo(side*21,0);ctx.lineTo(side*17,11);ctx.lineTo(0,4);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}}
   ctx.restore();
@@ -3586,7 +3588,7 @@ function bindControls(){
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>base.addEventListener(ev,()=>{if(joystickActive){joystickActive=false;resetJoystick();}}));
  setControlMode(controlMode);
  pressAction($('pulseBtn'),'pulse');pressAction($('skillBtn'),'skill');pressAction($('attackActionBtn'),'attack');pressAction($('stationBtn'),'teleport');pressAction($('lifeWingsBtn'),'special');pressAction($('physFreefallBtn'),'special');pressAction($('chemAlchemyBtn'),'special');pressAction($('earthClimateBtn'),'special');
- const arena=$('arena');arena.addEventListener('pointerdown',e=>{if(activeView!=='battleView'||!world||spectatorMode)return;const me=world.players.find(p=>p.slot===side)||world.players[0];if(!me||me.attr!=='phys'||!(me.freefallActive>0)||me.freefallLanding)return;e.preventDefault();const rect=arena.getBoundingClientRect(),px=(e.clientX-rect.left)/Math.max(1,rect.width)*arena.width,py=(e.clientY-rect.top)/Math.max(1,rect.height)*arena.height,camX=clamp(me.x-arena.width/2,0,Math.max(0,world.width-arena.width)),camY=clamp(me.y-arena.height/2,0,Math.max(0,world.height-arena.height));setInput('freefallLand',{x:clamp(px+camX,30,world.width-30),y:clamp(py+camY,30,world.height-30)});},{passive:false});
+ const arena=$('arena');arena.addEventListener('pointerdown',e=>{if(activeView!=='battleView'||!world||spectatorMode)return;const me=world.players.find(p=>p.slot===side)||world.players[0];if(!me||me.attr!=='phys'||!(me.freefallActive>0)||me.freefallLanding)return;e.preventDefault();setInput('freefallLand',true);},{passive:false});
  $('quitBattle').onclick=()=>{if(confirm('대전을 나갈까?')){if(world&&!matchEnded)recordResult('abandoned');if(simTimer)clearInterval(simTimer);if(raf)cancelAnimationFrame(raf);if(battleMode==='onlineHost')conn?.send({type:'matchEnd',result:'draw'});world=null;battleMode=null;if(tutorialSession){tutorialSession=false;$('tutorialPanel').classList.add('hidden');}show('home');}};window.addEventListener('keydown',e=>{if(activeView!=='battleView'||e.repeat)return;const tag=document.activeElement?.tagName;if(tag==='INPUT'||tag==='TEXTAREA')return;const map={w:'up',ArrowUp:'up',s:'down',ArrowDown:'down',a:'left',ArrowLeft:'left',d:'right',ArrowRight:'right'};if(map[e.key]){e.preventDefault();setInput(map[e.key],true);}if(e.code==='Space'){e.preventDefault();setInput('pulse',true);}if(e.key.toLowerCase()==='q'){e.preventDefault();setInput('skill',true);}if(e.key.toLowerCase()==='f'){e.preventDefault();setInput('attack',true);}if(e.key.toLowerCase()==='e'){e.preventDefault();setInput('special',true);}});window.addEventListener('keyup',e=>{const map={w:'up',ArrowUp:'up',s:'down',ArrowDown:'down',a:'left',ArrowLeft:'left',d:'right',ArrowRight:'right'};if(map[e.key])setInput(map[e.key],false);});}
 function releaseMoveInputs(){
  if(!world)return;
