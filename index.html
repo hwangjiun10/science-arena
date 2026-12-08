@@ -2914,29 +2914,195 @@ if(p.invisible&&p.slot!==side)return;  ctx.save();ctx.globalAlpha=p.hp>0?1:.28;c
    }
    ctx.restore();
   }
-  ctx.shadowBlur=22;ctx.shadowColor=(p.damageFlash>0||p.resourceFlash>0)?'#ff647c':col;
-  ctx.fillStyle=col;ctx.beginPath();ctx.arc(0,0,23,0,Math.PI*2);ctx.fill();
-  ctx.shadowBlur=0;ctx.fillStyle=(p.damageFlash>0||p.resourceFlash>0)?'#ff647c':'#0c1930';
-  ctx.beginPath();ctx.arc(0,0,18,0,Math.PI*2);ctx.fill();
-  ctx.font='24px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(ATTR[p.attr].icon,0,1);
-  ctx.strokeStyle=(p.damageFlash>0||p.resourceFlash>0)?'#ff647c':(p.slot===1?'#c9fbff':'#ffe0eb');ctx.lineWidth=2;
-  ctx.beginPath();ctx.arc(0,0,27,0,Math.PI*2);ctx.stroke();
-  if(p.shield>0){ctx.strokeStyle='#a7f5ff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,34,0,Math.PI*2);ctx.stroke();}
   if(p.zone>0){ctx.fillStyle='rgba(120,235,190,.12)';ctx.beginPath();ctx.arc(0,0,p.zoneRadius||105,0,Math.PI*2);ctx.fill();}
-  ctx.fillStyle='#fff';ctx.font='bold 12px system-ui';ctx.textBaseline='alphabetic';ctx.fillText(p.nick,0,-37);
+  drawPlayerCharacter(ctx,p);
+  ctx.fillStyle='#fff';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.shadowColor='#020816';ctx.shadowBlur=5;ctx.fillText(p.nick,0,-51);ctx.shadowBlur=0;
   if((p.energyChangeTimer||0)>0&&p.energyChangeText){
    const life=p.energyChangeTimer/(p.energyChangeDuration||1.8);
-   ctx.save();ctx.globalAlpha=Math.min(1,life*2.2);ctx.font='1000 14px system-ui';ctx.textAlign='center';ctx.fillStyle=p.energyChangeText.startsWith('+')?'#8effbd':'#ff9eae';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=15;ctx.fillText(p.energyChangeText,0,-57-(1-life)*13);ctx.restore();
+   ctx.save();ctx.globalAlpha=Math.min(1,life*2.2);ctx.font='1000 14px system-ui';ctx.textAlign='center';ctx.fillStyle=p.energyChangeText.startsWith('+')?'#8effbd':'#ff9eae';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=15;ctx.fillText(p.energyChangeText,0,-68-(1-life)*13);ctx.restore();
   }
-  ctx.fillStyle='rgba(5,10,20,.9)';ctx.fillRect(-23,32,46,7);
-  ctx.fillStyle=p.hp<=35?'#ff647c':col;ctx.fillRect(-22,33,44*clamp(p.hp,0,100)/100,5);
-  ctx.fillStyle='#fff';ctx.font='bold 10px system-ui';ctx.fillText(Math.ceil(p.hp)+' HP',0,49);ctx.fillText('⚡ '+p.score,0,62);
+  ctx.fillStyle='rgba(5,10,20,.9)';ctx.fillRect(-25,37,50,7);
+  ctx.fillStyle=p.hp<=35?'#ff647c':col;ctx.fillRect(-24,38,48*clamp(p.hp,0,100)/100,5);
+  ctx.fillStyle='#fff';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText(Math.ceil(p.hp)+' HP',0,55);ctx.fillText('⚡ '+p.score,0,68);
   ctx.restore();
  });
  world.players.forEach(p=>{if(!(p.invisible&&p.slot!==side)&&p.attackFX&&p.attackFX.time>0)drawAttackImpact(ctx,p,p.attackFX);});
  const announcer=world.players.filter(p=>(p.skillNoticeTimer||0)>0&&!(p.invisible&&p.slot!==side)).sort((a,b)=>b.skillNoticeTimer-a.skillNoticeTimer)[0];
  if(announcer){const message=ATTR[announcer.attr].icon+' '+announcer.nick+' · '+(announcer.activeName||'속성 스킬')+' 발동!';ctx.save();ctx.font='bold 34px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';const boxW=Math.min(W-28,ctx.measureText(message).width+42),boxX=(W-boxW)/2,boxY=54;ctx.fillStyle='rgba(4,10,25,.9)';ctx.fillRect(boxX,boxY,boxW,54);ctx.strokeStyle=ATTR[announcer.attr].color;ctx.lineWidth=3;ctx.strokeRect(boxX,boxY,boxW,54);ctx.shadowColor=ATTR[announcer.attr].color;ctx.shadowBlur=15;ctx.fillStyle='#fff';ctx.fillText(message,W/2,boxY+27);ctx.restore();}
  ctx.fillStyle='rgba(5,10,20,.7)';ctx.fillRect(18,18,170,31);ctx.fillStyle='#dceaff';ctx.font='bold 12px system-ui';ctx.textAlign='left';ctx.fillText('ENERGY ORB  ·  STATION CONTROL',29,38);ctx.restore();drawEnvironmentEffect(ctx,W,H);world.players.filter(p=>p.slot!==side&&p.hp>0&&!p.invisible).forEach(foe=>{const fx=foe.x-camX,fy=foe.y-camY,margin=42;if(fx<margin||fx>W-margin||fy<margin||fy>H-margin){const cx=W/2,cy=H/2,ang=Math.atan2(fy-cy,fx-cx),dx=Math.cos(ang),dy=Math.sin(ang),tx=dx===0?Infinity:(W/2-margin)/Math.abs(dx),ty=dy===0?Infinity:(H/2-margin)/Math.abs(dy),dist=Math.min(tx,ty),bx=clamp(cx+dx*dist,margin,W-margin),by=clamp(cy+dy*dist,margin,H-margin);ctx.save();ctx.fillStyle='rgba(5,13,28,.94)';ctx.strokeStyle=ATTR[foe.attr].color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(bx,by,25,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.font='22px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(ATTR[foe.attr].icon,bx,by);ctx.restore();}});}
+
+function drawPlayerCharacter(ctx,p){
+ const attr=ORDER.includes(p.attr)?p.attr:'chem';
+ const tier=Math.max(0,Math.min(2,Number(p.tier)||0));
+ const palettes={
+  chem:{base:'#123b50',dark:'#061d2b',mid:'#236b83',trim:'#62eaff',bright:'#d8fbff',glow:'#38d9ff'},
+  phys:{base:'#47331b',dark:'#20170d',mid:'#91652e',trim:'#ffd17b',bright:'#fff0c4',glow:'#ffb84d'},
+  earth:{base:'#263e6b',dark:'#0c1b39',mid:'#496fae',trim:'#9bbcff',bright:'#e5eeff',glow:'#6da5ff'},
+  bio:{base:'#194b3b',dark:'#09271f',mid:'#367b59',trim:'#8cf0b3',bright:'#e2ffeb',glow:'#57dc91'}
+ };
+ const c=palettes[attr],stageGlow=['#b9f0ff','#c8a5ff','#ff8298'][tier];
+ const hit=p.damageFlash>0||p.resourceFlash>0;
+ const clock=(world?.tick||0)*.055+(p.slot||0)*1.7;
+ const bob=Math.sin(clock*1.7)*1.15;
+ const armor=ctx.createLinearGradient(-23,-20,24,26);
+ armor.addColorStop(0,c.bright);armor.addColorStop(.18,c.mid);armor.addColorStop(.58,c.base);armor.addColorStop(1,c.dark);
+ const metal=hit?'#ff7189':c.trim;
+ const line=(x1,y1,x2,y2,color,width)=>{
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.stroke();
+ };
+ const polygon=(pts,fill,stroke,lineWidth=1.5)=>{
+  ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();
+  ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lineWidth;ctx.lineJoin='round';ctx.stroke();}
+ };
+ ctx.save();ctx.translate(0,bob);
+ // A slim ground contact shadow replaces the old flat circular player badge.
+ ctx.save();ctx.globalAlpha=.34;ctx.fillStyle=c.glow;ctx.shadowColor=c.glow;ctx.shadowBlur=13;
+ ctx.beginPath();ctx.ellipse(0,29,17,4.2,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ // Tier evolution silhouette: basic field suit, advanced shoulder rig, expert energy mantle.
+ if(attr==='phys'){
+  ctx.save();ctx.translate(0,-8);ctx.rotate(clock*.22);
+  ctx.strokeStyle=tier===2?'rgba(255,130,152,.78)':tier===1?'rgba(200,165,255,.78)':'rgba(255,209,123,.5)';
+  ctx.lineWidth=tier===2?2.5:1.7;ctx.beginPath();ctx.ellipse(0,0,tier===2?35:tier===1?29:22,8,-.35,0,Math.PI*2);ctx.stroke();
+  if(tier===2){ctx.rotate(1.05);ctx.beginPath();ctx.ellipse(0,0,33,10,.2,0,Math.PI*2);ctx.stroke();}
+  ctx.restore();
+ }else if(attr==='bio'&&tier>0){
+  const count=tier===2?3:2;
+  for(let side=-1;side<=1;side+=2){for(let k=0;k<count;k++){
+   const y=-17+k*10,spread=19+k*5;
+   ctx.save();ctx.translate(side*(9+k*2),y);ctx.rotate(side*(.35+k*.16));
+   ctx.fillStyle=k%2?c.mid:c.trim;ctx.strokeStyle=c.bright;ctx.lineWidth=1.1;
+   ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(side*spread*.45,-13,side*spread,-10);ctx.quadraticCurveTo(side*spread*.7,5,0,0);ctx.fill();ctx.stroke();ctx.restore();
+  }}
+ }else if(attr==='earth'&&tier===2){
+  polygon([[-18,-23],[-35,-35],[-31,-15],[-23,-8]],c.mid,c.trim,1.3);
+  polygon([[18,-23],[35,-35],[31,-15],[23,-8]],c.mid,c.trim,1.3);
+ }
+ // Backpack / side equipment differs for each science class.
+ if(attr==='chem'){
+  for(const side of [-1,1]){
+   ctx.fillStyle=c.dark;ctx.strokeStyle=c.trim;ctx.lineWidth=1.5;
+   ctx.beginPath();ctx.roundRect?ctx.roundRect(side*17-4,-13,8,22,3):ctx.rect(side*17-4,-13,8,22);ctx.fill();ctx.stroke();
+   ctx.fillStyle=side<0?'rgba(98,234,255,.34)':'rgba(216,251,255,.2)';
+   ctx.fillRect(side*17-2,-7,4,12);
+   line(side*13,-18,side*17,-12,c.bright,1.5);
+  }
+ }else if(attr==='earth'){
+  polygon([[-18,-17],[-28,-20],[-31,-8],[-23,1],[-16,-4]],c.mid,c.trim,1.5);
+  polygon([[18,-17],[28,-20],[31,-8],[23,1],[16,-4]],c.mid,c.trim,1.5);
+ }else if(attr==='bio'){
+  line(-14,-19,-22,-27,c.trim,2.4);line(14,-19,22,-27,c.trim,2.4);
+ }else{
+  line(-15,-17,-24,-26,c.trim,2);line(15,-17,24,-26,c.trim,2);
+ }
+ // Legs and magnetic boots.
+ for(const side of [-1,1]){
+  ctx.strokeStyle=c.dark;ctx.lineWidth=8;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(side*7,13);ctx.lineTo(side*9,24);ctx.stroke();
+  ctx.strokeStyle=c.mid;ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(side*7,15);ctx.lineTo(side*9,23);ctx.stroke();
+  polygon([[side*4,22],[side*12,22],[side*14,28],[side*3,28]],armor,c.trim,1.2);
+  line(side*5,26,side*11,26,c.bright,1);
+ }
+ // Arms with clearly separated gloves.
+ for(const side of [-1,1]){
+  ctx.strokeStyle=c.dark;ctx.lineWidth=9;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(side*13,-14);ctx.lineTo(side*19,1);ctx.lineTo(side*17,10);ctx.stroke();
+  ctx.strokeStyle=armor;ctx.lineWidth=5;
+  ctx.beginPath();ctx.moveTo(side*13,-14);ctx.lineTo(side*19,1);ctx.lineTo(side*17,9);ctx.stroke();
+  ctx.fillStyle=c.dark;ctx.strokeStyle=c.trim;ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.arc(side*17,11,4.2,0,Math.PI*2);ctx.fill();ctx.stroke();
+ }
+ // Torso: a tailored science suit, not a circular token.
+ ctx.beginPath();ctx.moveTo(-11,-20);ctx.quadraticCurveTo(-15,-18,-15,-10);ctx.lineTo(-13,11);
+ ctx.quadraticCurveTo(0,17,13,11);ctx.lineTo(15,-10);ctx.quadraticCurveTo(15,-18,11,-20);ctx.closePath();
+ ctx.fillStyle=armor;ctx.fill();ctx.strokeStyle=hit?'#ffb3c1':c.trim;ctx.lineWidth=2.2;ctx.stroke();
+ polygon([[-12,-12],[-7,-17],[0,-13],[7,-17],[12,-12],[9,7],[0,12],[-9,7]],c.dark,c.mid,1.1);
+ // Collar, tier plating and shoulder armor.
+ line(-9,-19,0,-14,c.bright,1.4);line(9,-19,0,-14,c.bright,1.4);
+ for(const side of [-1,1]){
+  polygon([[side*10,-17],[side*19,-19],[side*23,-11],[side*16,-5],[side*10,-8]],tier===0?c.base:tier===1?c.mid:stageGlow,c.trim,1.4);
+  if(tier>=1){
+   polygon([[side*16,-17],[side*25,-26],[side*28,-14],[side*20,-7]],c.dark,stageGlow,1.4);
+   ctx.fillStyle=stageGlow;ctx.shadowColor=stageGlow;ctx.shadowBlur=8;ctx.beginPath();ctx.arc(side*21,-14,2.3,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+  }
+ }
+ // Chest crest: unique scientific insignia for each attribute.
+ ctx.save();ctx.translate(0,-3);ctx.lineWidth=1.65;ctx.strokeStyle=c.bright;ctx.fillStyle=c.trim;ctx.shadowColor=c.glow;ctx.shadowBlur=7;
+ if(attr==='chem'){
+  ctx.beginPath();ctx.moveTo(-3.5,-8);ctx.lineTo(3.5,-8);ctx.moveTo(-2,-8);ctx.lineTo(-2,-2);ctx.lineTo(-7,5);ctx.quadraticCurveTo(-8,8,-4,8);ctx.lineTo(5,8);ctx.quadraticCurveTo(9,8,7,5);ctx.lineTo(2,-2);ctx.lineTo(2,-8);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-6,4);ctx.quadraticCurveTo(-2,1,1,4);ctx.quadraticCurveTo(4,6,7,3);ctx.stroke();
+  ctx.beginPath();ctx.arc(-1,0,1.2,0,Math.PI*2);ctx.fill();
+ }else if(attr==='phys'){
+  for(let k=0;k<3;k++){ctx.save();ctx.rotate(k*Math.PI/3);ctx.beginPath();ctx.ellipse(0,0,9,3,0,0,Math.PI*2);ctx.stroke();ctx.restore();}
+  ctx.beginPath();ctx.arc(0,0,2.2,0,Math.PI*2);ctx.fill();
+ }else if(attr==='earth'){
+  ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);ctx.stroke();
+  ctx.beginPath();ctx.ellipse(0,0,3.2,8,0,0,Math.PI*2);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-7,0);ctx.lineTo(7,0);ctx.stroke();
+  polygon([[-5,-3],[-2,-6],[1,-4],[0,-1],[-3,1]],c.bright,null);
+  polygon([[2,2],[5,0],[6,4],[3,6]],c.bright,null);
+ }else{
+  ctx.beginPath();ctx.moveTo(-4,-8);ctx.bezierCurveTo(7,-3,-7,3,4,8);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(4,-8);ctx.bezierCurveTo(-7,-3,7,3,-4,8);ctx.stroke();
+  for(const y of [-5,0,5]){ctx.beginPath();ctx.moveTo(-2,y);ctx.lineTo(2,y);ctx.stroke();}
+ }
+ ctx.restore();
+ // Helmet and visor.
+ ctx.fillStyle=armor;ctx.strokeStyle=c.bright;ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(-11,-24);ctx.quadraticCurveTo(-12,-37,0,-39);ctx.quadraticCurveTo(12,-37,11,-24);ctx.quadraticCurveTo(8,-18,0,-18);ctx.quadraticCurveTo(-8,-18,-11,-24);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#061321';ctx.strokeStyle=c.trim;ctx.lineWidth=1.6;
+ ctx.beginPath();ctx.moveTo(-8,-29);ctx.quadraticCurveTo(0,-34,8,-29);ctx.lineTo(7,-24);ctx.quadraticCurveTo(0,-20,-7,-24);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.strokeStyle='rgba(255,255,255,.72)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-5,-29);ctx.lineTo(0,-31);ctx.stroke();
+ // Class-specific helmet crest.
+ if(attr==='chem'){
+  ctx.strokeStyle=c.trim;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-38);ctx.lineTo(0,-44);ctx.lineTo(5,-44);ctx.stroke();
+  ctx.fillStyle=c.bright;ctx.beginPath();ctx.arc(5,-44,2,0,Math.PI*2);ctx.fill();
+ }else if(attr==='phys'){
+  ctx.save();ctx.rotate(-.35);ctx.strokeStyle=c.trim;ctx.lineWidth=1.7;ctx.beginPath();ctx.ellipse(0,-39,9,3,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+  ctx.fillStyle=c.bright;ctx.beginPath();ctx.arc(0,-42,2,0,Math.PI*2);ctx.fill();
+ }else if(attr==='earth'){
+  polygon([[-7,-36],[-4,-44],[0,-39],[4,-45],[8,-35]],c.mid,c.trim,1.2);
+ }else{
+  polygon([[-2,-37],[0,-47],[4,-40],[10,-42],[6,-34]],c.mid,c.trim,1.2);
+  if(tier>=1)polygon([[-9,-34],[-15,-43],[-5,-40]],c.trim,c.bright,1);
+ }
+ // Evolution details: the three ranks have visibly different armor silhouettes.
+ if(tier>=1){
+  ctx.save();ctx.strokeStyle=stageGlow;ctx.shadowColor=stageGlow;ctx.shadowBlur=9;ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.arc(0,-8,30,Math.PI*1.08,Math.PI*1.92);ctx.stroke();
+  ctx.restore();
+  line(-8,17,-11,21,stageGlow,1.5);line(8,17,11,21,stageGlow,1.5);
+ }
+ if(tier===2){
+  // Expert mantle: twin luminous fins and a crown-like crest, with a distinct shape by class.
+  if(attr==='chem'){
+   polygon([[-18,-16],[-31,-32],[-28,-8],[-21,-2]],c.mid,stageGlow,1.8);
+   polygon([[18,-16],[31,-32],[28,-8],[21,-2]],c.mid,stageGlow,1.8);
+   ctx.strokeStyle=stageGlow;ctx.lineWidth=1.5;
+   ctx.beginPath();ctx.moveTo(-27,-25);ctx.quadraticCurveTo(-37,-14,-27,-7);ctx.moveTo(27,-25);ctx.quadraticCurveTo(37,-14,27,-7);ctx.stroke();
+  }else if(attr==='phys'){
+   for(let side of [-1,1]){ctx.save();ctx.translate(side*21,-16);ctx.strokeStyle=stageGlow;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(side*12,-14);ctx.lineTo(side*16,-27);ctx.stroke();ctx.fillStyle=stageGlow;ctx.beginPath();ctx.arc(side*16,-27,2.5,0,Math.PI*2);ctx.fill();ctx.restore();}
+   ctx.save();ctx.rotate(clock*.35);ctx.strokeStyle=stageGlow;ctx.lineWidth=1.4;ctx.beginPath();ctx.ellipse(0,-8,39,13,.2,0,Math.PI*2);ctx.stroke();ctx.restore();
+  }else if(attr==='earth'){
+   polygon([[-18,-16],[-35,-29],[-39,-12],[-28,-2],[-19,-4]],c.mid,stageGlow,1.8);
+   polygon([[18,-16],[35,-29],[39,-12],[28,-2],[19,-4]],c.mid,stageGlow,1.8);
+   polygon([[-7,-38],[0,-50],[7,-38],[0,-34]],c.mid,stageGlow,1.5);
+  }else{
+   for(const side of [-1,1]){
+    polygon([[side*14,-15],[side*27,-34],[side*32,-21],[side*22,-5]],c.mid,stageGlow,1.8);
+    polygon([[side*18,-25],[side*31,-40],[side*34,-29],[side*24,-15]],c.trim,c.bright,1.1);
+   }
+  }
+  ctx.fillStyle=stageGlow;ctx.shadowColor=stageGlow;ctx.shadowBlur=11;
+  for(let k=0;k<3;k++){const x=(k-1)*12,y=-47-(k===1?4:0);ctx.beginPath();ctx.arc(x,y,1.7,0,Math.PI*2);ctx.fill();}
+  ctx.shadowBlur=0;
+ }
+ // Rank marker is a tiny non-text insignia below the torso.
+ ctx.fillStyle=stageGlow;ctx.shadowColor=stageGlow;ctx.shadowBlur=tier===2?9:4;
+ for(let k=0;k<=tier;k++){ctx.beginPath();ctx.arc((k-tier/2)*5,18,1.25,0,Math.PI*2);ctx.fill();}
+ ctx.restore();
+}
+
 function drawNebulaStar(ctx,x,y,outer=12,inner=4,rotation=0){
  ctx.save();ctx.translate(x,y);ctx.rotate(rotation);ctx.beginPath();
  for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2===0?outer:inner,px=Math.cos(a)*r,py=Math.sin(a)*r;if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}
