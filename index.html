@@ -730,6 +730,32 @@ body.lobby-active main.wrap{max-width:1540px;padding:13px 15px 24px}
 @keyframes splashReadyPulse{from{box-shadow:0 0 12px #58d5ff44,inset 0 0 12px #82aaff13}to{box-shadow:0 0 25px #58d5ff99,inset 0 0 17px #82aaff35}}
 @media(max-width:520px){#splashScreen .splashActionCover{top:70%;width:min(92vw,420px);padding:13px;border-radius:18px}.splashLoginFields{gap:7px}.splashLoginField .field{padding:9px 8px;font-size:12px}.splashLoginHeading h2{font-size:17px}}
 @media(max-height:560px) and (orientation:landscape){#splashScreen .splashActionCover{top:69%;width:min(66vw,560px);padding:9px 14px}.splashLoginHeading h2{font-size:16px}.splashLoginHeading p{font-size:9px}.splashConsent{font-size:8px}#splashScreen .splashStart{min-height:40px}}
+
+/* Custom science emblems for the lobby: no emoji in the explorer's core or class selector. */
+.scienceEmblem{--emblem-color:#58d8f0;position:relative;display:inline-grid;place-items:center;flex:0 0 auto;width:32px;height:32px;box-sizing:border-box;border:1px solid currentColor;border-radius:50%;color:var(--emblem-color);background:radial-gradient(circle at 34% 27%,rgba(255,255,255,.2),rgba(14,28,52,.94) 62%);box-shadow:0 0 13px var(--emblem-glow,rgba(88,216,240,.32)),inset 0 0 10px rgba(255,255,255,.08);isolation:isolate}
+.scienceEmblem::before{content:"";position:absolute;inset:-4px;border:1px solid currentColor;border-radius:50%;opacity:.3;pointer-events:none}
+.scienceEmblem::after{content:"";position:absolute;top:3px;right:5px;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 7px 2px currentColor;opacity:.9}
+.scienceEmblem svg{position:relative;z-index:1;display:block;width:75%;height:75%;overflow:visible;filter:drop-shadow(0 0 3px currentColor)}
+.scienceEmblem-chem{--emblem-color:#65eaff;--emblem-glow:rgba(69,217,245,.38)}
+.scienceEmblem-phys{--emblem-color:#ffd17b;--emblem-glow:rgba(255,190,92,.38)}
+.scienceEmblem-earth{--emblem-color:#9bbcff;--emblem-glow:rgba(117,158,255,.38)}
+.scienceEmblem-bio{--emblem-color:#8cf0b3;--emblem-glow:rgba(100,232,153,.38)}
+.scienceEmblem-small{width:31px;height:31px}
+.scienceEmblem-profile{width:39px;height:39px}
+.scienceEmblem-hero{width:43px;height:43px}
+.lobbyClassGrid .attrIcon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;font-size:0}
+.lobbyProfilePanel .avatar .scienceEmblem{width:39px;height:39px}
+.lobbyExplorerBody{isolation:isolate;overflow:visible}
+.lobbyExplorerBody::before{content:"";position:absolute;z-index:0;left:50%;top:50%;width:67%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(45deg);border:1px solid rgba(191,249,255,.85);border-radius:18% 18% 25% 18%;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.62),rgba(93,223,255,.35) 27%,rgba(15,59,98,.94) 72%);box-shadow:0 0 12px #65eaff99,0 0 28px #36bfff55,inset 0 0 12px #dffaff66}
+.lobbyExplorerBody::after{content:"";position:absolute;z-index:0;left:50%;top:50%;width:88%;aspect-ratio:1;transform:translate(-50%,-50%);border:1px solid rgba(147,235,255,.45);border-radius:50%;box-shadow:0 0 10px #61dfff44}
+.lobbyExplorerBody span{position:relative;z-index:2;display:grid;place-items:center;width:43px;height:43px;font-size:0;filter:drop-shadow(0 0 7px #b5f7ff)}
+.lobbyExplorerBody .scienceEmblem{border-color:rgba(224,252,255,.92);background:radial-gradient(circle at 32% 27%,rgba(255,255,255,.42),rgba(7,22,47,.97) 72%);box-shadow:0 0 18px var(--emblem-glow),inset 0 0 10px rgba(255,255,255,.14)}
+.lobbyExplorerBody .scienceEmblem::before{inset:-5px;opacity:.66}
+.lobbyExplorerBody .scienceEmblem svg{width:76%;height:76%}
+@keyframes lobbyScienceCorePulse{0%,100%{filter:brightness(1);opacity:.88}50%{filter:brightness(1.28);opacity:1}}
+.lobbyExplorerBody::before{animation:lobbyScienceCorePulse 2.8s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.lobbyExplorerBody::before{animation:none}}
+
 </style>
 <script async src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 
@@ -772,7 +798,7 @@ body.lobby-active main.wrap{max-width:1540px;padding:13px 15px 24px}
 </aside>
 <section class="lobbyHeroColumn" aria-label="SCIENCE ARENA 중앙 거점">
 <div class="lobbyCenterScene"><div class="lobbyOrbit orbitOuter"></div><div class="lobbyOrbit orbitMiddle"></div><div class="lobbyOrbit orbitInner"></div><div class="lobbyOrbitNode nodeOne"></div><div class="lobbyOrbitNode nodeTwo"></div><div class="lobbyEnergyPlanet"></div>
-<div class="lobbyExplorerFigure" aria-hidden="true"><div class="lobbyCape"></div><div class="lobbyExplorerHead"></div><div class="lobbyExplorerBody"><span id="lobbyAvatarMark">⚛️</span></div><div class="lobbyExplorerArm armLeft"></div><div class="lobbyExplorerArm armRight"></div><div class="lobbyExplorerLeg legLeft"></div><div class="lobbyExplorerLeg legRight"></div></div>
+<div class="lobbyExplorerFigure" aria-hidden="true"><div class="lobbyCape"></div><div class="lobbyExplorerHead"></div><div class="lobbyExplorerBody"><span id="lobbyAvatarMark" aria-hidden="true"></span></div><div class="lobbyExplorerArm armLeft"></div><div class="lobbyExplorerArm armRight"></div><div class="lobbyExplorerLeg legLeft"></div><div class="lobbyExplorerLeg legRight"></div></div>
 <div class="lobbyHeroPlatform"></div><div class="lobbyHeroPlatformBase"></div><div class="lobbySceneCoordinates">OUTPOST 04 · SCIENCE FRONTIER</div><div class="lobbyHeroNameplate"><span class="lobbyOnlineDot"></span><span id="lobbyAvatarName">과학 탐사자</span><small>READY FOR DEPLOYMENT</small></div></div>
 <div class="lobbyHeroCopy"><div class="lobbyMiniLabel">THE GATEWAY TO THE ARENA</div><h2>과학의 힘으로<br><span>전장을 개척하라.</span></h2><p>속성을 선택하고, 장비를 연구하고, 친구들과 실시간 아레나에 도전해.</p><div class="lobbyHeroActions"><button class="lobbyPrimaryAction" id="solo" type="button"><span>⚔</span><b>CPU 연습전</b><small>혼자서 전투 연습</small></button><button class="lobbySecondaryAction" id="eventModeOpen" type="button"><span>☄</span><b>성운 보스 레이드</b><small>거대 보스에 도전</small></button></div></div>
 </section>
@@ -1643,11 +1669,23 @@ function attributeStageMarkup(attr){
  const stageClass=level===0?'stage-basic':level===1?'stage-advanced':'stage-expert';
  return `<span class="attributeStageBanner ${stageClass}"><span class="stageText">${charTier(attr)}</span></span>`;
 }
+
+const ATTRIBUTE_EMBLEM_SVG={
+ chem:'<svg viewBox="0 0 64 64" focusable="false"><path d="M24 8h16M28 8v17L15 46a6 6 0 0 0 5 9h24a6 6 0 0 0 5-9L36 25V8" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 41h24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M24 47c4-3 7 3 11 0s6-1 9 0" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="25" cy="34" r="2.1" fill="currentColor"/><circle cx="38" cy="31" r="1.6" fill="currentColor"/><circle cx="34" cy="39" r="1.2" fill="currentColor"/></svg>',
+ phys:'<svg viewBox="0 0 64 64" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2.5"><ellipse cx="32" cy="32" rx="24" ry="9.5"/><ellipse cx="32" cy="32" rx="24" ry="9.5" transform="rotate(60 32 32)"/><ellipse cx="32" cy="32" rx="24" ry="9.5" transform="rotate(120 32 32)"/></g><circle cx="32" cy="32" r="5.2" fill="currentColor"/><circle cx="32" cy="32" r="2" fill="#fff"/></svg>',
+ earth:'<svg viewBox="0 0 64 64" focusable="false"><circle cx="32" cy="32" r="24" fill="none" stroke="currentColor" stroke-width="2.8"/><path d="M8.5 32h47M32 8c-8 7-12 15-12 24s4 17 12 24M32 8c8 7 12 15 12 24s-4 17-12 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="m17 21 5-5 6 2 1 6-5 3-1 6-6-2-3-5zm21 8 5-3 6 3-1 7-5 2-2 8-6-2-2-7z" fill="currentColor" opacity=".82"/></svg>',
+ bio:'<svg viewBox="0 0 64 64" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M20 8c25 9 25 39 0 48M44 8C19 17 19 47 44 56"/><path d="M24 16h16M19 25h26M18 36h28M23 47h18"/></g><path d="M41 11c7-6 13-3 14-2-1 8-7 13-15 11 0-4 0-7 1-9z" fill="currentColor" opacity=".85"/><path d="M44 17 52 9" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>'
+};
+function attributeEmblemMarkup(attr,size){
+ const key=Object.prototype.hasOwnProperty.call(ATTRIBUTE_EMBLEM_SVG,attr)?attr:'chem';
+ return '<span class="scienceEmblem scienceEmblem-'+key+' scienceEmblem-'+(size||'small')+'" aria-hidden="true">'+ATTRIBUTE_EMBLEM_SVG[key]+'</span>';
+}
+
 function renderProfile(){
  const a=S.attr,card=currentCard();
- $('hello').textContent=`${S.nick}의 준비실`;if($('lobbyAvatarMark'))$('lobbyAvatarMark').textContent=ATTR[a].icon;if($('lobbyAvatarName'))$('lobbyAvatarName').textContent=ATTR[a].name+' 탐사자';
- $('profile').innerHTML=`<div class="profileHero"><div class="avatar" style="border-color:${ATTR[a].color}">${ATTR[a].icon}</div><div><div class="tiny muted">MAIN SCIENCE CLASS</div><h2 style="margin:2px 0">${ATTR[a].name} <span class="attributeStageInline">${attributeStageMarkup(a)}</span></h2><div class="tiny muted">${ATTR[a].description}</div><div class="tiny section">장착 기술: <b>${card?card.name:'기본 탐사 모드'}</b></div></div></div><div class="grid2 section"><div class="resource"><span class="tiny muted">전적</span><b>${S.wins}승 ${S.losses}패</b></div><div class="resource"><span class="tiny muted">보유 기술 카드</span><b>${S.inventory.length} / 38</b></div></div>`;
- $('classSwitch').innerHTML=ORDER.map(x=>`<button class="attrChoice ${x===a?'active':''}" data-class="${x}"><span class="attrIcon">${ATTR[x].icon}</span><span><b>${ATTR[x].name}</b><small class="attrStageMeta">${attributeStageMarkup(x)}<span>${resourceCount(x)} ${ATTR[x].energy}</span></small></span></button>`).join('');
+ $('hello').textContent=`${S.nick}의 준비실`;if($('lobbyAvatarMark'))$('lobbyAvatarMark').innerHTML=attributeEmblemMarkup(a,'hero');if($('lobbyAvatarName'))$('lobbyAvatarName').textContent=ATTR[a].name+' 탐사자';
+ $('profile').innerHTML=`<div class="profileHero"><div class="avatar" style="border-color:${ATTR[a].color}">${attributeEmblemMarkup(a,'profile')}</div><div><div class="tiny muted">MAIN SCIENCE CLASS</div><h2 style="margin:2px 0">${ATTR[a].name} <span class="attributeStageInline">${attributeStageMarkup(a)}</span></h2><div class="tiny muted">${ATTR[a].description}</div><div class="tiny section">장착 기술: <b>${card?card.name:'기본 탐사 모드'}</b></div></div></div><div class="grid2 section"><div class="resource"><span class="tiny muted">전적</span><b>${S.wins}승 ${S.losses}패</b></div><div class="resource"><span class="tiny muted">보유 기술 카드</span><b>${S.inventory.length} / 38</b></div></div>`;
+ $('classSwitch').innerHTML=ORDER.map(x=>`<button class="attrChoice ${x===a?'active':''}" data-class="${x}"><span class="attrIcon">${attributeEmblemMarkup(x,'small')}</span><span><b>${ATTR[x].name}</b><small class="attrStageMeta">${attributeStageMarkup(x)}<span>${resourceCount(x)} ${ATTR[x].energy}</span></small></span></button>`).join('');
  document.querySelectorAll('[data-class]').forEach(b=>b.onclick=()=>{S.attr=b.dataset.class;save();renderAll();if(room.mode==='client'&&conn?.open)conn.send({type:'profileUpdate',profile:profileData()});});
  $('upgradeList').innerHTML=ORDER.map(x=>{
   const lvl=Number(S.levels[x]||0),req=promotionRequirement(x),p=promotionState(x),energy=resourceCount(x);
