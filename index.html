@@ -2139,7 +2139,7 @@ function startMatch(mode,opponent=null,cardOverride=null,sharedWorld=null,client
  $('battleTitle').textContent=eventModeActive?'☄️ '+(world.boss?.name||'NEBULA BOSS')+' RAID':(mode==='cpu'?'CPU PRACTICE':(mode==='onlineHost'||mode==='onlineClient'?'MULTIPLAYER MATCH':'FRIEND MATCH'));
  $('battleMode').textContent=eventModeActive?(mode==='cpu'?'솔로 보스전 · 180초':'친구 협동 보스전 · 180초'):(mode==='cpu'?'CPU 연습전 · 90초':(mode==='onlineHost'||mode==='onlineClient'?'온라인 최대 4명 대전 · 90초':'실시간 1:1 대전 · 90초'));
  $('combatLog').textContent=eventModeActive?(world.boss.name+' 출현! 5초마다 바뀌는 공격 패턴을 피하면서 공략해.'):'대전 준비 중';
- $('scienceTip').textContent=eventModeActive?'보스 체력은 1000이야. 5초마다 무작위 공격이 발동하니 예고 범위에서 벗어나. 공격 버튼과 속성 스킬을 함께 활용해!':'16점 선취 또는 90초 종료 시 1등이 승리해. HP가 0이면 탈락해. 환경 경보는 무작위로 두 번 발생하고, 보호 속성이 아닌 캐릭터는 5초 동안 움직이면 즉시 탈락해.';
+ $('scienceTip').textContent=eventModeActive?((world.boss?.name||'성운 보스')+' HP '+(world.boss?.maxHp||1000)+' · 제한 시간 180초. 5초마다 바뀌는 무작위 공격의 예고 범위를 확인하고, 기본 공격·속성 스킬·펄스 과충전으로 공략해!'):'16점 선취 또는 90초 종료 시 1등이 승리해. HP가 0이면 탈락해. 환경 경보는 무작위로 두 번 발생하고, 보호 속성이 아닌 캐릭터는 5초 동안 움직이면 즉시 탈락해.';
  show('battleView');
  // Compact touch landscape layouts always render the joystick (the d-pad is hidden by CSS).
  // Keep the logical input mode in sync, or a previously selected d-pad mode blocks joystick events.
@@ -2923,6 +2923,10 @@ function drawEventBoss(ctx){
   ctx.beginPath();ctx.moveTo(-118,125);ctx.bezierCurveTo(-96,84,-104,36,-94,-16);ctx.bezierCurveTo(-86,-80,-50,-126,-9,-130);ctx.bezierCurveTo(24,-132,49,-108,58,-75);ctx.bezierCurveTo(66,-49,49,-36,76,-24);ctx.bezierCurveTo(104,-13,132,-15,138,2);ctx.bezierCurveTo(144,21,112,34,91,31);ctx.bezierCurveTo(73,36,73,51,82,66);ctx.bezierCurveTo(88,91,57,111,28,101);ctx.bezierCurveTo(9,133,-43,139,-72,111);ctx.bezierCurveTo(-96,109,-108,128,-118,125);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
   ctx.strokeStyle='rgba(255,156,130,.8)';ctx.lineWidth=5;ctx.shadowColor='#ff665d';ctx.shadowBlur=26;ctx.beginPath();ctx.moveTo(-106,100);ctx.bezierCurveTo(-56,44,-81,-49,-28,-105);ctx.stroke();ctx.beginPath();ctx.moveTo(-65,119);ctx.bezierCurveTo(-20,79,-35,47,8,24);ctx.stroke();ctx.beginPath();ctx.moveTo(22,-117);ctx.bezierCurveTo(49,-96,47,-69,57,-49);ctx.stroke();
   ctx.fillStyle='#ffd0b8';ctx.shadowColor='#ff6b64';ctx.shadowBlur=23;ctx.beginPath();ctx.arc(93,5,6,0,Math.PI*2);ctx.fill();
+  // Layered dust filaments and a backlit rim sharpen the dark silhouette.
+  ctx.save();ctx.globalAlpha=.72;ctx.strokeStyle='#ff9b82';ctx.shadowColor='#ff665d';ctx.shadowBlur=17;ctx.lineWidth=2.5;
+  for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(-168,-76+i*34);ctx.bezierCurveTo(-112,-122+i*28,-48,-100+i*31,18,-126+i*24);ctx.stroke();}
+  ctx.strokeStyle='rgba(15,8,20,.9)';ctx.lineWidth=9;ctx.shadowBlur=0;ctx.beginPath();ctx.moveTo(-145,118);ctx.bezierCurveTo(-95,72,-116,12,-75,-46);ctx.stroke();ctx.restore();
  }else if(witch){
   const cloud=ctx.createRadialGradient(-32,-42,8,0,0,180);cloud.addColorStop(0,'rgba(219,247,255,.78)');cloud.addColorStop(.32,'rgba(102,177,255,.52)');cloud.addColorStop(.72,'rgba(47,89,177,.28)');cloud.addColorStop(1,'rgba(8,24,67,0)');
   ctx.fillStyle=cloud;ctx.beginPath();ctx.ellipse(-2,0,178,145,-.22,0,Math.PI*2);ctx.fill();
@@ -2931,6 +2935,10 @@ function drawEventBoss(ctx){
   ctx.strokeStyle='#bceaff';ctx.lineWidth=6;ctx.shadowColor='#6ec4ff';ctx.shadowBlur=28;ctx.beginPath();ctx.moveTo(-111,-78);ctx.bezierCurveTo(-52,-124,8,-99,24,-56);ctx.bezierCurveTo(40,-20,71,-18,119,10);ctx.stroke();ctx.beginPath();ctx.moveTo(-91,83);ctx.bezierCurveTo(-45,38,-5,72,44,109);ctx.stroke();ctx.beginPath();ctx.moveTo(-40,-125);ctx.bezierCurveTo(-5,-95,4,-69,-11,-40);ctx.stroke();
   ctx.fillStyle='#f0fbff';ctx.shadowColor='#a4dbff';ctx.shadowBlur=25;ctx.beginPath();ctx.ellipse(49,-5,8,12,-.3,0,Math.PI*2);ctx.fill();
   for(let i=0;i<6;i++){ctx.strokeStyle='rgba(175,226,255,.5)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(-10+i*8,10+i*7,126-i*9,88-i*8,world.tick*.025+i*.2,.25,Math.PI*1.45);ctx.stroke();}
+  // Reflection rays sweep across the blue cloud as starlight scatters through dust.
+  ctx.save();ctx.globalAlpha=.48;ctx.strokeStyle='#d9f4ff';ctx.shadowColor='#83cfff';ctx.shadowBlur=24;ctx.lineWidth=3;
+  for(let i=0;i<9;i++){const a=-1.2+i*.29+Math.sin(world.tick*.7+i)*.035;ctx.beginPath();ctx.moveTo(Math.cos(a)*34,Math.sin(a)*28);ctx.lineTo(Math.cos(a)*205,Math.sin(a)*158);ctx.stroke();}
+  ctx.restore();
  }else{
   for(let i=0;i<7;i++){ctx.save();ctx.rotate(i*.42+world.tick*.025);ctx.fillStyle=['rgba(98,169,255,.28)','rgba(177,118,255,.26)','rgba(255,130,173,.23)','rgba(96,218,240,.24)'][i%4];ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=28;ctx.beginPath();ctx.ellipse(0,0,170-i*11,112-i*8,.1,0,Math.PI*2);ctx.fill();ctx.restore();}
   ctx.strokeStyle='#a6dcff';ctx.lineWidth=6;ctx.shadowColor='#8bdcff';ctx.shadowBlur=30;ctx.beginPath();ctx.moveTo(-160,28);ctx.bezierCurveTo(-105,-112,-5,-131,44,-55);ctx.bezierCurveTo(87,4,115,16,169,-61);ctx.stroke();ctx.strokeStyle='#ff9fc2';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-142,88);ctx.bezierCurveTo(-64,12,-21,34,35,108);ctx.bezierCurveTo(91,166,129,101,153,48);ctx.stroke();
@@ -2963,16 +2971,64 @@ function drawEventBoss(ctx){
   ctx.fillText((labels[boss.attackType]||'보스 공격')+' · '+boss.attackWindup.toFixed(1)+'초',boss.x,boss.y+boss.radius+34);ctx.restore();
  }
  if(boss.attackFX>0){
-  const duration=boss.attackFXDuration||1.25,t=1-boss.attackFX/duration,fade=Math.max(0,1-t),ox=boss.attackFXOriginX??boss.attackOriginX,oy=boss.attackFXOriginY??boss.attackOriginY,zones=boss.attackFXZones||[];
+  const duration=boss.attackFXDuration||1.25;
+  const t=clamp(1-boss.attackFX/duration,0,1),fade=1-t;
+  const ox=boss.attackFXOriginX??boss.attackOriginX,oy=boss.attackFXOriginY??boss.attackOriginY;
+  const zones=boss.attackFXZones||[];
   ctx.save();ctx.globalAlpha=fade;ctx.lineCap='round';ctx.lineJoin='round';
-  if(boss.attackFXType==='meteor'||boss.attackFXType==='target'){
-   zones.forEach((z,i)=>{ctx.save();ctx.translate(z.x,z.y);const radius=z.radius*(.45+t*1.25);ctx.strokeStyle=boss.attackFXType==='meteor'?'#ff946f':'#8fdcff';ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=30;ctx.lineWidth=7*(1-t)+1;ctx.beginPath();ctx.arc(0,0,radius,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=fade*.42;ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.arc(0,0,radius*.5,0,Math.PI*2);ctx.fill();ctx.globalAlpha=fade;for(let k=0;k<8;k++){const a=k*Math.PI/4+world.tick*.1+i;ctx.beginPath();ctx.moveTo(Math.cos(a)*radius*.45,Math.sin(a)*radius*.45);ctx.lineTo(Math.cos(a+.08)*radius*(.8+(k%2)*.25),Math.sin(a+.08)*radius*(.8+(k%2)*.25));ctx.stroke();}if(boss.attackFXType==='target'){ctx.fillStyle='#f5fdff';ctx.fillRect(-4,-z.radius*1.5,8,z.radius*3);ctx.globalAlpha=fade*.35;ctx.fillRect(-z.radius*.8,-3,z.radius*1.6,6);}ctx.restore();});
+  if(boss.attackFXType==='meteor'){
+   // Falling fragments converge on each impact crater.
+   zones.forEach((z,i)=>{
+    ctx.save();ctx.translate(z.x,z.y);
+    const radius=z.radius*(.35+t*1.35);
+    ctx.strokeStyle=orion?'#ffd4ed':'#ffad83';ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=32;ctx.lineWidth=7*(1-t)+1;
+    ctx.beginPath();ctx.arc(0,0,radius,0,Math.PI*2);ctx.stroke();
+    for(let k=0;k<7;k++){
+     const a=k*Math.PI*2/7+world.tick*.13+i*.4,fall=radius*(.55+(k%3)*.12);
+     ctx.strokeStyle=k%2?'#fff0d7':'#ff805f';ctx.lineWidth=k%2?3:5;
+     ctx.beginPath();ctx.moveTo(Math.cos(a)*fall-Math.cos(a)*34,Math.sin(a)*fall-74);ctx.lineTo(Math.cos(a)*fall,Math.sin(a)*fall);ctx.stroke();
+    }
+    ctx.globalAlpha=fade*.5;ctx.fillStyle='#fff0d7';ctx.beginPath();ctx.arc(0,0,radius*.24,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+   });
+  }else if(boss.attackFXType==='target'){
+   // Marked zones collapse into a bright cross-shaped detonation.
+   zones.forEach((z,i)=>{
+    ctx.save();ctx.translate(z.x,z.y);ctx.rotate((i%2?1:-1)*t*.65);
+    const radius=z.radius*(1.15-t*.72);
+    ctx.strokeStyle='#a9eaff';ctx.shadowColor='#66cfff';ctx.shadowBlur=34;ctx.lineWidth=8*(1-t)+2;
+    ctx.beginPath();ctx.arc(0,0,radius,0,Math.PI*2);ctx.stroke();
+    ctx.strokeStyle='#f3fdff';ctx.lineWidth=4;ctx.beginPath();
+    ctx.moveTo(-radius*1.3,0);ctx.lineTo(-radius*.35,0);ctx.moveTo(radius*.35,0);ctx.lineTo(radius*1.3,0);
+    ctx.moveTo(0,-radius*1.3);ctx.lineTo(0,-radius*.35);ctx.moveTo(0,radius*.35);ctx.lineTo(0,radius*1.3);ctx.stroke();
+    ctx.globalAlpha=fade*.65;ctx.fillStyle='#d9f7ff';ctx.beginPath();ctx.arc(0,0,Math.max(3,18*(1-t)),0,Math.PI*2);ctx.fill();
+    ctx.restore();
+   });
   }else if(boss.attackFXType==='wave'){
-   const radius=(orion?510:410)*t;ctx.strokeStyle=orion?'#ffc4e6':horse?'#ff8a7d':'#9de5ff';ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=36;ctx.lineWidth=20*(1-t)+3;ctx.beginPath();ctx.arc(ox,oy,radius,0,Math.PI*2);ctx.stroke();ctx.lineWidth=7;ctx.globalAlpha=fade*.55;ctx.beginPath();ctx.arc(ox,oy,radius*.82,0,Math.PI*2);ctx.stroke();
+   // Layered expanding shock rings.
+   const radius=(orion?510:410)*t;
+   ctx.strokeStyle=orion?'#ffc4e6':horse?'#ff8a7d':'#9de5ff';ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=38;
+   [1,.78,.56].forEach((scale,i)=>{ctx.globalAlpha=fade*(1-i*.22);ctx.lineWidth=(i===0?18:8)*(1-t)+2;ctx.beginPath();ctx.arc(ox,oy,radius*scale,0,Math.PI*2);ctx.stroke();});
+   ctx.globalAlpha=fade*.45;ctx.lineWidth=3;ctx.setLineDash([12,9]);ctx.beginPath();ctx.arc(ox,oy,radius*.9,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
   }else if(boss.attackFXType==='beam'){
-   const angle=boss.attackFXAngle??boss.attackAngle,ex=ox+Math.cos(angle)*950*t,ey=oy+Math.sin(angle)*950*t;ctx.strokeStyle=orion?'#fff0fb':horse?'#ffe0c6':'#effaff';ctx.shadowColor=orion?'#ff8ac5':horse?'#ff625f':'#54cfff';ctx.shadowBlur=42;ctx.lineWidth=(orion?54:42)*(1-t*.72);ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ex,ey);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=6*(1-t*.6);ctx.stroke();ctx.fillStyle=ctx.shadowColor;ctx.beginPath();ctx.arc(ex,ey,22*(1-t)+4,0,Math.PI*2);ctx.fill();
+   // Focused beam with a moving luminous head and parallel energy filaments.
+   const angle=boss.attackFXAngle??boss.attackAngle,ex=ox+Math.cos(angle)*950*t,ey=oy+Math.sin(angle)*950*t;
+   const color=orion?'#ff8ac5':horse?'#ff625f':'#54cfff';
+   ctx.strokeStyle=color;ctx.shadowColor=color;ctx.shadowBlur=48;ctx.lineWidth=(orion?58:44)*(1-t*.72);
+   ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ex,ey);ctx.stroke();
+   ctx.strokeStyle='#fff';ctx.lineWidth=6*(1-t*.6);ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ex,ey);ctx.stroke();
+   for(let k=-2;k<=2;k+=2){ctx.globalAlpha=fade*.65;ctx.strokeStyle=orion?'#ffd8ee':'#c9f5ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ox+Math.cos(angle+Math.PI/2)*k*12,oy+Math.sin(angle+Math.PI/2)*k*12);ctx.lineTo(ex+Math.cos(angle+Math.PI/2)*k*12,ey+Math.sin(angle+Math.PI/2)*k*12);ctx.stroke();}
+   ctx.globalAlpha=fade;ctx.fillStyle='#fff';ctx.shadowBlur=36;ctx.beginPath();ctx.arc(ex,ey,26*(1-t)+5,0,Math.PI*2);ctx.fill();
   }else if(boss.attackFXType==='constellation'){
-   ctx.strokeStyle='#ffc5e8';ctx.shadowColor='#ff8dcd';ctx.shadowBlur=30;ctx.lineWidth=9*(1-t)+2;ctx.beginPath();zones.forEach((z,i)=>{if(i===0)ctx.moveTo(z.x,z.y);else ctx.lineTo(z.x,z.y);});if(zones.length)ctx.closePath();ctx.stroke();zones.forEach((z,i)=>{ctx.save();ctx.translate(z.x,z.y);ctx.fillStyle='#fff';ctx.strokeStyle='#ff9ed6';ctx.lineWidth=5;drawNebulaStar(ctx,0,0,20+48*t,7,world.tick*.3+i);ctx.restore();});
+   // Orion's constellation detonates star-by-star along the connecting lines.
+   ctx.strokeStyle='#ffc5e8';ctx.shadowColor='#ff8dcd';ctx.shadowBlur=34;ctx.lineWidth=10*(1-t)+2;
+   ctx.beginPath();zones.forEach((z,i)=>{if(i===0)ctx.moveTo(z.x,z.y);else ctx.lineTo(z.x,z.y);});if(zones.length)ctx.closePath();ctx.stroke();
+   zones.forEach((z,i)=>{
+    ctx.save();ctx.translate(z.x,z.y);ctx.globalAlpha=fade*(.55+.45*Math.sin(world.tick*14+i));
+    ctx.fillStyle='#fff';ctx.strokeStyle='#ff9ed6';ctx.lineWidth=5;drawNebulaStar(ctx,0,0,18+52*t,7,world.tick*.3+i);
+    ctx.strokeStyle='#fff2fa';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-z.radius*.8,0);ctx.lineTo(z.radius*.8,0);ctx.moveTo(0,-z.radius*.8);ctx.lineTo(0,z.radius*.8);ctx.stroke();
+    ctx.restore();
+   });
   }
   ctx.restore();
  }
