@@ -850,7 +850,7 @@ body.lobby-active main.wrap{max-width:1540px;padding:13px 15px 24px}
 <section id="shopView" class="hidden">
  <div class="row"><button class="btn secondary" id="shopBack" type="button">← 로비</button><h1 class="heroTitle" style="font-size:32px">☄️ 성운 상점</h1></div>
  <div class="panel section"><div class="grid3">
-  <div class="card"><div class="eyebrow">NEBULA CURRENCY</div><h3>☄️ 성운 에너지</h3><b id="shopNebulaCount" style="display:block;font-size:30px;color:#c4b5fd;font-variant-numeric:tabular-nums">0</b><p class="tiny muted">보스전을 승리하면 1개 획득해. 솔로와 협동 참가자 모두 보상을 받아.</p></div>
+  <div class="card"><div class="eyebrow">NEBULA CURRENCY</div><h3>☄️ 성운 에너지</h3><b id="shopNebulaCount" style="display:block;font-size:30px;color:#c4b5fd;font-variant-numeric:tabular-nums">0</b><p class="tiny muted">보스전 승리 시 성운 에너지를 획득해. 오리온성운은 성운 에너지 3개와 승리 에너지 50개, 다른 성운은 성운 에너지 1개와 승리 에너지 15개를 받아. 솔로와 협동 참가자 모두 보상을 받아.</p></div>
   <div class="card"><div class="eyebrow">EXCHANGE</div><h3>⚡ 승리 에너지 교환</h3><p class="tiny">성운 에너지 1개 → 승리 에너지 10개</p><button class="btn small" id="shopBuyVictory" type="button">1 성운 에너지로 교환</button></div>
   <div class="card"><div class="eyebrow">GUARANTEED PICK</div><h3>🎴 카드 확정 구매</h3><p class="tiny">응용 카드 10개 · 심화 카드 30개</p><p class="tiny muted">속성을 고른 뒤 원하는 카드를 직접 선택할 수 있어.</p></div>
  </div></div>
@@ -2909,7 +2909,7 @@ function finishEventBoss(result){
  if(matchEnded)return;matchEnded=true;world.ended=true;if(simTimer)clearInterval(simTimer);simTimer=null;if(raf){cancelAnimationFrame(raf);raf=0;}
  const adminPreview=adminToken==='local-admin';
  if(!adminPreview){
-  if(result==='win'){matchVictoryReward=15;S.wallet+=matchVictoryReward;S.wins++;addResearchEnergy(S.attr,10);S.nebulaEnergy=Math.max(0,Number(S.nebulaEnergy)||0)+1;}
+  if(result==='win'){const orionBoss=world?.boss?.id==='orion';matchVictoryReward=orionBoss?50:15;S.wallet+=matchVictoryReward;S.wins++;addResearchEnergy(S.attr,10);S.nebulaEnergy=Math.max(0,Number(S.nebulaEnergy)||0)+(orionBoss?3:1);}
   else if(result==='lose')S.losses++;
  }
  save();renderAll();
@@ -2954,7 +2954,7 @@ function showResult(result){
  const msg=adminPreview
   ?(result==='win'?'관리자 테스트 완료 · '+bossName+'을 쓰러뜨렸어. 테스트 결과는 일반 전적이나 보상에 반영되지 않아.':result==='draw'?'관리자 테스트 종료 · 일반 전적이나 보상에는 반영되지 않아.':'관리자 테스트 종료 · '+bossName+'에게 패배했어. 일반 전적이나 보상에는 반영되지 않아.')
   :result==='win'
-   ?(eventModeActive?bossName+'을 쓰러뜨렸어! 승리 에너지 '+matchVictoryReward+'개, 속성 연구 에너지 10개, 성운 에너지 1개를 받았어.':battleMode==='cpu'?'연습장 승리! 승리 에너지는 지급되지 않아. 속성 연구 에너지 1을 받았어.':'친구 대전 승리! 승리 에너지 '+matchVictoryReward+'개와 속성 연구 에너지 10을 받았어.')
+   ?(eventModeActive?bossName+'을 쓰러뜨렸어! 승리 에너지 '+matchVictoryReward+'개, 속성 연구 에너지 10개, 성운 에너지 '+(world?.boss?.id==='orion'?3:1)+'개를 받았어.':battleMode==='cpu'?'연습장 승리! 승리 에너지는 지급되지 않아. 속성 연구 에너지 1을 받았어.':'친구 대전 승리! 승리 에너지 '+matchVictoryReward+'개와 속성 연구 에너지 10을 받았어.')
    :result==='draw'?'동점이야. 다음 대전에서 승부를 가려 보자.'
    :(eventModeActive?bossName+'에게 패배했어. 장비를 점검하고 다시 도전해 봐.':'아쉽지만 이번 대전에서 패배했어. 다시 도전해 봐.');
  presentBattleResult(result,msg,false);
