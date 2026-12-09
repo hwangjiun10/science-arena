@@ -5,8 +5,6 @@
 <ellipse cx="256" cy="260" rx="165" ry="72" transform="rotate(-28 256 260)" fill="none" stroke="#21b9e7" stroke-width="9"/>
 <path d="M153 354 C177 274 207 171 254 145 C299 171 337 274 359 354" fill="none" stroke="#1854c7" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M194 278 C235 260 278 260 318 278" fill="none" stroke="#13bde9" stroke-width="38" stroke-linecap="round"/>
-<circle cx="256" cy="252" r="23" fill="#ffffff" stroke="#21b9e7" stroke-width="8"/>
-<circle cx="256" cy="252" r="8" fill="#1556c8"/>
 <circle cx="113" cy="202" r="12" fill="#16bce7" stroke="#ffffff" stroke-width="5"/>
 <circle cx="397" cy="322" r="12" fill="#1854c7" stroke="#ffffff" stroke-width="5"/>
 <path d="M344 128l8-17 8 17 17 8-17 8-8 17-8-17-17-8z" fill="#16bce7"/>
