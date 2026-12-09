@@ -18,13 +18,19 @@
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "./assets/science-arena-tier-orbits-192.png",
+      "src": "./assets/science-arena-launcher-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./assets/science-arena-tier-orbits.svg",
+      "src": "./assets/science-arena-launcher-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/science-arena-launcher.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"

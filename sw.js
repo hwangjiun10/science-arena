@@ -1,4 +1,4 @@
-const CACHE_NAME = "science-arena-pwa-v29";
+const CACHE_NAME = "science-arena-pwa-v30";
 const APP_ROOT = self.registration.scope;
 const INDEX_URL = new URL("index.html", APP_ROOT).href;
 const SHELL_URLS = [
@@ -6,6 +6,9 @@ const SHELL_URLS = [
   new URL("manifest.webmanifest", APP_ROOT).href,
   new URL("assets/science-arena-tier-orbits.svg", APP_ROOT).href,
   new URL("assets/science-arena-tier-orbits-192.png", APP_ROOT).href,
+  new URL("assets/science-arena-launcher.svg", APP_ROOT).href,
+  new URL("assets/science-arena-launcher-192.png", APP_ROOT).href,
+  new URL("assets/science-arena-launcher-512.png", APP_ROOT).href,
 ];
 
 self.addEventListener("install", event => {
