@@ -13,8 +13,8 @@
   ],
   "display": "fullscreen",
   "orientation": "any",
-  "background_color": "#080d1c",
-  "theme_color": "#090d1b",
+  "background_color": "#050b16",
+  "theme_color": "#050b16",
   "prefer_related_applications": false,
   "icons": [
     {
