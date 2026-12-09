@@ -3206,7 +3206,7 @@ function drawPlayerCharacter(ctx,p){
   earth:{base:'#263e6b',dark:'#0c1b39',mid:'#496fae',trim:'#9bbcff',bright:'#e5eeff',glow:'#6da5ff'},
   bio:{base:'#194b3b',dark:'#09271f',mid:'#367b59',trim:'#8cf0b3',bright:'#e2ffeb',glow:'#57dc91'}
  };
- const c=p.goldenClone?{base:'#684608',dark:'#281900',mid:'#bd8620',trim:'#ffe08a',bright:'#fff5c7',glow:'#ffc13b'}:palettes[attr],stageGlow=p.goldenClone?'#fff0a8':attr==='phys'?(tier===2?'#ff9638':tier===1?'#ed741b':'#cf570d'):tier===2?c.trim:tier===1?'#c8a5ff':'#b9f0ff';
+ const c=p.goldenClone?{base:'#684608',dark:'#281900',mid:'#bd8620',trim:'#ffe08a',bright:'#fff5c7',glow:'#ffc13b'}:palettes[attr],stageGlow=p.goldenClone?'#fff0a8':attr==='phys'?(tier===2?'#ff9638':tier===1?'#c8a5ff':'#cf570d'):tier===2?c.trim:tier===1?'#c8a5ff':'#b9f0ff';
  const hit=p.damageFlash>0||p.resourceFlash>0;
  const clock=(world?.tick||0)*.055+(p.slot||0)*1.7;
  // Visual-only animation state: read existing input / action timers without changing gameplay.
