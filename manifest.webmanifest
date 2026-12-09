@@ -24,12 +24,6 @@
       "purpose": "any"
     },
     {
-      "src": "./assets/science-arena-launcher-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
       "src": "./assets/science-arena-launcher.svg",
       "sizes": "any",
       "type": "image/svg+xml",
