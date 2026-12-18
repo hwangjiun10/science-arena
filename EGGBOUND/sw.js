@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'eggbound-static-v1';
+const CACHE_NAME = 'eggbound-static-v2';
 const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', event => {
