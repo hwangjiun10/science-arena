@@ -309,6 +309,37 @@
 @media(max-height:500px){.lobby-overlay{top:19%;bottom:15%;}.lobby-title{margin:6px 0}.lobby-description{margin-bottom:10px}.lobby-stats{margin-bottom:12px}.lobby-daily{margin-bottom:10px}.lobby-shortcuts{margin-top:7px;gap:6px}.is-home-lobby .partner-stage{bottom:12%}.is-home-lobby .bottom-nav{height:12%;bottom:1.5%}.is-home-lobby .partner-stage .creature-3d-wrap{height:42vh}}
 @media(prefers-reduced-motion:reduce){.lobby-vfx *,.is-home-lobby .tree-crown,.is-home-lobby .floating-island,.is-home-lobby .waterfall,.is-home-lobby .partner-stage .creature-3d-wrap{animation-duration:0.01ms!important;animation-iteration-count:1!important}}
 
+
+/* ===== EGG SELECTION: viewport-safe controls on rotated phones ===== */
+@media (orientation:portrait){
+  .egg-screen{padding:2% 3%;justify-content:space-between;gap:0}
+  .egg-topline{flex:0 0 auto;min-height:22px}
+  .egg-layout{height:auto;flex:1 1 auto;min-height:0;grid-template-columns:minmax(0,.82fr) minmax(0,1.2fr);gap:2%}
+  .egg-copy{padding-left:2%;align-self:center}
+  .egg-copy h1{font-size:clamp(25px,3.5vh,34px);margin:7px 0}
+  .egg-copy p{font-size:clamp(9px,1.35vh,11px);line-height:1.45}
+  .egg-stage{height:100%;min-height:0}
+  .egg-stage:before{width:min(36vh,320px);height:min(36vh,320px)}
+  .egg-canvas{width:min(34vh,300px);height:min(42vw,225px);min-width:150px;min-height:125px;max-height:225px}
+  .egg-orbit{width:min(40vh,340px);height:min(12vw,70px)}
+  .egg-bottom{flex:0 0 auto;flex-wrap:nowrap;gap:clamp(6px,1.2vh,12px);padding:0 0 1px}
+  .egg-picker{flex:0 1 auto;min-width:0;gap:clamp(3px,.8vh,7px)}
+  .egg-pick{flex:0 1 auto;min-width:0;padding:6px clamp(6px,1vh,10px);gap:5px}
+  .egg-pick strong{font-size:clamp(8px,1.2vh,10px)}
+  .egg-pick small{font-size:clamp(7px,1vh,8px)}
+  .egg-pick .swatch{width:clamp(13px,1.8vh,17px);height:clamp(13px,1.8vh,17px)}
+  .egg-instruction{display:none}
+  .egg-confirm{flex:0 0 auto;min-width:clamp(125px,18vh,150px);height:39px}
+}
+@media(max-height:500px){
+  .egg-bottom{flex-wrap:nowrap;gap:clamp(6px,1vw,12px)}
+  .egg-instruction{display:none}
+  .egg-picker{gap:5px}
+  .egg-pick{min-width:0;padding:6px 8px}
+  .egg-pick .swatch{width:15px;height:15px}
+  .egg-confirm{height:38px;min-width:130px}
+}
+
 </style>
 </head>
 <body>
