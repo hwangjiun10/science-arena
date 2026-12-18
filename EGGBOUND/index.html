@@ -353,6 +353,100 @@
 .modal .button-row{margin-top:8px;gap:7px}
 .modal .action-btn{min-height:36px;padding:0 13px;font-size:10px}
 
+
+/* ===== EGGBOUND ADVENTURE WORLD: three kingdoms, map and 3D field ===== */
+.map-open{height:34px;padding:0 12px;border-radius:11px;background:linear-gradient(135deg,#ffe7ad,#f5b86c);color:#392a25;font-size:11px;font-weight:1000;box-shadow:0 4px 15px #ffd28c33}
+.world-map-screen,.world-field-screen{position:absolute;inset:0;z-index:24;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#234b5c,#0b2034 75%)}
+.world-map-top,.world-field-top{position:absolute;z-index:4;left:3%;right:3%;top:3%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.world-title{font-size:clamp(18px,2.6vw,30px);font-weight:1000;color:#fff0c9;text-shadow:0 3px 16px #071a2b}
+.world-subtitle{font-size:9px;letter-spacing:2px;color:#b9ddcf}
+.world-top-actions{display:flex;gap:7px;align-items:center}
+.world-top-btn{min-height:35px;padding:0 13px;border-radius:11px;background:#0b2c42cc;border:1px solid #ffffff30;color:#fff0cd;font-size:10px;font-weight:900}
+.world-map-content{position:absolute;inset:13% 4% 6%;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(220px,.8fr);gap:2%;min-height:0}
+.world-map-art{position:relative;min-width:0;min-height:0;border:1px solid #d5ffe022;border-radius:25px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#3b7880aa,#14384cdd 65%,#0b2135);box-shadow:inset 0 0 70px #8ef0d022,0 18px 55px #0004}
+.world-map-art:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 13% 22%,#fff8d7 0 1px,transparent 2px),radial-gradient(circle at 82% 16%,#fff8d7 0 1px,transparent 2px),radial-gradient(circle at 44% 82%,#fff8d7 0 1px,transparent 2px),radial-gradient(circle at 91% 75%,#fff8d7 0 1px,transparent 2px);opacity:.55}
+.world-map-svg{position:absolute;inset:3%;width:94%;height:94%;overflow:visible}
+.world-map-svg .land{stroke:#f4e3b5;stroke-width:2;stroke-opacity:.65;filter:drop-shadow(0 10px 16px #06152288)}
+.world-map-svg .map-route{fill:none;stroke:#ffe8b2;stroke-width:3;stroke-linecap:round;stroke-dasharray:7 9;opacity:.72}
+.world-country-label{position:absolute;z-index:1;color:#fff3d0;text-shadow:0 2px 10px #102437;font-size:clamp(10px,1.3vw,15px);font-weight:1000;letter-spacing:1px;pointer-events:none}
+.world-country-label small{display:block;font-size:7px;letter-spacing:2px;color:#d9e9d5;text-align:center}
+.world-country-label.fire{left:7%;top:11%}.world-country-label.water{right:8%;top:28%}.world-country-label.leaf{left:38%;bottom:8%}
+.world-map-pin{position:absolute;z-index:2;transform:translate(-50%,-50%);min-width:28px;height:28px;padding:0 7px;border-radius:50%;border:2px solid #fff0c9;background:linear-gradient(145deg,#ffd28a,#bc714d);color:#2e2430;font-size:10px;font-weight:1000;box-shadow:0 0 0 5px #fce1a322,0 4px 14px #0006;cursor:pointer}
+.world-map-pin.water{background:linear-gradient(145deg,#b4f5ff,#4aa8c3)}.world-map-pin.leaf{background:linear-gradient(145deg,#ddffaf,#5cba7b)}
+.world-map-pin.visited{border-color:#9ff4d4;box-shadow:0 0 0 5px #7fffd322,0 0 20px #8fffd2aa}
+.world-map-pin.locked{filter:grayscale(1);opacity:.4;cursor:not-allowed}
+.world-map-pin.current{transform:translate(-50%,-50%) scale(1.22);animation:worldPinPulse 1.8s infinite}
+@keyframes worldPinPulse{50%{box-shadow:0 0 0 10px #ffe5a022,0 0 28px #fff0bbaa}}
+.world-map-legend{position:absolute;left:16px;bottom:14px;z-index:2;display:flex;gap:12px;flex-wrap:wrap;color:#e4f3e7;font-size:9px;text-shadow:0 2px 5px #061522}
+.world-map-legend span{display:flex;align-items:center;gap:4px}
+.world-map-side{min-height:0;overflow:auto;padding:16px 15px;border-radius:20px;border:1px solid #ffffff25;background:linear-gradient(145deg,#12364bdf,#0a2136e8);backdrop-filter:blur(16px)}
+.world-map-side h2{font-size:19px;margin:0 0 5px;color:#ffedc6}
+.world-map-side p{font-size:10px;line-height:1.6;color:#c8e1d8;margin:0 0 12px}
+.world-checkpoint-list{display:flex;flex-direction:column;gap:6px}
+.world-checkpoint-row{display:flex;align-items:center;gap:8px;width:100%;padding:8px 9px;border:1px solid #ffffff20;border-radius:11px;background:#ffffff0b;color:#edf7e9;text-align:left}
+.world-checkpoint-row:disabled{opacity:.35}
+.world-checkpoint-row.active{border-color:#ffe3a0;background:#ffe4a018}
+.world-checkpoint-row .cp-icon{font-size:17px}
+.world-checkpoint-row strong{display:block;font-size:10px}.world-checkpoint-row small{display:block;color:#bad4ca;font-size:8px;margin-top:2px}
+.world-checkpoint-row .cp-state{margin-left:auto;color:#ffe1a0;font-size:9px;font-weight:900}
+.world-map-footer{margin-top:12px;padding-top:10px;border-top:1px solid #ffffff20}
+.world-evo-meter{height:8px;border-radius:20px;background:#ffffff20;overflow:hidden;margin:6px 0}
+.world-evo-meter i{display:block;height:100%;background:linear-gradient(90deg,#7ee7c2,#ffe49a);border-radius:20px;transition:width .25s}
+.world-evo-text{display:flex;justify-content:space-between;font-size:9px;color:#d9eadf}
+.world-field-screen{background:#102a37}
+#world3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.world-field-vignette{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#051a2e88,transparent 25%,transparent 65%,#061a2c99)}
+.world-field-top{align-items:flex-start;pointer-events:none}
+.world-field-top>*{pointer-events:auto}
+.world-field-location{padding:8px 12px;border-radius:13px;background:#0a2638b8;border:1px solid #ffffff25;backdrop-filter:blur(12px)}
+.world-field-location strong{display:block;font-size:13px;color:#ffedc5}.world-field-location small{font-size:8px;color:#cbe2d7;letter-spacing:1px}
+.world-field-status{display:flex;gap:8px;align-items:center}
+.world-hud-pill{padding:7px 10px;border-radius:11px;background:#092338c9;border:1px solid #ffffff24;color:#f2e9cf;font-size:9px;font-weight:900;backdrop-filter:blur(10px)}
+.world-encounters{position:absolute;z-index:3;right:3%;top:17%;width:min(210px,30%);display:flex;flex-direction:column;gap:7px}
+.world-encounter{padding:9px 10px;border-radius:13px;border:1px solid #ffffff2b;background:#09253ccc;color:#fff;text-align:left;backdrop-filter:blur(12px)}
+.world-encounter.active{border-color:#ffe19b;background:#284353e8;box-shadow:0 0 18px #ffe3a033}
+.world-encounter:disabled{opacity:.38}
+.world-encounter strong{display:block;font-size:10px}.world-encounter small{display:block;font-size:8px;color:#c5ded4;margin-top:3px}
+.world-encounter .range{float:right;font-size:8px;color:#ffe4a1}
+.world-controls{position:absolute;z-index:4;left:3%;bottom:4%;display:grid;grid-template-columns:42px 42px 42px;grid-template-rows:42px 42px 42px;gap:4px;touch-action:none}
+.world-move{border:1px solid #ffffff2b;border-radius:12px;background:#09283dcc;color:#fff2cf;font-size:18px;font-weight:1000;backdrop-filter:blur(10px);touch-action:none;user-select:none}
+.world-move.up{grid-column:2;grid-row:1}.world-move.left{grid-column:1;grid-row:2}.world-move.down{grid-column:2;grid-row:2}.world-move.right{grid-column:3;grid-row:2}
+.world-action-stack{position:absolute;z-index:4;right:3%;bottom:4%;display:flex;flex-direction:column;gap:7px;align-items:flex-end}
+.world-action-btn{min-width:105px;min-height:38px;padding:0 13px;border-radius:12px;border:1px solid #ffffff30;background:linear-gradient(140deg,#ffe7b3,#e9a85d);color:#392821;font-size:10px;font-weight:1000;box-shadow:0 5px 18px #0005}
+.world-action-btn.secondary{background:#082b42dd;color:#f8ebcb}
+.world-action-btn:disabled{opacity:.35}
+.world-battle-card{position:absolute;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);width:min(390px,72%);padding:14px;border-radius:18px;background:#092439ed;border:1px solid #ffe3a077;box-shadow:0 18px 55px #0009;backdrop-filter:blur(15px);color:#fff;text-align:center}
+.world-battle-card.hidden{display:none}
+.world-battle-card h3{font-size:15px;margin:0 0 5px;color:#fff0c8}
+.world-battle-card p{font-size:9px;line-height:1.45;color:#cfe2d8;margin:5px 0}
+.world-battle-card .bar{margin:6px 0}
+.world-battle-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin-top:8px}
+.world-battle-actions button{min-height:34px;padding:0 12px;border-radius:10px;background:linear-gradient(135deg,#ffe7b0,#f2b56e);color:#3a2a24;font-size:10px;font-weight:1000}
+.world-battle-actions button.secondary{background:#ffffff18;color:#fff;border:1px solid #ffffff25}
+.world-field-bottom-note{position:absolute;z-index:3;left:50%;bottom:4%;transform:translateX(-50%);max-width:34%;padding:7px 10px;border-radius:11px;background:#092538ad;color:#e8eedf;text-align:center;font-size:8px;pointer-events:none}
+.world-hidden{display:none!important}
+@media(max-width:760px){
+ .world-map-content{inset:14% 3% 4%;grid-template-columns:minmax(0,1.45fr) minmax(185px,.85fr);gap:1.5%}
+ .world-map-side{padding:12px 10px}.world-checkpoint-row{padding:7px}.world-encounters{width:32%;right:2%}
+ .world-controls{left:2%;bottom:3%;grid-template-columns:36px 36px 36px;grid-template-rows:36px 36px 36px}
+ .world-move{font-size:16px}.world-action-stack{right:2%;bottom:3%}
+}
+@media(max-height:500px){
+ .world-map-top,.world-field-top{top:1.5%}
+ .world-map-content{inset:12% 3% 3%}
+ .world-map-side{padding:9px}
+ .world-map-side h2{font-size:15px}.world-map-side p{font-size:8px;margin-bottom:7px}
+ .world-checkpoint-list{gap:4px}.world-checkpoint-row{padding:5px 7px}.world-checkpoint-row strong{font-size:9px}
+ .world-encounters{top:14%;gap:4px}.world-encounter{padding:6px 8px}
+ .world-controls{bottom:2%;grid-template-columns:34px 34px 34px;grid-template-rows:34px 34px 34px}
+ .world-action-stack{bottom:2%}.world-action-btn{min-height:33px}
+}
+@media(max-width:560px){
+ .world-map-content{grid-template-columns:minmax(0,1fr) minmax(160px,.75fr)}
+ .world-country-label{font-size:9px}.world-map-pin{min-width:24px;height:24px;font-size:8px}
+ .world-encounters{width:35%}.world-field-bottom-note{display:none}
+}
+
 </style>
 </head>
 <body>
@@ -365,13 +459,13 @@
 'use strict';
 const SAVE_KEY='eggbound_free_v3';
 const LEGACY_SAVE_KEY='eggbound_free_v2';
-const defaults={screen:'intro',introSeen:false,introStep:0,egg:null,personality:null,partnerName:'',hatched:false,level:1,xp:0,bond:0,gold:120,crystals:12,sparks:0,tab:'home',gardenReady:false,gardenPlanted:false,inventory:[],unlocked:['home'],explored:[],battle:null,winCount:0,lastDaily:'',dailyClaimed:false,eggBond:0,eggLight:0,eggExplored:[]};
+const defaults={screen:'intro',introSeen:false,introStep:0,egg:null,personality:null,partnerName:'',hatched:false,level:1,xp:0,bond:0,gold:120,crystals:12,sparks:0,tab:'home',gardenReady:false,gardenPlanted:false,inventory:[],unlocked:['home'],explored:[],battle:null,winCount:0,lastDaily:'',dailyClaimed:false,eggBond:0,eggLight:0,eggExplored:[],worldView:'',world:{checkpoint:'ignis_gate',visited:['ignis_gate'],cleared:[],defeatedMobs:[],trainerWins:[],evoGauge:0,battle:null}};
 let state={...defaults};
 let migratedLegacy=false;
 try{const current=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(current&&typeof current==='object')state={...defaults,...current};else{const legacy=JSON.parse(localStorage.getItem(LEGACY_SAVE_KEY)||'null');if(legacy&&typeof legacy==='object'){state={...defaults,...legacy,screen:'intro',introSeen:false,introStep:0,hatched:false,eggBond:0,eggLight:0,eggExplored:[]};migratedLegacy=true;}}}catch(e){}
 if(state.hatched)state.screen='game';else if(state.egg&&state.partnerName)state.screen='eggQuest';else if(state.egg)state.screen='name';else state.screen='egg';
 if(!state.introSeen&&!state.hatched)state.screen='intro';
-state.eggBond=Math.max(0,Math.min(3,Number(state.eggBond||0)));state.eggLight=Math.max(0,Math.min(3,Number(state.eggLight||0)));state.eggExplored=Array.isArray(state.eggExplored)?state.eggExplored:[];
+state.eggBond=Math.max(0,Math.min(3,Number(state.eggBond||0)));state.eggLight=Math.max(0,Math.min(3,Number(state.eggLight||0)));state.eggExplored=Array.isArray(state.eggExplored)?state.eggExplored:[];state.world={...defaults.world,...(state.world||{})};['visited','cleared','defeatedMobs','trainerWins'].forEach(k=>state.world[k]=Array.isArray(state.world[k])?state.world[k]:[]);state.world.evoGauge=Math.max(0,Math.min(100,Number(state.world.evoGauge||0)));
 let chosenEgg=state.egg||null,chosenPersonality=null,dragStart=null,rotation=0,toastTimer=null,eggFrame=0,eggGL=null,eggYaw=0.25,eggPitch=-0.08,creatureDrag=null,creatureYaw=0,creatureLoops=[],creatureContexts=[];
 const app=document.getElementById('app');
 const eggs={fire:{name:'화염의 알',element:'FIRE',desc:'용암의 심장처럼 따뜻한 빛이 맥동하는 알.',emoji:'🔥',class:'fire',body:'불꽃'},water:{name:'물결의 알',element:'WATER',desc:'깊은 바다의 숨결과 푸른 조류를 품은 알.',emoji:'💧',class:'water',body:'물결'},leaf:{name:'새싹의 알',element:'LEAF',desc:'고대 숲의 새 생명과 잎맥 무늬가 깃든 알.',emoji:'🍃',class:'leaf',body:'새싹'}};
@@ -402,7 +496,7 @@ function personalityInfo(id=state.personality,type=state.egg||'fire'){const pool
 function creature(type=state.egg||'fire',name=state.partnerName||'파트너',small=false){const spec=personalityInfo(state.personality,type);const stage=growthStage();return `<div class="creature-3d-wrap ${small?'compact':''}" data-creature-wrap><canvas class="creature-canvas" data-creature-model data-type="${type}" data-personality="${spec.id}" data-stage="${stage}" aria-label="360도 회전 가능한 입체 파트너"></canvas>${small?'':`<div class="creature-3d-label"><small>${eggs[type].element} · ${stage.toUpperCase()} · ${spec.name}형</small>${escapeHtml(name)}</div>`}</div>`}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function shell(type){return `<div class="egg-orb ${type}" id="spinEgg" style="transform:rotateY(${rotation}deg)"></div>`}
-function header(){return `<header class="topbar"><div class="brand"><div class="brand-mark">✧</div><div><div class="brand-name">EGGBOUND</div><div class="brand-sub">ONE EGG · ONE DESTINY</div></div></div><div class="resource-row"><div class="resource"><span class="ico">🪙</span>${state.gold}</div><div class="resource"><span class="ico">💎</span>${state.crystals}</div><div class="resource"><span class="ico">✨</span>${state.sparks}</div><button class="settings" data-action="settings" aria-label="설정">⚙</button></div></header>`}
+function header(){return `<header class="topbar"><div class="brand"><div class="brand-mark">✧</div><div><div class="brand-name">EGGBOUND</div><div class="brand-sub">ONE EGG · ONE DESTINY</div></div></div><div class="resource-row">${state.hatched?`<button class="map-open" data-action="open-world-map">🗺 세계 지도</button>`:''}<div class="resource"><span class="ico">🪙</span>${state.gold}</div><div class="resource"><span class="ico">💎</span>${state.crystals}</div><div class="resource"><span class="ico">✨</span>${state.sparks}</div><button class="settings" data-action="settings" aria-label="설정">⚙</button></div></header>`}
 function nav(){let tabs=[['home','🌳','에버루트'],['partner','🐾','파트너'],['explore','🧭','탐험'],['battle','⚔️','전투'],['garden','🌱','정원'],['codex','📖','도감'],['shop','🛍️','상점']];return `<nav class="bottom-nav">${tabs.map(([id,ico,label])=>`<button class="nav-btn ${state.tab===id?'active':''}" data-tab="${id}"><span class="nav-icon">${ico}</span><span>${label}</span></button>`).join('')}</nav>`}
 function hero(){return `<section class="hero-copy"><div class="eyebrow"><span>✧</span> THE WORLD TREE · EVERROOT</div><h1 class="hero-title">함께 자라는<br>우리의 세계</h1><p class="hero-desc">세계수의 빛 아래,<br>너와 파트너의 모험이 이어진다.</p><div class="quest-chip"><span>✦</span> 오늘의 약속 <b>파트너와 교감하기</b></div></section><section class="partner-stage"><div class="pedestal"></div>${creature()}</section>`}
 function lobbyDecor(){return `<div class="lobby-vfx" aria-hidden="true"><div class="aurora-ribbon ribbon-one"></div><div class="aurora-ribbon ribbon-two"></div><div class="moon-halo"><span></span></div><div class="distant-island island-one"><i></i></div><div class="distant-island island-two"><i></i></div><div class="rune-orbit orbit-one"><i>✧</i><i>◇</i><i>✦</i></div><div class="rune-orbit orbit-two"><i>·</i><i>✧</i><i>·</i></div><div class="light-beam beam-one"></div><div class="light-beam beam-two"></div><i class="lobby-mote mote-a"></i><i class="lobby-mote mote-b"></i><i class="lobby-mote mote-c"></i><i class="lobby-mote mote-d"></i><i class="lobby-mote mote-e"></i><i class="lobby-mote mote-f"></i><div class="foreground-vines vine-left"><i></i><i></i><i></i></div><div class="foreground-vines vine-right"><i></i><i></i><i></i></div><div class="ground-bloom bloom-one">✿</div><div class="ground-bloom bloom-two">✽</div><div class="ground-bloom bloom-three">✿</div></div>`}
@@ -455,7 +549,7 @@ function onboarding(){
  return '';
 }
 function stopEggViewer(){if(eggFrame)cancelAnimationFrame(eggFrame);if(eggGL?.gl){try{eggGL.gl.getExtension('WEBGL_lose_context')?.loseContext()}catch(e){}eggGL=null}}
-function render(){stopCreatureModels();stopEggViewer();if(state.screen!=='game'){document.getElementById('gameFrame').classList.remove('is-home-lobby');app.innerHTML=onboarding();if(['egg','eggQuest','hatch'].includes(state.screen))initEggViewer();return}let p=({home:homePanel,partner:partnerPanel,explore:explorePanel,battle:battlePanel,garden:gardenPanel,codex:codexPanel,shop:shopPanel}[state.tab]||homePanel)();document.getElementById('gameFrame').classList.toggle('is-home-lobby',state.tab==='home');app.innerHTML=`${header()}${state.tab==='home'?lobbyDecor():''}${hero()}${p}${nav()}`;initCreatureModels()}
+function render(){stopCreatureModels();stopEggViewer();stopAdventureWorld();if(state.screen!=='game'){document.getElementById('gameFrame').classList.remove('is-home-lobby');app.innerHTML=onboarding();if(['egg','eggQuest','hatch'].includes(state.screen))initEggViewer();return}document.getElementById('gameFrame').classList.toggle('is-home-lobby',state.tab==='home'&&!state.worldView);if(state.worldView==='map'){app.innerHTML=worldMapScreen();return}if(state.worldView==='field'){app.innerHTML=worldFieldScreen();initAdventureWorld();return}let p=({home:homePanel,partner:partnerPanel,explore:explorePanel,battle:battlePanel,garden:gardenPanel,codex:codexPanel,shop:shopPanel}[state.tab]||homePanel)();app.innerHTML=`${header()}${state.tab==='home'?lobbyDecor():''}${hero()}${p}${nav()}`;initCreatureModels()}
 function setTab(tab){state.tab=tab;state.unlocked=[...new Set([...state.unlocked,tab])];save();render()}
 function gainXp(n){state.xp+=n;while(state.xp>=100){state.xp-=100;state.level++;toast(`레벨 업! 파트너가 Lv.${state.level}이 됐어!`)}save()}
 function beginBattle(){state.battle={playerHp:100,enemyHp:100,enemyName:'숲의 수호 연습생',enemyEmoji:'🪨',turn:0,done:false,win:false,log:'연습 상대가 나타났다. 기본 공격 또는 속성 스킬을 선택해!'};save();render()}
