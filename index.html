@@ -835,7 +835,7 @@ body.lobby-active main.wrap{max-width:1540px;padding:13px 15px 24px}
 <div class="lobbyHeroCopy"><div class="lobbyMiniLabel">THE GATEWAY TO THE ARENA</div><h2>과학의 힘으로<br><span>전장을 개척하라.</span></h2><p>속성을 선택하고, 장비를 연구하고, 친구들과 실시간 아레나에 도전해.</p><div class="lobbyHeroActions"><button class="lobbyPrimaryAction" id="solo" type="button"><span>⚔</span><b>CPU 연습전</b><small>혼자서 전투 연습</small></button><button class="lobbySecondaryAction" id="eventModeOpen" type="button"><span>☄</span><b>성운 보스 레이드</b><small>거대 보스에 도전</small></button></div></div>
 </section>
 <aside class="lobbySideColumn lobbyRightColumn">
-<section class="lobbyGlassPanel lobbyOnlinePanel"><div class="lobbyPanelHeading"><span class="lobbyPanelIcon">⌘</span><div><div class="lobbyMiniLabel">MULTIPLAYER GATE</div><h2>친구와 함께하기</h2></div><span class="lobbyLiveTag">ONLINE</span></div><p class="lobbyPanelDescription">방 코드로 최대 4명이 한 아레나에 입장할 수 있어.</p><button class="lobbyCreateRoom" id="createRoom" type="button">＋ 새 전투 방 만들기</button><div class="lobbyJoinRow"><input class="field" id="roomInput" maxlength="6" inputmode="numeric" placeholder="6자리 방 코드"><button class="btn secondary" id="joinRoom" type="button">참가</button></div><div id="roomPanel" class="lobbyRoomPanel"><div class="muted tiny">연결 상태</div><div id="roomStatus" class="section tiny">대기 중</div><div id="roomCodeView" class="roomCode hidden"></div><div class="row section"><button class="btn gold hidden" id="startOnline">대전 시작</button><button class="btn secondary hidden" id="copyRoom">코드 복사</button><button class="btn danger hidden" id="leaveRoom">방 나가기</button></div></div></section>
+<section class="lobbyGlassPanel lobbyOnlinePanel"><div class="lobbyPanelHeading"><span class="lobbyPanelIcon">⌘</span><div><div class="lobbyMiniLabel">MULTIPLAYER GATE</div><h2>일반 매치 · 친구와 함께하기</h2></div><span class="lobbyLiveTag">ONLINE</span></div><p class="lobbyPanelDescription">일반 매치 전용 방이야. 성운 보스전 협동 방과는 별도의 방 코드로 운영돼. 방 코드로 최대 4명이 함께 대전할 수 있어.</p><button class="lobbyCreateRoom" id="createRoom" type="button">＋ 일반 매치 방 만들기</button><div class="lobbyJoinRow"><input class="field" id="roomInput" maxlength="6" inputmode="numeric" placeholder="일반 매치 6자리 방 코드"><button class="btn secondary" id="joinRoom" type="button">참가</button></div><div id="roomPanel" class="lobbyRoomPanel"><div class="eyebrow" id="roomTypeLabel">⚔️ 일반 매치 방</div><div class="muted tiny">연결 상태</div><div id="roomStatus" class="section tiny">대기 중</div><div id="roomCodeView" class="roomCode hidden"></div><div class="row section"><button class="btn gold hidden" id="startOnline">대전 시작</button><button class="btn secondary hidden" id="copyRoom">코드 복사</button><button class="btn danger hidden" id="leaveRoom">방 나가기</button></div></div></section>
 <section class="lobbyGlassPanel lobbyMissionPanel"><div class="lobbyPanelHeading"><span class="lobbyPanelIcon">✧</span><div><div class="lobbyMiniLabel">LIVE EXPEDITION</div><h2>오늘의 탐사</h2></div></div><div class="lobbyMissionArt"><div class="lobbyMissionOrb"></div><span>NEBULA<br>RAID</span></div><p class="lobbyPanelDescription">특별한 성운 보스가 아레나에 출현했어. 혼자 도전하거나 동료와 힘을 합쳐 공략해 봐.</p><div class="lobbyMissionFoot"><span>✦ 보스 승리 보상</span><b>☄️ 성운 에너지</b></div></section>
 </aside></div>
 <div class="lobbyLowerGrid">
@@ -2048,6 +2048,7 @@ function bindEquipButtons(containerId){const root=$(containerId);if(!root||root.
 function equipCardById(id,contextAttr=S.attr,sourceContainer='bagItems'){const card=CARD_BY_ID[id];if(!card||!S.inventory.includes(card.id))return;const requestedAttr=ORDER.includes(contextAttr)?contextAttr:S.attr;const targetAttr=card.attr==='all'?requestedAttr:card.attr;if(!ORDER.includes(targetAttr))return;S.attr=targetAttr;S.equipped[targetAttr]=card.id;if(!adminToken)save();if(room.mode==='client'&&conn?.open)conn.send({type:'profileUpdate',profile:profileData()});renderAll();renderBag();catalog();if(card.tier==='killer'){playGameSfx('killerEquip');const root=$(sourceContainer)||$('bagItems');const cardEl=root?.querySelector('button[data-equip="'+card.id+'"]')?.closest('.weaponCard');if(cardEl)cardEl.classList.add('killer-equipped-flash');}}
 function showGacha(){catalog();show('gachaView')}
 function renderRoom(){
+ const roomTypeLabel=$('roomTypeLabel');if(roomTypeLabel)roomTypeLabel.textContent=room.eventMode?'☄️ 성운 보스전 협동 방':'⚔️ 일반 매치 방';
  if(room.code){$('roomCodeView').textContent=room.code;$('roomCodeView').classList.remove('hidden');$('copyRoom').classList.remove('hidden');$('leaveRoom').classList.remove('hidden')}
  else{$('roomCodeView').classList.add('hidden');$('copyRoom').classList.add('hidden');$('leaveRoom').classList.add('hidden')}
  const count=(room.participants||[]).length;
@@ -2103,7 +2104,7 @@ async function createRoom(eventMode=false){
  for(let attempt=0;attempt<3;attempt++){
   const code=String(Math.floor(100000+Math.random()*900000));
   try{
-   const newPeer=await makePeer('sa'+code);
+   const newPeer=await makePeer((eventMode?'sb':'sa')+code);
    peer=newPeer;
    room={mode:'host',code,isHost:true,connected:false,participants:[],clientSlot:1,ready:false,eventMode:!!eventMode};conn=null;
    peer.on('connection',c=>bindConnection(c,true));
@@ -2135,14 +2136,14 @@ async function joinRoom(eventMode=false){
  try{
   peer=await makePeer(null);
   room={mode:'client',code,isHost:false,connected:false,participants:[],clientSlot:2,ready:false,eventMode:!!eventMode};
-  conn=peer.connect('sa'+code,{reliable:true,serialization:'json'});
+  conn=peer.connect((eventMode?'sb':'sa')+code,{reliable:true,serialization:'json'});
   bindConnection(conn,false);renderRoom();
  }catch(e){peer=null;conn=null;room={mode:null,code:null,isHost:false,participants:[],clientSlot:2};setRoomStatus('접속 실패: '+escapeHtml(e.message||e.type||'연결 오류'));}
 }
 function bindConnection(c,isHost){
  c.on('open',()=>{
   if(isHost){setRoomStatus('방 연결 대기 중 · 최대 4명');}
-  else{room.connected=true;conn=c;c.send({type:'join',profile:profileData()});setRoomStatus('방에 접속했어. 방장이 대전을 시작할 때까지 기다려 줘.');}
+  else{room.connected=true;conn=c;c.send({type:'join',profile:profileData(),eventMode:!!room.eventMode});setRoomStatus(room.eventMode?'성운 보스전 협동 방에 접속했어. 방장이 시작할 때까지 기다려 줘.':'일반 매치 방에 접속했어. 방장이 대전을 시작할 때까지 기다려 줘.');}
  });
  c.on('data',msg=>handlePeerData(msg,isHost,c));
  c.on('close',()=>{
@@ -2165,8 +2166,9 @@ function sendToClients(message){
 function handlePeerData(m,isHost,c){
  if(!m||typeof m!=='object')return;
  if(m.type==='reject'&&!isHost){setRoomStatus('참가할 수 없어: '+escapeHtml(m.reason||'속성 중복 또는 방 정원 초과'));c&&c.close();return;}
- if(m.type==='joined'&&!isHost){room.clientSlot=Number(m.slot)||2;room.connected=true;setRoomStatus('참가 완료 · '+room.clientSlot+'번 플레이어 슬롯');return;}
+ if(m.type==='joined'&&!isHost){if(typeof m.eventMode==='boolean'&&m.eventMode!==!!room.eventMode){setRoomStatus('방 유형이 달라. 해당 모드의 방 코드로 다시 참가해 줘.');return;}room.clientSlot=Number(m.slot)||2;room.connected=true;setRoomStatus((room.eventMode?'보스전':'일반 매치')+' 방 참가 완료 · '+room.clientSlot+'번 플레이어 슬롯');return;}
  if(m.type==='join'&&isHost){
+  if(!!m.eventMode!==!!room.eventMode){c.send({type:'reject',reason:room.eventMode?'이 코드는 성운 보스전 협동 방 전용이야. 보스전 메뉴에서 참가해 줘.':'이 코드는 일반 매치 방 전용이야. 일반 매치 방에서 참가해 줘.'});c.close();return;}
   if(room.participants.length>=3){c.send({type:'reject',reason:'방 정원 초과 (최대 4명)'});c.close();return;}
   const p=m.profile||{},attr=ORDER.includes(p.attr)?p.attr:'chem';
   const used=[S.attr].concat(room.participants.map(x=>x.profile.attr));
@@ -2175,7 +2177,7 @@ function handlePeerData(m,isHost,c){
   if(!slot){c.send({type:'reject',reason:'참가 가능한 자리가 없어.'});c.close();return;}
   const incomingCard=CARD_BY_ID[p.cardId];const profile={nick:cleanNick(p.nick)||'친구',attr:attr,tier:Math.max(0,Math.min(2,Number(p.tier)||0)),cardId:incomingCard&&(incomingCard.attr===attr||incomingCard.attr==='all')?incomingCard.id:null,nebulaUpgrades:normalizeNebulaUpgrades(p.nebulaUpgrades)};
   c.playerSlot=slot;room.participants.push({slot:slot,profile:profile,conn:c,ready:false});
-  c.send({type:'joined',slot:slot});
+  c.send({type:'joined',slot:slot,eventMode:!!room.eventMode});
   setRoomStatus('참가자 '+(room.participants.length+1)+'/4명<div class="tiny muted">'+roomRosterMarkup()+'</div>');
   renderRoom();return;
  }
@@ -2192,7 +2194,7 @@ function handlePeerData(m,isHost,c){
   broadcastReadiness();updateBriefingStatus();if(launchState.localReady&&allRemoteReady())beginMatchCountdown();return;
  }
  if(m.type==='readiness'&&!isHost){launchState.remoteReady=!!m.hostReady;updateBriefingStatus();return;}
- if(m.type==='matchStart'&&!isHost){startMatch('onlineClient',null,null,m.world,m.slot);return;}
+ if(m.type==='matchStart'&&!isHost){if(!!m.eventMode!==!!room.eventMode||!!m.world?.boss!==!!room.eventMode){setRoomStatus('방 유형이 일치하지 않아 대전을 시작할 수 없어.');return;}startMatch('onlineClient',null,null,m.world,m.slot);return;}
  if(m.type==='countdown'&&!isHost&&battleMode==='onlineClient'){if(launchState.localReady)beginMatchCountdown();return;}
  if(m.type==='state'&&!isHost&&battleMode==='onlineClient'){
   const previousLocal=world?.players?.find(p=>p.slot===side);
@@ -2232,7 +2234,7 @@ function startOnline(){
  room.participants.forEach(p=>{p.ready=false;});
  const profiles=room.participants.slice().sort((a,b)=>a.slot-b.slot).map(p=>({...p.profile,slot:p.slot}));
  startMatch('onlineHost',profiles);
- room.participants.forEach(p=>{if(p.conn&&p.conn.open)p.conn.send({type:'matchStart',world:world,slot:p.slot,eventMode:!!world.boss});});
+ room.participants.forEach(p=>{if(p.conn&&p.conn.open)p.conn.send({type:'matchStart',world:world,slot:p.slot,eventMode:!!room.eventMode});});
 }
 function copyRoom(){if(room.code)navigator.clipboard?.writeText(room.code).then(()=>setRoomStatus('방 코드를 복사했어.')).catch(()=>alert('방 코드: '+room.code));}
 function equippedFor(attr){const id=S.equipped[attr];return CARD_BY_ID[id]||null}
@@ -2358,7 +2360,7 @@ function openEventModeWindow(){
  const soloBlock=teamOnly
   ? '<div class="briefingRule" style="border-color:#ff9b68"><b>🌌 일요일 특별 레이드 · 팀 협동 전용</b><p class="tiny" style="margin:5px 0 0">오리온성운은 HP '+today.hp+'의 강화 보스야. 2~4명의 실제 플레이어가 협동 방에 모여야 도전할 수 있어. 솔로 도전은 열리지 않아.</p></div>'
   : '<div class="briefingRule"><b>혼자 도전</b><p class="tiny muted" style="margin:5px 0 0">보스 출현 경고를 확인한 뒤 단독으로 도전해.</p><button class="btn gold section" id="eventSoloStart" style="width:100%">⚔️ 솔로 보스전 시작</button></div>';
- modal('<div class="eyebrow">SPECIAL EVENT · NEBULA RAID</div><h2 style="font-size:27px;margin-top:9px">☄️ 이벤트 모드</h2><div class="briefingRule"><b>오늘의 보스 · '+today.name+'</b><p class="tiny muted" style="margin:5px 0 0">'+today.type+' · HP '+today.hp+'</p><p class="tiny">'+today.description+'</p></div><div class="briefingRule"><b>주간 출현 일정</b><p class="tiny" style="margin:5px 0">월·수·금: 말머리성운 (암흑성운)<br>화·목·토: 마귀할멈성운 (반사성운)<br>일: 오리온성운 (강화 팀 레이드)</p></div><p class="briefingLead">제한 시간은 180초야. 보스는 무작위 공격 패턴을 사용하고, 공격마다 다른 이펙트와 예고가 나타나.</p>'+soloBlock+'<div class="briefingRule"><b>친구와 협동</b><p class="tiny muted" style="margin:5px 0 0">방장이 협동 방을 만들고 6자리 코드를 공유해. 일요일 오리온성운은 반드시 2~4명이 함께해야 해.</p><div class="grid2 section"><button class="btn section" id="eventHostRoom" type="button">협동 방 만들기</button><button class="btn secondary section" id="eventJoinRoom" type="button">코드로 참가</button></div></div>');
+ modal('<div class="eyebrow">SPECIAL EVENT · NEBULA RAID</div><h2 style="font-size:27px;margin-top:9px">☄️ 이벤트 모드</h2><div class="briefingRule"><b>오늘의 보스 · '+today.name+'</b><p class="tiny muted" style="margin:5px 0 0">'+today.type+' · HP '+today.hp+'</p><p class="tiny">'+today.description+'</p></div><div class="briefingRule"><b>주간 출현 일정</b><p class="tiny" style="margin:5px 0">월·수·금: 말머리성운 (암흑성운)<br>화·목·토: 마귀할멈성운 (반사성운)<br>일: 오리온성운 (강화 팀 레이드)</p></div><p class="briefingLead">제한 시간은 180초야. 보스는 무작위 공격 패턴을 사용하고, 공격마다 다른 이펙트와 예고가 나타나.</p>'+soloBlock+'<div class="briefingRule"><b>친구와 협동</b><p class="tiny muted" style="margin:5px 0 0">성운 보스전 전용 방이야. 일반 매치와 별도 방 코드 체계를 사용해 서로 섞이지 않아. 방장이 협동 방을 만들고 6자리 코드를 공유해. 일요일 오리온성운은 반드시 2~4명이 함께해야 해.</p><div class="grid2 section"><button class="btn section" id="eventHostRoom" type="button">협동 방 만들기</button><button class="btn secondary section" id="eventJoinRoom" type="button">코드로 참가</button></div></div>');
  if(!teamOnly)$('eventSoloStart').onclick=showSoloEventWarning;
  $('eventHostRoom').onclick=()=>{closeModal();createRoom(true);};
  $('eventJoinRoom').onclick=()=>{modal('<div class="eyebrow">JOIN EVENT RAID</div><h2>친구의 이벤트 방 참가</h2><p class="tiny muted">방장이 공유한 6자리 코드를 입력해 줘.</p><input class="field section" id="eventRoomCode" inputmode="numeric" maxlength="6" placeholder="6자리 방 코드"><button class="btn section" id="eventJoinConfirm" style="width:100%">협동 방 참가</button>');$('modalClose').style.display='';$('eventJoinConfirm').onclick=()=>{const code=String($('eventRoomCode').value||'').replace(/\D/g,'').slice(0,6);if(code.length!==6){alert('6자리 방 코드를 입력해 줘.');return;}$('roomInput').value=code;closeModal();joinRoom(true);};};
