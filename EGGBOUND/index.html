@@ -340,6 +340,19 @@
   .egg-confirm{height:38px;min-width:130px}
 }
 
+
+/* ===== EGG CONFIRMATION: keep the entire choice panel inside short screens ===== */
+.modal-backdrop{padding:12px;overflow-y:auto;place-items:center}
+.modal{box-sizing:border-box;width:min(390px,86%);max-height:calc(100% - 24px);overflow-y:auto;padding:18px 20px}
+.modal h3{font-size:clamp(21px,3vw,24px);margin:0 0 7px}
+.modal p{font-size:11px;line-height:1.5;margin:6px 0}
+.modal .egg-orb{width:54px;height:68px;margin:0 auto 8px}
+.modal .personality-card{padding:8px 10px;margin:6px 0}
+.modal .personality-card strong{font-size:11px}
+.modal .personality-card span{font-size:9px;line-height:1.45;margin-top:3px}
+.modal .button-row{margin-top:8px;gap:7px}
+.modal .action-btn{min-height:36px;padding:0 13px;font-size:10px}
+
 </style>
 </head>
 <body>
