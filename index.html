@@ -832,11 +832,11 @@ body.lobby-active main.wrap{max-width:1540px;padding:13px 15px 24px}
 <div class="lobbyCenterScene"><div class="lobbyOrbit orbitOuter"></div><div class="lobbyOrbit orbitMiddle"></div><div class="lobbyOrbit orbitInner"></div><div class="lobbyOrbitNode nodeOne"></div><div class="lobbyOrbitNode nodeTwo"></div><div class="lobbyEnergyPlanet"></div>
 <div class="lobbyExplorerFigure" aria-hidden="true"><canvas id="lobbyExplorerCanvas" class="lobbyExplorerCanvas" width="200" height="280"></canvas></div>
 <div class="lobbyHeroPlatform"></div><div class="lobbyHeroPlatformBase"></div><div class="lobbySceneCoordinates">OUTPOST 04 · SCIENCE FRONTIER</div><div class="lobbyHeroNameplate"><span class="lobbyOnlineDot"></span><span id="lobbyAvatarName">과학 탐사자</span><small>READY FOR DEPLOYMENT</small></div></div>
-<div class="lobbyHeroCopy"><div class="lobbyMiniLabel">THE GATEWAY TO THE ARENA</div><h2>과학의 힘으로<br><span>전장을 개척하라.</span></h2><p>속성을 선택하고, 장비를 연구하고, 친구들과 실시간 아레나에 도전해.</p><div class="lobbyHeroActions"><button class="lobbyPrimaryAction" id="solo" type="button"><span>⚔</span><b>CPU 연습전</b><small>혼자서 전투 연습</small></button><button class="lobbySecondaryAction" id="eventModeOpen" type="button"><span>☄</span><b>성운 보스 레이드</b><small>거대 보스에 도전</small></button></div></div>
+<div class="lobbyHeroCopy"><div class="lobbyMiniLabel">THE GATEWAY TO THE ARENA</div><h2>과학의 힘으로<br><span>전장을 개척하라.</span></h2><p>속성을 선택하고, 장비를 연구하고, 친구들과 실시간 아레나에 도전해.</p><div class="lobbyHeroActions"><button class="lobbyPrimaryAction" id="solo" type="button"><span>⚔</span><b>CPU 연습전</b><small>혼자서 전투 연습</small></button><button class="lobbySecondaryAction" id="friendOnlineOpen" type="button"><span>⌘</span><b>친구와 온라인 대전</b><small>방을 만들거나 코드로 참가</small></button></div></div>
 </section>
 <aside class="lobbySideColumn lobbyRightColumn">
 <section class="lobbyGlassPanel lobbyOnlinePanel"><div class="lobbyPanelHeading"><span class="lobbyPanelIcon">⌘</span><div><div class="lobbyMiniLabel">MULTIPLAYER GATE</div><h2>일반 매치 · 친구와 함께하기</h2></div><span class="lobbyLiveTag">ONLINE</span></div><p class="lobbyPanelDescription">일반 매치 전용 방이야. 성운 보스전 협동 방과는 별도의 방 코드로 운영돼. 방 코드로 최대 4명이 함께 대전할 수 있어.</p><button class="lobbyCreateRoom" id="createRoom" type="button">＋ 일반 매치 방 만들기</button><div class="lobbyJoinRow"><input class="field" id="roomInput" maxlength="6" inputmode="numeric" placeholder="일반 매치 6자리 방 코드"><button class="btn secondary" id="joinRoom" type="button">참가</button></div><div id="roomPanel" class="lobbyRoomPanel"><div class="eyebrow" id="roomTypeLabel">⚔️ 일반 매치 방</div><div class="muted tiny">연결 상태</div><div id="roomStatus" class="section tiny">대기 중</div><div id="roomCodeView" class="roomCode hidden"></div><div class="row section"><button class="btn gold hidden" id="startOnline">대전 시작</button><button class="btn secondary hidden" id="copyRoom">코드 복사</button><button class="btn danger hidden" id="leaveRoom">방 나가기</button></div></div></section>
-<section class="lobbyGlassPanel lobbyMissionPanel"><div class="lobbyPanelHeading"><span class="lobbyPanelIcon">✧</span><div><div class="lobbyMiniLabel">LIVE EXPEDITION</div><h2>오늘의 탐사</h2></div></div><div class="lobbyMissionArt"><div class="lobbyMissionOrb"></div><span>NEBULA<br>RAID</span></div><p class="lobbyPanelDescription">특별한 성운 보스가 아레나에 출현했어. 혼자 도전하거나 동료와 힘을 합쳐 공략해 봐.</p><div class="lobbyMissionFoot"><span>✦ 보스 승리 보상</span><b>☄️ 성운 에너지</b></div></section>
+<section class="lobbyGlassPanel lobbyMissionPanel"><div class="lobbyPanelHeading"><span class="lobbyPanelIcon">✧</span><div><div class="lobbyMiniLabel">LIVE EXPEDITION</div><h2>오늘의 탐사</h2></div></div><div class="lobbyMissionArt"><div class="lobbyMissionOrb"></div><span>NEBULA<br>RAID</span></div><p class="lobbyPanelDescription">특별한 성운 보스가 아레나에 출현했어. 혼자 도전하거나 동료와 힘을 합쳐 공략해 봐.</p><button class="btn gold section" id="eventModeOpen" type="button">☄️ 성운 보스 레이드 입장</button><div class="lobbyMissionFoot"><span>✦ 보스 승리 보상</span><b>☄️ 성운 에너지</b></div></section>
 </aside></div>
 <div class="lobbyLowerGrid">
 <section class="lobbyGlassPanel lobbyResearchPanel"><div class="lobbyPanelHeading"><span class="lobbyPanelIcon">✧</span><div><div class="lobbyMiniLabel">TECHNOLOGY LAB</div><h2>기술 카드 연구소</h2></div><span class="lobbyCounterTag">38 CARDS</span></div><p class="lobbyPanelDescription">네 가지 과학 속성의 기술 카드를 수집하고 새로운 전투 전략을 연구해.</p>
@@ -2098,6 +2098,7 @@ function makePeer(id){
  });
 }
 async function createRoom(eventMode=false){
+  eventMode = eventMode === true;
  if(peer)disconnectRoom();
  setRoomStatus('<span class="statusDot"></span>방을 만들고 있어…');
  let lastError=null;
@@ -2129,6 +2130,7 @@ async function createRoom(eventMode=false){
  setRoomStatus('방 생성 실패 · '+escapeHtml(peerErrorMessage(lastError)));
 }
 async function joinRoom(eventMode=false){
+  eventMode = eventMode === true;
  const code=String($('roomInput').value||'').replace(/\D/g,'').slice(0,6);
  if(code.length!==6){alert('6자리 방 코드를 입력해 줘.');return;}
  if(peer)disconnectRoom();
@@ -3988,7 +3990,8 @@ function init(){
  $('gachaBack').onclick=()=>{show('home');renderAll()};
  $('logout').onclick=()=>{if(confirm('현재 기기에서 닉네임을 로그아웃할까?')){endTelemetrySession();adminToken=null;normalStateBackup=null;try{localStorage.removeItem(LAST_PROFILE_KEY)}catch(e){}S=DEFAULTS();selectedStarter='chem';$('nickname').value='';$('playerPassword').value='';const top=document.querySelector('.top');if(top)top.classList.add('hidden');show('splashScreen');startSplashLoading();renderAll();}};
  $('drawOne').onclick=$('drawOne2').onclick=()=>draw(1);$('drawTen').onclick=$('drawTen2').onclick=()=>draw(10);
- $('createRoom').onclick=createRoom;$('joinRoom').onclick=joinRoom;$('startOnline').onclick=startOnline;$('copyRoom').onclick=copyRoom;$('leaveRoom').onclick=()=>{disconnectRoom();};
+ $('createRoom').onclick=()=>createRoom(false);$('joinRoom').onclick=()=>joinRoom(false);$('startOnline').onclick=startOnline;$('copyRoom').onclick=copyRoom;$('leaveRoom').onclick=()=>{disconnectRoom();};
+  $('friendOnlineOpen').onclick=()=>document.querySelector('.lobbyOnlinePanel')?.scrollIntoView({behavior:'smooth',block:'center'});
  $('solo').onclick=()=>startMatch('cpu');$('eventModeOpen').onclick=openEventModeWindow;$('shopOpenBtn').onclick=openShop;$('shopBack').onclick=()=>{show('home');renderAll();};$('shopBuyVictory').onclick=buyShopVictoryEnergy;$('modalClose').onclick=closeModal;$('resultExit').onclick=returnFromBattleResult;$('resultSpectate').onclick=openSpectatorChooser;
  $('adminExit').onclick=()=>{adminToken=null;if(normalStateBackup){S=normalStateBackup;normalStateBackup=null;renderAll();}const top=document.querySelector('.top');if(top)top.classList.add('hidden');$('nickname').value='';$('playerPassword').value='';show('splashScreen');startSplashLoading();};
  $('adminBag').onclick=openBag;$('adminGrantBigBang').onclick=grantAdminBigBang;$('adminTest').onclick=()=>{const card=CARD_BY_ID[$('adminWeapon').value];if(card){closeModal();startMatch('cpu',null,card);}};
